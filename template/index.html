@@ -506,7 +506,17 @@ html body #ocrPanel:not(.collapsed){
 
 #ocrAlignStep{display:grid;gap:10px}
 #ocrAlignStep[hidden],#ocrReview[hidden]{display:none!important}
-#photoDateControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#findMatchupsBtn{display:block;margin:8px auto 0}
+body.playerShareMode #findMatchupsBtn,#findMatchupsBtn[hidden]{display:none}
+#scheduleDialog{width:min(450px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}
+#scheduleDialog::backdrop{background:#0009}
+#scheduleDialog h3{margin:0 0 10px}
+#scheduleDialog label{display:block;margin:10px 0 4px;color:#f8e9c4}
+#scheduleDialog :is(select,input){width:100%;min-width:0}
+#scheduleStatus{margin:8px 0;font-size:.9rem}
+#scheduleActions{display:flex;gap:8px;margin-top:12px}
+#scheduleActions button{flex:1}
+#photoDateControls,#scheduleDateControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 #photoCalendar{width:min(360px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:14px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}
 #photoCalendar::backdrop{background:#0009}
 #photoCalendarNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -877,7 +887,7 @@ body:not(.playerShareMode) .combinedTopRow {
       </div>
       <input id="teamAEdge" type="hidden" value="top">
       <div class="field"><label for="gameDate">Game Date</label><input id="gameDate" type="date" aria-label="Game date"></div>
-      </div></section>
+      </div><button id="findMatchupsBtn" type="button" class="secondary" aria-haspopup="dialog">Find Matchups</button></section>
       <dialog id="ocrPanel" class="panel ocrPanel collapsed" aria-labelledby="ocrTitle"><div class="panelHead"><h3 id="ocrTitle">Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div id="ocrAlignStep"><div class="field"><label>Upload Board Image</label><div class="photoPicker"><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div></div><div class="field"><label>Or Take Snapshot</label><div class="photoPicker"><label id="ocrCameraBtn" class="filePickBtn" for="ocrCameraFile">📷 Take Snapshot</label><input id="ocrCameraFile" type="file" accept="image/*" capture="environment"></div></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
 <button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
@@ -950,6 +960,15 @@ body:not(.playerShareMode) .combinedTopRow {
   <div id="photoCalendarNav"><button id="photoCalendarPrev" class="secondary" aria-label="Previous month" type="button">‹</button><strong id="photoCalendarMonth" aria-live="polite"></strong><button id="photoCalendarNext" class="secondary" aria-label="Next month" type="button">›</button></div>
   <div id="photoCalendarDays"></div>
   <button id="photoCalendarClose" class="secondary full" type="button">Cancel</button>
+</dialog>
+<dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
+  <h3 id="scheduleTitle">Find Matchups</h3>
+  <label for="scheduleDate">Game Date</label><div id="scheduleDateControls"><input id="scheduleDate" type="date"><button id="scheduleCalendarOpen" type="button" class="secondary" aria-haspopup="dialog">Calendar</button></div>
+  <label for="scheduleLeague">League</label><select id="scheduleLeague"></select>
+  <p id="scheduleStatus" role="status"></p>
+  <label for="scheduleGame">Matchup</label><select id="scheduleGame" disabled></select>
+  <label for="scheduleTopTeam">Team on Top</label><select id="scheduleTopTeam" disabled></select>
+  <div id="scheduleActions"><button id="scheduleCloseBtn" type="button" class="secondary">Cancel</button><button id="scheduleApplyBtn" type="button" class="good" disabled>Use Matchup</button></div>
 </dialog>
 <div id="toast" class="toast"></div>
 <div id="boardShareDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardShareTitle"><div class="modalBox"><h2 id="boardShareTitle">Share Board</h2><p id="boardShareMessage" role="status">Preparing link…</p><input id="boardShareLink" type="url" readonly aria-label="Board share link"><div class="shareBtns"><button id="sendBoardLink" class="gold" type="button" disabled>Share Link</button><button id="copyBoardLink" type="button" disabled>Copy Link</button><button id="closeBoardShare" class="secondary" type="button">Close</button></div></div></div>
@@ -1303,7 +1322,7 @@ function undoLast(){
   return changed>0;
 }
 function ensureNumbers(){
-  if(publicToken)return false; // players only ever see the numbers the owner drew
+  if(publicToken||reusedLayoutDraft)return false; // a copied layout draws numbers when saved
   if(boardFull()&&(topNums.length!==10||leftNums.length!==10)){
     if(activeBoardLocked){status('This completed board is missing its original number rows. Load the original saved board before exporting.');return false}
     topNums=shuffle([0,1,2,3,4,5,6,7,8,9]);leftNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
@@ -1373,7 +1392,7 @@ function renderPlayers(){
   const active=getActive().name;
   $('playerPickGrid').innerHTML=players().map(p=>`<button type="button" class="playerPickBtn ${p.name===active?'active':''}" data-name="${esc(p.name)}" data-color="${esc(p.color)}"><i style="background:${esc(p.color)}"></i><span class="nm">${esc(p.name)}</span><span class="ct">${p.count}</span></button>`).join('');
 }
-let matchupUpdated='',matchupSaveTimer=0;
+let matchupUpdated='',matchupSaveTimer=0,reusedLayoutDraft=false;
 function cleanTeamName(name){return String(name||'').replace(/\s+/g,' ').trim().slice(0,48)}
 function matchupState(){return{teamA:cleanTeamName($('teamA').value),teamB:cleanTeamName($('teamB').value),teamAEdge:$('teamAEdge').value==='left'?'left':'top',matchupUpdated}}
 function matchupAxes(state){const s=state||matchupState();return s.teamAEdge==='left'?{top:cleanTeamName(s.teamB),left:cleanTeamName(s.teamA)}:{top:cleanTeamName(s.teamA),left:cleanTeamName(s.teamB)}}
@@ -1417,6 +1436,7 @@ function renderSport(){
   $('boardSport').disabled=!!publicToken||activeBoardLocked;
   $('gameName').placeholder=sportLabel();
   $('gameCheckPanel').hidden=sport!=='football';
+  $('findMatchupsBtn').hidden=!!publicToken||sport==='other'||activeBoardLocked;
 }
 function switchSport(){
   if(publicToken||activeBoardLocked)return;
@@ -1668,6 +1688,79 @@ async function checkGame(){
   }catch(err){if(context===gameContext())$('gameCheckStatus').textContent='Could not refresh: '+err.message+(checkedForBoard(getState())?' Previous results remain visible with their last-checked time.':'');return false}
   finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
 }
+const SCHEDULE_LEAGUES={
+  football:{nfl:'NFL','college-football':'College Football'},
+  basketball:{nba:'NBA',wnba:'WNBA','mens-college-basketball':'Men’s College Basketball','womens-college-basketball':'Women’s College Basketball'},
+  hockey:{nhl:'NHL'},
+  soccer:{'usa.1':'MLS','eng.1':'Premier League','uefa.champions':'UEFA Champions League','esp.1':'La Liga','ger.1':'Bundesliga','ita.1':'Serie A','fra.1':'Ligue 1'},
+  baseball:{mlb:'MLB'}
+};
+const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+function scheduleDateRange(date){
+  const center=new Date(date+'T12:00:00Z');
+  if(!Number.isFinite(center.getTime()))return '';
+  return [-1,1].map(offset=>new Date(center.getTime()+offset*86400000).toISOString().slice(0,10).replaceAll('-','')).join('-');
+}
+function gamesOnDate(events,date){
+  return (Array.isArray(events)?events:[]).filter(event=>{
+    const start=new Date(event.date);
+    return Number.isFinite(start.getTime())&&localDateKey(start)===date&&eventTeams(event).length===2;
+  }).sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+function wireSchedulePicker(){
+  const dialog=$('scheduleDialog'),date=$('scheduleDate'),league=$('scheduleLeague'),
+    games=$('scheduleGame'),top=$('scheduleTopTeam'),statusLine=$('scheduleStatus'),apply=$('scheduleApplyBtn');
+  let controller,events=[],context;
+  const time=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+  function selectMatchup(){
+    const teams=eventTeams(events[Number(games.value)]);
+    top.replaceChildren(...teams.map((team,i)=>new Option(team,String(i))));
+    top.disabled=teams.length!==2;apply.disabled=top.disabled;
+  }
+  async function findGames(){
+    controller?.abort();
+    controller=new AbortController();
+    const request=controller;
+    events=[];games.replaceChildren();games.disabled=true;selectMatchup();
+    const selectedDate=date.value,range=scheduleDateRange(selectedDate);
+    if(!range){statusLine.textContent='Choose a game date.';return}
+    statusLine.textContent='Finding matchups…';
+    try{
+      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+league.value+'/scoreboard?dates='+range+'&limit=1000';
+      const response=await fetch(url,{cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
+      if(!response.ok)throw Error('Schedule request failed');
+      const data=await response.json();
+      if(controller!==request||request.signal.aborted)return;
+      events=gamesOnDate(data.events,selectedDate);
+      games.replaceChildren(...events.map((event,i)=>new Option(eventTeams(event).join(' vs ')+(event.timeValid===false?'':' · '+time.format(new Date(event.date))),String(i))));
+      games.disabled=!events.length;
+      statusLine.textContent=events.length?'Select a matchup and the team on top.':'No games found for this league and date.';
+      selectMatchup();
+    }catch{
+      if(controller===request&&!request.signal.aborted)statusLine.textContent='Schedule unavailable. You can still enter the teams and date on the board.';
+    }
+  }
+  $('findMatchupsBtn').onclick=()=>{
+    if(publicToken||activeBoardLocked||!SCHEDULE_LEAGUES[sport]||dialog.open)return;
+    context={sport,board};
+    league.replaceChildren(...Object.entries(SCHEDULE_LEAGUES[sport]).map(([id,label])=>new Option(label,id)));
+    date.value=$('gameDate').value||localDateKey(new Date());
+    dialog.showModal();findGames();
+  };
+  date.onchange=league.onchange=findGames;
+  games.onchange=selectMatchup;
+  $('scheduleCloseBtn').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>controller?.abort());
+  apply.onclick=()=>{
+    const teams=eventTeams(events[Number(games.value)]),first=Number(top.value);
+    if(!context||context.board!==board||context.sport!==sport||activeBoardLocked||teams.length!==2||![0,1].includes(first))return;
+    $('teamA').value=teams[first];$('teamB').value=teams[1-first];$('teamAEdge').value='top';
+    $('gameDate').value=date.value;$('scoreGameDate').value=date.value;
+    gameCheck=null;gameCandidates=[];hideGamePicker();saveMatchupEdit();
+    dialog.close();
+  };
+}
+
 function wireV4Controls(){
   $('gameTopTeam').onchange=renderGamePlacementLeft;$('shareWinnersBtn').onclick=()=>exportPNG('share');$('saveWinnersBtn').onclick=()=>exportPNG('download');
   $('checkGameBtn').onclick=checkGame;
@@ -1683,10 +1776,11 @@ function wireV4Controls(){
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
 function effectiveBoardName(eventName=$('gameName').value,teams=matchupState()){const event=String(eventName||'').trim();return event&&event!==sportLabel()?event:(teams.teamA&&teams.teamB?cleanTeamName(teams.teamA)+' vs '+cleanTeamName(teams.teamB):sportLabel())}
-function getState(){return{...matchupState(),sport,sportUpdated,gameCheck,preserveNumbers,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||sportLabel(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:topNums.length===10&&leftNums.length===10}}
+function getState(){return{...matchupState(),sport,sportUpdated,gameCheck,preserveNumbers,reusedLayoutDraft,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||sportLabel(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:topNums.length===10&&leftNums.length===10}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
+  reusedLayoutDraft=!!s.reusedLayoutDraft&&!s.boardId&&!s.id;
   if(String(s.boardId||s.id||'')!==activeBoardId){hideUsualPicks();gameCandidates=[];hideGamePicker()}
   setMatchupState(s);
   ({sport,sportUpdated}=latestSport(s));
@@ -1937,6 +2031,13 @@ function saveNamed(final=false){
   const duplicate=list.find(x=>normalizeBoardName(x.gameName||String(x.title||'').replace(/\s+—\s+Completed$/i,''))===normalizeBoardName(gameName)&&String(x.boardId||x.id||'')!==String(activeBoardId||''));
   if(duplicate){status('That Event Name is already saved. Choose a different board name.');toast('Board name already exists — choose a different Event Name.');$('gameName')?.focus();return null}
   if(state.boardId&&deletedIds.has(String(state.boardId))){state.boardId='';state.shareToken='';activeBoardId='';activeShareToken=''}
+  if(reusedLayoutDraft&&locking&&boardFull()){
+    state.topNums=topNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
+    state.leftNums=leftNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
+    state.numbersPopulated=true;
+  }
+  reusedLayoutDraft=false;
+  delete state.reusedLayoutDraft;
   const id=makeSaveId(state,list);
   if(!activeBoardId)undoStack.forEach(e=>{if(e.boardKey==='unsaved')e.boardKey=String(id)}); // picks made before the first save stay undoable
   activeBoardId=id;state.boardId=id;
@@ -2125,14 +2226,15 @@ function savedCardHtml(s,inModal){
   const btns=inModal
     ?`<button data-act="load" data-id="${id}">Load This Board</button><button class="secondary" data-act="share" data-id="${id}">Share</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`
     :`<button data-act="load" data-id="${id}">Load</button><button class="secondary" data-act="share" data-id="${id}">Share</button><button class="secondary" data-act="png" data-id="${id}">PNG</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`;
-  return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions">${btns}</div></div>`;
+  const reuse=!s.viewerCopy&&Array.isArray(s.board)&&s.board.length===100&&s.board.some(isClaimedCell)?`<button class="secondary" type="button" data-act="reuse" data-id="${id}">Reuse Layout</button>`: '';
+  return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions">${btns}${reuse}</div></div>`;
 }
 function lockSavedListToThree(){const list=$('savedList');const cards=[...list.querySelectorAll('.savedCard')];if(!cards.length){list.style.maxHeight='none';list.style.overflowY='hidden';return}const gap=parseFloat(getComputedStyle(list).rowGap||getComputedStyle(list).gap||8)||8;const visible=cards.slice(0,3);const h=visible.reduce((sum,c)=>sum+c.getBoundingClientRect().height,0)+gap*Math.max(0,visible.length-1);list.style.maxHeight=Math.ceil(h)+'px';list.style.overflowY=cards.length>3?'auto':'hidden';list.style.overscrollBehavior='contain'}
 function renderSavedList(){const list=getSaved();$('savedList').innerHTML=list.length?list.map(s=>savedCardHtml(s,false)).join(''):'<p class="tiny">No saved boards yet.</p>';requestAnimationFrame(lockSavedListToThree)}
 function renderModal(){const list=getSaved();$('modalSaved').innerHTML=list.length?list.map(s=>savedCardHtml(s,true)).join(''):'<p>No saved boards yet.</p>'}
 function onSavedAction(e){
   const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id;
-  ({load:loadState,share:shareSaved,png:exportSaved,delete:deleteSaved})[b.dataset.act]?.(id);
+  ({load:loadState,share:shareSaved,png:exportSaved,delete:deleteSaved,reuse:reuseBoardLayout})[b.dataset.act]?.(id);
 }
 // Load: refresh from the live board first (picks made by others), then open it.
 async function loadState(id){
@@ -2575,6 +2677,7 @@ function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
   clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';hideGamePicker();hideUsualPicks();usualAsked.clear();
   releaseBoardImageUrls();
+  reusedLayoutDraft=false;
   $('gameDate').value='';
   board=emptyBoard();topNums=[];leftNums=[];preserveNumbers=false;activeBoardId='';activeShareToken='';activeBoardLocked=false;
   selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
@@ -2587,10 +2690,51 @@ function startNewBoard(){
   flushAutoSync();
   const currentSaved=activeBoardId&&getSaved().some(x=>String(x.boardId||x.id||'')===String(activeBoardId));
   if(!(activeBoardLocked&&currentSaved)&&boardHasContent()){
-    if(!persistManualSave(boardFull())){toast('Save did not complete. Board was not cleared.');return}
+    if(!persistManualSave(boardFull())){toast('Save did not complete. Board was not cleared.');return false}
   }
   resetCurrentBoard(true,true);$('gameName').value=sportLabel();$('shareCard').style.display='none';render();
   toast('New blank board started. Enter an Event Name or both teams.');
+}
+
+function copyLayoutCells(cells,photoIds,now){
+  return cells.map((source,i)=>{
+    const cell=sanitizeCell(source,i);
+    if(!isClaimedCell(cell))return openCell(i);
+    return {...openCell(i),player:cell.player,color:cell.color,imgRef:photoIds.get(cell.imgRef)||null,time:now};
+  });
+}
+let layoutCopyBusy=false;
+async function reuseBoardLayout(id){
+  const source=findSaved(id);
+  if(layoutCopyBusy||publicToken||!source||source.viewerCopy||source.board?.length!==100||!source.board.some(isClaimedCell))return;
+  layoutCopyBusy=true;
+  const existingBoard=board;
+  try{
+    const refs=[...new Set(source.board.map(cell=>cell?.imgRef).filter(Boolean))];
+    let blobs=refs.length?await readPhotoBlobs(refs):new Map();
+    if(blobs.size<refs.length&&source.shareToken){
+      await downloadBoardPhotoTiles(source.shareToken);
+      blobs=await readPhotoBlobs(refs);
+    }
+    if(blobs.size<refs.length){toast('Some photo squares are unavailable. Load the original board online and try again.');return}
+    if(board!==existingBoard){toast('Board changed while copying. Try again.');return}
+    const photoIds=new Map(refs.map(ref=>[ref,EDITION.slug+'-img-'+crypto.randomUUID()]));
+    if(refs.length)await storePhotoTiles(refs.map(ref=>({id:photoIds.get(ref),blob:blobs.get(ref)})));
+    if(board!==existingBoard||startNewBoard()===false)return;
+    board=copyLayoutCells(source.board,photoIds,Date.now());
+    sport=normalizeSport(source.sport);sportUpdated=new Date().toISOString();
+    $('gameName').value='';
+    $('cost').value=String(cleanMoney(source.cost));
+    $('playerName').value='';
+    reusedLayoutDraft=true;
+    $('loadModal').classList.remove('show');
+    render();hydrateBoardImages();writeAutoSave();
+    toast('Layout copied. Choose a game or enter an event name, then save the new board.');
+    $('findMatchupsBtn').hidden?$('gameName').focus():$('findMatchupsBtn').focus();
+  }catch(err){
+    console.error('Layout reuse failed',err);
+    toast('Could not copy this layout. The original board is still saved.');
+  }finally{layoutCopyBusy=false}
 }
 
 /* ---------- 15. Photo import (“OCR” panel: imports each square as an image) ---------- */
@@ -3022,8 +3166,8 @@ async function readPhotoGameDetails(){
 }
 function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=readPhotoGameDetails}
 function wirePhotoCalendar(){
-  const input=$('photoGameDate'),dialog=$('photoCalendar'),days=$('photoCalendarDays');
-  let year,month,returnFocus;
+  const dialog=$('photoCalendar'),days=$('photoCalendarDays');
+  let input,year,month,returnFocus;
   const monthLabel=new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric',timeZone:'UTC'});
   const dayLabel=new Intl.DateTimeFormat(undefined,{dateStyle:'full',timeZone:'UTC'});
   const pad=n=>String(n).padStart(2,'0');
@@ -3048,9 +3192,9 @@ function wirePhotoCalendar(){
       days.append(button);
     }
   }
-  function openCalendar(event){
+  function openCalendar(event,dateField){
     if(typeof dialog.showModal!=='function'||dialog.open)return;
-    event.preventDefault();
+    event.preventDefault();input=dateField;
     returnFocus=event.currentTarget;
     const today=new Date(),parts=input.value.split('-');
     year=input.value?Number(parts[0]):today.getFullYear();
@@ -3062,8 +3206,10 @@ function wirePhotoCalendar(){
     const nextYear=next.getUTCFullYear();if(nextYear<100||nextYear>9999)return;
     year=nextYear;month=next.getUTCMonth();renderMonth();
   }
-  input.addEventListener('click',openCalendar);
-  $('photoCalendarOpen').onclick=openCalendar;
+  for(const [id,button] of [['photoGameDate','photoCalendarOpen'],['scheduleDate','scheduleCalendarOpen']]){
+    const dateField=$(id),open=event=>openCalendar(event,dateField);
+    dateField.addEventListener('click',open);$(button).onclick=open;
+  }
   $('photoCalendarPrev').onclick=()=>moveMonth(-1);
   $('photoCalendarNext').onclick=()=>moveMonth(1);
   $('photoCalendarClose').onclick=()=>dialog.close();
@@ -3453,7 +3599,7 @@ async function boot(){
     label.textContent='Open a shared board';
     label.parentElement.querySelector('.tiny').textContent='Your own boards are listed below on the browser you used to create them.';
   }
-  if(!publicToken){wirePhotoImport();wirePhotoNumbers();wirePhotoMatchup();wirePhotoCalendar()}
+  if(!publicToken){wirePhotoImport();wirePhotoNumbers();wirePhotoMatchup();wirePhotoCalendar();wireSchedulePicker()}
   await loadSavedCache();
   renderSavedList();
   wireV4Controls();
