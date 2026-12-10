@@ -1,0 +1,33 @@
+{
+  "slug": "pick-a-square-play",
+  "creatorAccess": true,
+  "name": "Pick A Square",
+  "shortName": "Pick A Square",
+  "version": "1.5.3",
+  "androidId": "com.samanthasapps.pickasquareplay",
+  "colors": {
+    "background": "#0a0513",
+    "accent": "#ffcc52",
+    "accentLight": "#fff0ae",
+    "accentDark": "#b77716"
+  },
+  "logo": "neon-logo.png",
+  "icon": "neon-icon.png",
+  "theme": "neon",
+  "splash": "neon-splash.webp",
+  "backdrop": "neon-backdrop.webp",
+  "sportBackdrops": {
+    "football": "venues/football.webp",
+    "hockey": "venues/hockey.webp",
+    "soccer": "venues/soccer.webp",
+    "basketball": "venues/basketball.webp",
+    "baseball": "venues/baseball.webp"
+  },
+  "sportPickers": {
+    "football": "pickers/football.webp",
+    "hockey": "pickers/hockey.webp",
+    "soccer": "pickers/soccer.webp",
+    "basketball": "pickers/basketball.webp",
+    "baseball": "pickers/baseball.webp"
+  }
+}

@@ -1,0 +1,277 @@
+@media screen {
+  .neon-theme {
+    --neon-violet: #bd63ff;
+    --neon-bright: #e1aeff;
+    --neon-ink: #0a0513;
+    --neon-panel: #170d26;
+    --neon-gold: var(--gold);
+    background: radial-gradient(ellipse at 50% 0, #2e1050 0, #100719 35rem, #07040d 70rem) !important;
+    color: #f7edff;
+  }
+
+  .neon-theme.has-backdrop {
+    background:
+      linear-gradient(90deg, #0b051450, #0b051440 30%, #08041054 68%, #0b051447),
+      linear-gradient(180deg, #12071e5c, #170a2952 55%, #0a04167a),
+      url("app-backdrop.webp") center / cover no-repeat,
+      #0a0513 !important;
+    background-attachment: fixed !important;
+  }
+
+  .neon-theme:is(.has-backdrop, [data-venue])::before,
+  .neon-theme:is(.has-backdrop, [data-venue]) .app::before {
+    display: none;
+  }
+
+  .neon-theme:is(.has-backdrop, [data-venue]) .app {
+    background: transparent !important;
+  }
+
+  .neon-theme:is(.has-backdrop, [data-venue]) .layout {
+    background: linear-gradient(160deg, #130a2033, #0a051541) !important;
+  }
+
+  .neon-theme:is(.has-backdrop, [data-venue]) :is(.topbar, .panel) {
+    background: linear-gradient(155deg, #1c102788, #0e0818aa) !important;
+    box-shadow: inset 0 1px 0 #dfb3ff19, 0 3px 12px #08041045;
+  }
+
+  .neon-theme .msaHero {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(13px, 2.4vw, 25px) !important;
+    --hero-side: clamp(66px, 12vw, 122px);
+    grid-template-columns: var(--hero-side) minmax(0, 1fr) var(--hero-side) !important;
+    gap: clamp(8px, 1.7vw, 20px) !important;
+    background: radial-gradient(ellipse at 20% 0, #351557, transparent 65%), #0b0515 !important;
+    border: 1px solid #e6bd78 !important;
+    border-radius: 24px !important;
+    box-shadow: inset 0 0 0 3px #150921, inset 0 0 0 4px #c185ff89,
+      0 0 18px #9e37ff55, 0 8px 28px #000a !important;
+    overflow: hidden !important;
+  }
+
+  .neon-theme.has-splash .msaHero {
+    background:
+      radial-gradient(ellipse at 87% 100%, #57108128, transparent 56%),
+      linear-gradient(105deg, #0c0618 6%, #1a0b2cee 38%, #16082266 72%, #190b2a29),
+      url("app-splash.webp") right bottom / auto clamp(670px, 120vw, 1060px) no-repeat,
+      #100719 !important;
+  }
+
+  .neon-theme .msaHero::after {
+    display: block !important;
+    content: "" !important;
+    position: absolute;
+    inset: 4px;
+    border-radius: 19px;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 20%, #fff0b2aa 58%, #dda5ff88 72%, transparent 94%) top / 100% 1px no-repeat,
+      linear-gradient(90deg, transparent 20%, #be70ff88 46%, #ffdd91aa 72%, transparent 94%) bottom / 100% 1px no-repeat;
+  }
+
+  .neon-theme .msaHeroText {
+    justify-self: stretch;
+    text-align: center;
+  }
+
+  .neon-theme .msaLogo {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1;
+    border-radius: 18%;
+    filter: drop-shadow(0 0 12px #ad3cff70) !important;
+  }
+
+  .neon-theme .msaHero h1 {
+    font: italic 950 clamp(1.7rem, 6.1vw, 4.65rem)/1.08 system-ui, sans-serif !important;
+    letter-spacing: -.045em !important;
+    color: var(--neon-gold) !important;
+    -webkit-text-fill-color: transparent !important;
+    background: linear-gradient(180deg, #fff8db 14%, #ffe697 37%, #eeb743 54%, #f1ccff 56%, #b870f2 92%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 2px 1px #000) drop-shadow(0 0 9px #a533ff88) !important;
+  }
+
+  .neon-theme .topbar,
+  .neon-theme .layout,
+  .neon-theme .panel,
+  .neon-theme .modalBox {
+    background: linear-gradient(155deg, var(--neon-panel), var(--neon-ink)) !important;
+    border-color: #7847a3 !important;
+  }
+
+  .neon-theme .topbar {
+    box-shadow: inset 0 1px 0 #b86bf081, 0 0 13px #7721a643 !important;
+  }
+
+  .neon-theme .panel h3,
+  .neon-theme .panelHead h3 {
+    font-family: system-ui, sans-serif !important;
+    color: #f1d7ff !important;
+    letter-spacing: -.025em !important;
+  }
+
+  .neon-theme :is(.field input, .matchupInputs input, .photoTeamFields input, #scoreGameDate, #teamAEdge, #boardShareLink) {
+    background: #0c0716 !important;
+    border: 1px solid #9c64c6 !important;
+    border-radius: 10px;
+    color: #fff4ff !important;
+  }
+
+  .neon-theme :is(.miniStat, .savedCard, .hint, .playerPickBtn, .activeBadge) {
+    background: linear-gradient(180deg, #211332, #10091b) !important;
+    border-color: #74489b !important;
+  }
+
+  .neon-theme button:not(.secondary):not(.blueAction):not(.danger):not(.good) {
+    border-color: #ffe8a2 !important;
+    background: linear-gradient(178deg, #fff0ac 0, var(--neon-gold) 47%, #db971c 100%) !important;
+    color: #241001 !important;
+  }
+
+  .neon-theme button:is(.secondary, .blueAction) {
+    border-color: #bd7bf2 !important;
+    background: linear-gradient(180deg, #4b2276, #25113d) !important;
+    color: #f9e9ff !important;
+    text-shadow: none !important;
+    box-shadow: inset 0 1px 0 #e0a8ff38, 0 0 8px #801bcc33 !important;
+  }
+
+  .neon-theme button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .neon-theme .boardShell {
+    background: #11081d !important;
+    border: 2px solid var(--neon-gold) !important;
+    border-radius: 16px !important;
+    padding: 4px !important;
+    box-shadow: inset 0 0 7px #ffc22974, 0 0 12px #f4a82260, 0 0 25px #972cff49 !important;
+  }
+
+  .neon-theme .boardGrid {
+    background: #5c2485 !important;
+  }
+
+  .neon-theme .boardGrid :is(.corner, .topNum, .leftNum) {
+    background: linear-gradient(155deg, #482170, #1c0b2e) !important;
+    color: #fff0ae !important;
+    border-color: #d3994d !important;
+  }
+
+  .neon-theme .boardGrid .boardLogoCorner {
+    padding: 0 !important;
+    background: #080410 !important;
+  }
+
+  .neon-theme .boardGrid .boardLogoCorner img {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    object-fit: cover !important;
+    transform: scale(1.16);
+    filter: none !important;
+  }
+
+  .neon-theme .boardGrid .cell:not(.claimed):not(.hasImage) {
+    background: linear-gradient(145deg, #25113d, #140b23 48%, #211232) !important;
+    border-color: #a354df !important;
+    box-shadow: inset 0 0 5px #a343ff52;
+    color: #f2d8ff !important;
+  }
+
+  .neon-theme .boardGrid.selectionOn .cell:not(.claimed):not(.hasImage):hover {
+    box-shadow: inset 0 0 0 2px #f6c0ff, 0 0 9px #b35dff !important;
+  }
+
+  .neon-theme .boardGrid .cell.claimed {
+    border-color: #b78ade !important;
+  }
+
+  .neon-theme .footer.appSignature {
+    background: linear-gradient(90deg, #0d0615, #28133c, #0d0615) !important;
+    border-color: #7847a3 !important;
+  }
+}
+
+@media screen and (max-width: 620px) {
+  .neon-theme .msaHero {
+    --hero-side: clamp(42px, 12vw, 70px);
+  }
+
+  .neon-theme .msaHero h1 {
+    font-size: clamp(1.5rem, 6vw, 2.25rem) !important;
+  }
+
+  .neon-theme.has-splash .msaHero {
+    background-position: center, center, right bottom !important;
+  }
+}
+
+@media screen {
+  .neon-theme[data-sport]:not([data-sport="football"]) {
+    --sport-surface: color-mix(in srgb, var(--sport-accent) 17%, #090611);
+    --sport-panel: color-mix(in srgb, var(--sport-accent) 30%, transparent);
+  }
+
+  .neon-theme[data-sport]:not([data-sport="football"]) .msaHero {
+    border-color: var(--sport-accent) !important;
+    background: radial-gradient(ellipse at 80% 20%, var(--sport-panel), transparent 64%),
+      linear-gradient(110deg, #0a0613, var(--sport-surface)) !important;
+    box-shadow: inset 0 0 0 4px #130a20, 0 0 24px var(--sport-panel) !important;
+  }
+
+  .neon-theme.has-splash[data-sport]:not([data-sport="football"]) .msaHero {
+    background: radial-gradient(ellipse at 80% 20%, var(--sport-panel), transparent 64%),
+      linear-gradient(105deg, #0a0613 10%, #12091bc9 52%, #12091b44),
+      url("app-splash.webp") right bottom / auto clamp(670px, 120vw, 1060px) no-repeat,
+      var(--sport-surface) !important;
+  }
+
+  .neon-theme[data-sport]:not([data-sport="football"]) .sportField select {
+    border-color: var(--sport-accent) !important;
+    box-shadow: 0 0 14px var(--sport-panel) !important;
+  }
+
+  .neon-theme[data-sport]:not([data-sport="football"]) .boardGrid .cell:not(.claimed):not(.hasImage) {
+    background: linear-gradient(145deg, var(--sport-surface), #0d0918) !important;
+    border-color: color-mix(in srgb, var(--sport-accent) 65%, #38215c) !important;
+    box-shadow: inset 0 0 5px var(--sport-panel);
+  }
+}
+
+
+@media screen {
+  .neon-theme[data-venue] {
+    background:
+      radial-gradient(ellipse at 50% 34%, #08051062, transparent 75%),
+      linear-gradient(180deg, #10071966, #0905138c 100%),
+      var(--venue, linear-gradient(#0a0513,#0a0513)) center center / cover no-repeat,
+      #0a0513 !important;
+    background-attachment: fixed !important;
+  }
+
+  .neon-theme[data-venue] .msaHero,
+  .neon-theme.has-splash[data-sport][data-venue] .msaHero {
+    border-color: color-mix(in srgb, var(--sport-accent) 68%, #d8adfa) !important;
+    background:
+      linear-gradient(90deg, #0b0617b8, #11091ba6 48%, #0b061766),
+      var(--venue, url("app-splash.webp")) center 54% / cover no-repeat,
+      #13091f !important;
+  }
+
+  .neon-theme[data-venue] :is(.layout, .topbar, .panel) {
+    border-color: color-mix(in srgb, var(--sport-accent) 32%, #704594) !important;
+  }
+
+  .neon-theme[data-venue] :is(.topbar, .panel) {
+    background: linear-gradient(156deg, #19102684, #0d0717a3) !important;
+  }
+}

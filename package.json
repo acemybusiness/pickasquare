@@ -1,0 +1,9 @@
+{
+  "name": "pick-a-square",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node scripts/regression.mjs && node scripts/build.mjs editions/bobs-square-app.example.json .test-work/bob && node tests/isolation.mjs"
+  }
+}

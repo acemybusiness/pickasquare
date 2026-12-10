@@ -1,0 +1,23 @@
+process.chdir(require('node:path').resolve(__dirname,'..'));
+const {setup,test,results,sleep,contexts}=require('./dom-harness.cjs');
+const {backendHarness}=require('./backend-harness.cjs');
+const assert=require('node:assert/strict');
+(async()=>{
+ const server=backendHarness('worker/rules.js');
+ server.post({action:'saveBoard',board:{boardId:'speed',shareToken:'TESTTOKEN',gameName:'Speed QA',cost:0,board:Array.from({length:100},(_,i)=>({slot:i+1}))}});
+ const before={...server.metrics};
+ const h=await setup(true),{w,e}=h;let posts=0,hold=null;
+ w.fetch=async(url,opts={})=>{if(opts.body){posts++;if(hold)await hold;return {json:async()=>server.post(JSON.parse(opts.body))}}return {json:async()=>server.get(Object.fromEntries(new URL(url).searchParams))}};
+ e('render();startPlayerMode()');await sleep(20);e("$('publicPlayerName').value='Speed Sam'");
+ let release;hold=new Promise(r=>release=r);
+ const taps=[0,11,22,33,44].map(i=>e(`queueGuestPick([${i}])`));
+ await test('Pending picks appear immediately without claiming they are saved',()=>{assert.match(w.document.querySelector('[data-index="0"] .name').textContent,/Speed Sam/);assert.equal(e('board[0].player'),null);assert(!w.document.getElementById('publicPickHint').textContent.includes('You can now exit'))});
+ await sleep(130);
+ await test('Five rapid taps use one request',()=>assert.equal(posts,1));
+ release();hold=null;await Promise.all(taps);
+ await test('Safe-to-close confirmation requires verified online picks',()=>{assert.equal(server.get({action:'board',token:'TESTTOKEN'}).board.claimed,5);assert.match(w.document.getElementById('publicPickHint').textContent,/Saved.*You can now exit/);assert.equal(e('guestHistory.length'),5)});
+ await test('Server saves batch history without per-square appends and flushes before acknowledgement',()=>{assert.equal(server.metrics.appends,before.appends);assert.equal(server.metrics.opens,1);assert(server.metrics.flushes>before.flushes)});
+ await test('Undo retains the earlier individual taps from the same batch',async()=>{await e('undoGuestPick()');assert.equal(server.get({action:'board',token:'TESTTOKEN'}).board.claimed,4);assert.equal(e('guestHistory.length'),4)});
+ await test('Failed saves retain a durable retry queue and never show safe to close',async()=>{const original=w.fetch;w.fetch=async()=>{throw Error('offline')};await e('queueGuestPick([55])');assert.equal(JSON.parse(w.localStorage.getItem('pick-a-square:guest-v1:TESTTOKEN')).outbox.length,1);assert(!w.document.getElementById('publicPickHint').textContent.includes('You can now exit'));w.fetch=original;await e('drainGuestOutbox()');assert.equal(e('guestOutbox.length'),0)});
+ contexts.forEach(x=>x.window.close());console.log(JSON.stringify(results));if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
+})().catch(err=>{console.error(err);contexts.forEach(x=>x.window.close());process.exitCode=1});

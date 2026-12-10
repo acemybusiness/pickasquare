@@ -1,0 +1,4 @@
+const {setup,contexts}=require('./dom-harness.cjs');const assert=require('node:assert/strict');
+(async()=>{const {w,e}=await setup();assert.equal(w.document.getElementById('photoNameMode'),null);assert.equal(w.document.getElementById('photoTypedPanel'),null);console.log('PASS Import UI no longer offers handwriting-to-type conversion');
+e("window.numberStarts=0;readPhotoNumbers=async()=>{window.numberStarts++};renderPhotoNumbers=()=>{};$('photoNumberMode').value='keep'");await e("$('photoNumberMode').onchange()");assert.equal(w.numberStarts,1);e("$('photoNumberMode').value='generate'");await e("$('photoNumberMode').onchange()");assert.equal(w.numberStarts,1);console.log('PASS Keeping original numbers starts the reader; generating new numbers does not');
+contexts.forEach(d=>d.window.close())})().catch(err=>{console.error(err);contexts.forEach(d=>d.window.close());process.exitCode=1});

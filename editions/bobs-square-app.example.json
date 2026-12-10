@@ -1,0 +1,15 @@
+{
+    "slug": "bobs-square-app",
+    "name": "Bob\u2019s Square App",
+    "shortName": "Bob\u2019s Squares",
+    "version": "1.0.0",
+    "androidId": "com.samanthasapps.bobssquare",
+    "colors": {
+        "background": "#08141c",
+        "accent": "#7da7ff",
+        "accentLight": "#d0fff1",
+        "accentDark": "#258f7c"
+    },
+    "logo": "square-mark.png",
+    "icon": "square-mark.png"
+}
