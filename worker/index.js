@@ -66,7 +66,7 @@ function tokenInEdition(token) {
     /^[a-f0-9]{32}$/.test(token.slice(edition.slug.length+1))) || /^[A-Z2-9]{6}$/i.test(token ?? '');
 }
 
-async function readRequest(request, url) {
+async function readRequest(request, origin) {
   if (request.method === 'GET') return null;
   const text = await request.text();
   if (text.length > 5_000_000) throw Error('REQUEST_TOO_LARGE');
@@ -79,7 +79,7 @@ async function readRequest(request, url) {
     }
     if (text.length > 800_000) throw Error('BOARD_TOO_LARGE');
     // Persist links minted by this origin only.
-    body.publicPath = url.origin+(edition.creatorAccess?'/shared.html#board=':'/index.html?board=')+encodeURIComponent(board.shareToken);
+    body.publicPath = origin+(edition.creatorAccess?'/shared.html#board=':'/index.html?board=')+encodeURIComponent(board.shareToken);
   }
   return body;
 }
@@ -132,16 +132,40 @@ function mayAccessBoard(action, token, body, rows, creator) {
   return action !== 'playerPicks';
 }
 
+function isPagesOrigin(request) {
+  return !!edition.pagesOrigin && request.headers.get('Origin') === edition.pagesOrigin;
+}
+
+function pagesHeaders(request) {
+  const headers = new Headers({'Cache-Control':'no-store',Vary:'Origin'});
+  if (isPagesOrigin(request)) headers.set('Access-Control-Allow-Origin',edition.pagesOrigin);
+  return headers;
+}
+
+function preflight(request) {
+  if (!isPagesOrigin(request)) return new Response(null,{status:403});
+  const method=request.headers.get('Access-Control-Request-Method');
+  const requested=(request.headers.get('Access-Control-Request-Headers')||'')
+    .split(',').map(name=>name.trim().toLowerCase()).filter(Boolean);
+  if (!['GET','POST'].includes(method) || requested.some(name=>!['content-type','x-board-creator'].includes(name))) {
+    return new Response(null,{status:403});
+  }
+  const headers=pagesHeaders(request);
+  headers.set('Access-Control-Allow-Methods','GET, POST');
+  headers.set('Access-Control-Allow-Headers','Content-Type, X-Board-Creator');
+  return new Response(null,{status:204,headers});
+}
+
 async function boardApi(request, env, url) {
   if (!['GET','POST'].includes(request.method)) {
     return json({ok:false,error:'METHOD_NOT_ALLOWED'});
   }
-  if (request.headers.get('Sec-Fetch-Site') === 'cross-site' ||
-      (request.headers.has('Origin') && request.headers.get('Origin') !== url.origin)) {
+  if (!isPagesOrigin(request) && (request.headers.get('Sec-Fetch-Site') === 'cross-site' ||
+      (request.headers.has('Origin') && request.headers.get('Origin') !== url.origin))) {
     return json({ok:false,error:'ORIGIN_NOT_ALLOWED'});
   }
   let body;
-  try { body = await readRequest(request, url); }
+  try { body = await readRequest(request, isPagesOrigin(request)?edition.pagesOrigin:url.origin); }
   catch (error) { return json({ok:false,error:error.message}); }
   const action = body?.action ?? url.searchParams.get('action') ?? 'health';
   const token = body?.token ?? url.searchParams.get('token');
@@ -181,11 +205,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/boards') {
-      try { return await boardApi(request, env, url); }
+      if (request.method==='OPTIONS')return preflight(request);
+      try {
+        const response=await boardApi(request,env,url);
+        response.headers.set('Vary','Origin');
+        if(isPagesOrigin(request))response.headers.set('Access-Control-Allow-Origin',edition.pagesOrigin);
+        return response;
+      }
       catch (error) {
         console.error('Board service:', error.message);
         return Response.json({ok:false,error:'BOARD_SERVICE_UNAVAILABLE'}, {
-          status:503,headers:{'Cache-Control':'no-store'}
+          status:503,headers:pagesHeaders(request)
         });
       }
     }

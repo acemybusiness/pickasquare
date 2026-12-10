@@ -1,0 +1,20 @@
+{
+  "id": "/pick-a-square-play",
+  "name": "Pick A Square",
+  "short_name": "Pick A Square",
+  "description": "Play, Select, Win",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0513",
+  "theme_color": "#0a0513",
+  "icons": [
+    {
+      "src": "app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

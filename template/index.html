@@ -506,6 +506,14 @@ html body #ocrPanel:not(.collapsed){
 
 #ocrAlignStep{display:grid;gap:10px}
 #ocrAlignStep[hidden],#ocrReview[hidden]{display:none!important}
+#photoDateControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#photoCalendar{width:min(360px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:14px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}
+#photoCalendar::backdrop{background:#0009}
+#photoCalendarNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#photoCalendarNav button,#photoCalendarDays button{padding:4px;min-width:0;min-height:36px;font-size:14px}
+#photoCalendarDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+#photoCalendarDays button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:-2px}
+#photoCalendarClose{margin-top:12px}
 #ocrNumberChoice{display:grid;gap:6px;margin:10px 0}
 #ocrReviewActions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #ocrPanel .ocrBody,#ocrPanel .field,#ocrPanel .importTopAction,#ocrPanel .ocrButtonsFour{min-width:0!important;max-width:100%!important;box-sizing:border-box}
@@ -522,7 +530,12 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #ocrReviewGrid button span{position:absolute;left:2px;top:2px;background:#13683d;color:white;padding:0 2px;font-size:9px;line-height:1.1}
 #ocrReviewGrid button[aria-pressed="true"] span{background:#824600}
 #ocrImportOptions .photoImportFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,24%);gap:10px}
-#photoFullBoardNotice{color:#ffdf88;font-size:.95rem;line-height:1.4}
+#photoFullBoardNotice:not([hidden]){display:grid;gap:8px;padding:12px;border:1px solid #caa555;border-radius:12px;background:#302617;color:#fff0be}
+#photoFullBoardNotice strong{color:#fff0be}
+#photoFullBoardNotice label{display:flex;align-items:center;gap:10px;margin:0}
+#photoFullBoardConfirm{width:20px;height:20px;margin:0;flex:none}
+#photoMatchupStatus,#photoReviewSummary{color:#f2e8ff}
+
 #photoFullBoardConfirm{vertical-align:middle;margin:0 5px 2px 0}
 #photoImportMessage{color:#ffe5a6;font-size:.9rem;line-height:1.4;margin:8px 0}
 #photoImportMessage:empty{display:none}
@@ -878,14 +891,19 @@ body:not(.playerShareMode) .combinedTopRow {
 </div>
   <div id="ocrImportOptions" role="group" tabindex="-1" aria-label="Save imported board" hidden>
     <button id="ocrBackToReview" type="button" class="secondary">Back to Square Review</button>
+    <p id="photoReviewSummary"></p>
     <p class="tiny">Imports keep the original handwriting, names and colors. Open squares stay available for new picks in a handwriting-style font.</p>
 <div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
-<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<input id="photoGameDate" type="date"></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
+<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<div id="photoDateControls"><input id="photoGameDate" type="date"><button id="photoCalendarOpen" type="button" class="secondary" aria-haspopup="dialog">Calendar</button></div></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
     </div>
-    <label id="photoFullBoardNotice" hidden><input id="photoFullBoardConfirm" type="checkbox"> All 100 squares are filled. Save this board as complete and locked.</label>
+    <div id="photoFullBoardNotice" hidden>
+      <strong>The scan marked all 100 squares filled.</strong>
+      <label><input id="photoFullBoardConfirm" type="checkbox"> I checked all 100 squares. Save this board as complete and locked.</label>
+      <button id="photoReviewOpenSquares" type="button" class="secondary">Review Squares and Mark Open Spots</button>
+    </div>
     <div id="photoImportMessage" role="status"></div>
     <button id="ocrImportImagesBtn" class="good full" type="button">Import &amp; Save Board</button>
   </div>
@@ -928,6 +946,11 @@ body:not(.playerShareMode) .combinedTopRow {
   </main>
 </div>
 <footer class="footer appSignature">© 2026 SRL - AMB <span id="appVersion" class="appVersion"></span></footer>
+<dialog id="photoCalendar" aria-labelledby="photoCalendarMonth">
+  <div id="photoCalendarNav"><button id="photoCalendarPrev" class="secondary" aria-label="Previous month" type="button">‹</button><strong id="photoCalendarMonth" aria-live="polite"></strong><button id="photoCalendarNext" class="secondary" aria-label="Next month" type="button">›</button></div>
+  <div id="photoCalendarDays"></div>
+  <button id="photoCalendarClose" class="secondary full" type="button">Cancel</button>
+</dialog>
 <div id="toast" class="toast"></div>
 <div id="boardShareDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardShareTitle"><div class="modalBox"><h2 id="boardShareTitle">Share Board</h2><p id="boardShareMessage" role="status">Preparing link…</p><input id="boardShareLink" type="url" readonly aria-label="Board share link"><div class="shareBtns"><button id="sendBoardLink" class="gold" type="button" disabled>Share Link</button><button id="copyBoardLink" type="button" disabled>Copy Link</button><button id="closeBoardShare" class="secondary" type="button">Close</button></div></div></div>
 <div id="loadModal" class="modal"><div class="modalBox"><button id="closeModal" class="secondary" style="float:right">Close</button><h2>Load Board</h2><div class="linkBoardBox"><label for="linkBoardInput">Open a board from your other device</label><div class="linkRow"><input id="linkBoardInput" type="url" inputmode="url" autocomplete="off" placeholder="Paste the board’s share link"><button id="linkBoardBtn" class="good" type="button">Open</button></div><p class="tiny">On the other device tap Share, copy the link, and paste it here. Both devices then stay in sync.</p></div><div id="modalSaved" class="savedList"></div></div></div>
@@ -956,7 +979,7 @@ const IDB_STORE='kv';
 const IDB_IMAGE_STORE='images';
 const ORPHAN_KEY=EDITION.slug+':migration-v1'; // written by older builds, never read — migrated + removed on boot
 const LIVE_ROOT=EDITION.origin || location.origin;
-const DEFAULT_BACKEND=LIVE_ROOT+'/api/boards';
+const DEFAULT_BACKEND=(location.origin===EDITION.pagesOrigin?EDITION.backendOrigin:LIVE_ROOT)+'/api/boards';
 const POLL_MIN=5000, POLL_MAX=30000, POLL_STEP=5000;
 const publicToken=new URLSearchParams(location.search).get('board')||(EDITION.creatorAccess?new URLSearchParams(location.hash.slice(1)).get('board'):'')||'';
 const blobUrlCache=new Map();
@@ -2607,6 +2630,7 @@ function showPhotoSquareCounts(){
   if(!full)$('photoFullBoardConfirm').checked=false;
   $('photoImportMessage').textContent='';
   const summary=filled+' filled · '+(100-filled)+' open.';
+  $('photoReviewSummary').textContent=summary;
   setOcrProgress(summary+(filled===100
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
@@ -2973,6 +2997,55 @@ async function readPhotoGameDetails(){
   }catch(err){if(generation===photoMatchupGeneration)$('photoMatchupStatus').textContent='Could not read the team labels. Enter Top and Left below, or use Check Game after importing.';return false}finally{if(worker)await worker.terminate();if(generation===photoMatchupGeneration){button.disabled=false;photoGameReadBusy=false}}
 }
 function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=readPhotoGameDetails}
+function wirePhotoCalendar(){
+  const input=$('photoGameDate'),dialog=$('photoCalendar'),days=$('photoCalendarDays');
+  let year,month,returnFocus;
+  const monthLabel=new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric',timeZone:'UTC'});
+  const dayLabel=new Intl.DateTimeFormat(undefined,{dateStyle:'full',timeZone:'UTC'});
+  const pad=n=>String(n).padStart(2,'0');
+  function renderMonth(){
+    const start=new Date(Date.UTC(year,month,1));
+    $('photoCalendarMonth').textContent=monthLabel.format(start);
+    days.replaceChildren();
+    for(const name of ['Su','Mo','Tu','We','Th','Fr','Sa']){
+      const label=document.createElement('span');label.textContent=name;days.append(label);
+    }
+    for(let i=0;i<start.getUTCDay();i++)days.append(document.createElement('span'));
+    const count=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+    for(let day=1;day<=count;day++){
+      const button=document.createElement('button'),value=year+'-'+pad(month+1)+'-'+pad(day);
+      button.type='button';button.className='secondary';button.textContent=day;
+      button.setAttribute('aria-label',dayLabel.format(new Date(Date.UTC(year,month,day))));
+      button.setAttribute('aria-pressed',String(value===input.value));
+      button.onclick=()=>{
+        input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));dialog.close();
+      };
+      days.append(button);
+    }
+  }
+  function openCalendar(event){
+    if(typeof dialog.showModal!=='function'||dialog.open)return;
+    event.preventDefault();
+    returnFocus=event.currentTarget;
+    const today=new Date(),parts=input.value.split('-');
+    year=input.value?Number(parts[0]):today.getFullYear();
+    month=input.value?Number(parts[1])-1:today.getMonth();
+    renderMonth();dialog.showModal();
+  }
+  function moveMonth(offset){
+    const next=new Date(Date.UTC(year,month+offset,1));
+    const nextYear=next.getUTCFullYear();if(nextYear<100||nextYear>9999)return;
+    year=nextYear;month=next.getUTCMonth();renderMonth();
+  }
+  input.addEventListener('click',openCalendar);
+  $('photoCalendarOpen').onclick=openCalendar;
+  $('photoCalendarPrev').onclick=()=>moveMonth(-1);
+  $('photoCalendarNext').onclick=()=>moveMonth(1);
+  $('photoCalendarClose').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>returnFocus?.focus({preventScroll:true}));
+}
+
 
 function photoImportError(message,field){
   $('photoImportMessage').textContent=message;
@@ -2989,7 +3062,7 @@ async function importGridAsImages(){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
   if(ocrState.review.every(Boolean)&&$('photoNumberMode').value!=='keep'&&!$('photoFullBoardConfirm').checked){
-    photoImportError('Check the box to import this board as complete, or tap a square above to mark it open.','photoFullBoardConfirm');
+    photoImportError('Confirm all 100 squares are filled, or choose Review Squares and Mark Open Spots.','photoFullBoardConfirm');
     return;
   }
   const numberMode=$('photoNumberMode').value,originalNumbers=importedNumberRows();
@@ -3277,6 +3350,8 @@ function wirePhotoImport(){
     $('ocrReview').hidden=false;
     $('ocrPanel').scrollTop=0;
   };
+  $('photoReviewOpenSquares').onclick=()=>$('ocrBackToReview').click();
+  $('photoFullBoardConfirm').onchange=()=>{$('photoImportMessage').textContent=''};
   // File previews can block form submissions, so save directly from the button.
   $('ocrImportImagesBtn').onclick=importGridAsImages;
   $('ocrImportOptions').addEventListener('keydown',e=>{
@@ -3354,7 +3429,7 @@ async function boot(){
     label.textContent='Open a shared board';
     label.parentElement.querySelector('.tiny').textContent='Your own boards are listed below on the browser you used to create them.';
   }
-  if(!publicToken){wirePhotoImport();wirePhotoNumbers();wirePhotoMatchup()}
+  if(!publicToken){wirePhotoImport();wirePhotoNumbers();wirePhotoMatchup();wirePhotoCalendar()}
   await loadSavedCache();
   renderSavedList();
   wireV4Controls();

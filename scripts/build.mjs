@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 
 const [configFile = 'editions/pick-a-square.json', destination = 'dist'] = process.argv.slice(2);
 const config = JSON.parse(await readFile(configFile, 'utf8'));
-const { slug, name, shortName, version, androidId, colors, origin = '' } = config;
+const { slug, name, shortName, version, androidId, colors, origin = '', pagesOrigin = '', backendOrigin = '' } = config;
 if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 50 ||
     !name?.trim() || !shortName?.trim() || !/^\d+\.\d+\.\d+$/.test(version) ||
     !/^([a-z][a-z0-9]*\.)+[a-z][a-z0-9]*$/.test(androidId)) {
@@ -12,6 +12,10 @@ if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 50 ||
 }
 if (origin && (!/^https:\/\/[a-z0-9.-]+$/.test(origin) || /matts\.acemybusiness\.app$/i.test(origin))) {
   throw Error('Set origin to this edition’s dedicated HTTPS website.');
+}
+if ([pagesOrigin,backendOrigin].some(value => value && !/^https:\/\/[a-z0-9.-]+$/.test(value)) ||
+    Boolean(pagesOrigin) !== Boolean(backendOrigin) || (pagesOrigin && config.creatorAccess !== true)) {
+  throw Error('Set dedicated HTTPS frontend and backend origins together with creator access.');
 }
 for (const key of ['background', 'accent', 'accentLight', 'accentDark']) {
   if (!/^#[a-f0-9]{6}$/i.test(colors?.[key])) throw Error('Invalid edition color: '+key);
@@ -26,7 +30,7 @@ const loadPng = async key => {
 };
 const logo = await loadPng('logo');
 const icon = await loadPng('icon');
-const edition = { creatorAccess: config.creatorAccess === true, slug, name, version: 'v'+version, origin, neon: config.theme === 'neon', backdrop: !!config.backdrop, venues: [], pickers: [] };
+const edition = { creatorAccess: config.creatorAccess === true, slug, name, version: 'v'+version, origin, pagesOrigin, backendOrigin, neon: config.theme === 'neon', backdrop: !!config.backdrop, venues: [], pickers: [] };
 const escapeMarkup = text => text.replace(/[&<>"']/g, character => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[character]));

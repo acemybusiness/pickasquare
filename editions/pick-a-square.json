@@ -1,9 +1,11 @@
 {
   "slug": "pick-a-square-play",
   "creatorAccess": true,
+  "pagesOrigin": "https://pickasquare.acemybusiness.app",
+  "backendOrigin": "https://pick-a-square-play.blaisenangel.chatgpt.site",
   "name": "Pick A Square",
   "shortName": "Pick A Square",
-  "version": "1.5.3",
+  "version": "1.5.6",
   "androidId": "com.samanthasapps.pickasquareplay",
   "colors": {
     "background": "#0a0513",
