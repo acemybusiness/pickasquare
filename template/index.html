@@ -1688,30 +1688,19 @@ async function checkGame(){
   }catch(err){if(context===gameContext())$('gameCheckStatus').textContent='Could not refresh: '+err.message+(checkedForBoard(getState())?' Previous results remain visible with their last-checked time.':'');return false}
   finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
 }
-const SCHEDULE_LEAGUES={
-  football:{nfl:'NFL','college-football':'College Football'},
-  basketball:{nba:'NBA',wnba:'WNBA','mens-college-basketball':'Men’s College Basketball','womens-college-basketball':'Women’s College Basketball'},
-  hockey:{nhl:'NHL'},
-  soccer:{'usa.1':'MLS','eng.1':'Premier League','uefa.champions':'UEFA Champions League','esp.1':'La Liga','ger.1':'Bundesliga','ita.1':'Serie A','fra.1':'Ligue 1'},
-  baseball:{mlb:'MLB'}
-};
+const SCHEDULE_LEAGUES=EDITION.scheduleLeagues;
 const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-function scheduleDateRange(date){
-  const center=new Date(date+'T12:00:00Z');
-  if(!Number.isFinite(center.getTime()))return '';
-  return [-1,1].map(offset=>new Date(center.getTime()+offset*86400000).toISOString().slice(0,10).replaceAll('-','')).join('-');
-}
-function gamesOnDate(events,date){
+function scheduledGames(events){
   return (Array.isArray(events)?events:[]).filter(event=>{
     const start=new Date(event.date);
-    return Number.isFinite(start.getTime())&&localDateKey(start)===date&&eventTeams(event).length===2;
+    return Number.isFinite(start.getTime())&&eventTeams(event).length===2;
   }).sort((a,b)=>new Date(a.date)-new Date(b.date));
 }
 function wireSchedulePicker(){
   const dialog=$('scheduleDialog'),date=$('scheduleDate'),league=$('scheduleLeague'),
     games=$('scheduleGame'),top=$('scheduleTopTeam'),statusLine=$('scheduleStatus'),apply=$('scheduleApplyBtn');
   let controller,events=[],context;
-  const time=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'});
+  const time=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'});
   function selectMatchup(){
     const teams=eventTeams(events[Number(games.value)]);
     top.replaceChildren(...teams.map((team,i)=>new Option(team,String(i))));
@@ -1722,16 +1711,16 @@ function wireSchedulePicker(){
     controller=new AbortController();
     const request=controller;
     events=[];games.replaceChildren();games.disabled=true;selectMatchup();
-    const selectedDate=date.value,range=scheduleDateRange(selectedDate);
-    if(!range){statusLine.textContent='Choose a game date.';return}
+    const selectedDate=date.value;
+    if(!selectedDate){statusLine.textContent='Choose a game date.';return}
     statusLine.textContent='Finding matchups…';
     try{
-      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+league.value+'/scoreboard?dates='+range+'&limit=1000';
+      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+league.value+'/scoreboard?dates='+selectedDate.replaceAll('-','')+'&limit=1000';
       const response=await fetch(url,{cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
       if(!response.ok)throw Error('Schedule request failed');
       const data=await response.json();
       if(controller!==request||request.signal.aborted)return;
-      events=gamesOnDate(data.events,selectedDate);
+      events=scheduledGames(data.events);
       games.replaceChildren(...events.map((event,i)=>new Option(eventTeams(event).join(' vs ')+(event.timeValid===false?'':' · '+time.format(new Date(event.date))),String(i))));
       games.disabled=!events.length;
       statusLine.textContent=events.length?'Select a matchup and the team on top.':'No games found for this league and date.';

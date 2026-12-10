@@ -30,7 +30,14 @@ const loadPng = async key => {
 };
 const logo = await loadPng('logo');
 const icon = await loadPng('icon');
-const edition = { creatorAccess: config.creatorAccess === true, slug, name, version: 'v'+version, origin, pagesOrigin, backendOrigin, neon: config.theme === 'neon', backdrop: !!config.backdrop, venues: [], pickers: [] };
+const scheduleLeagues = {
+  football:{nfl:'NFL','college-football':'College Football'},
+  basketball:{nba:'NBA',wnba:'WNBA','mens-college-basketball':'Men’s College Basketball','womens-college-basketball':'Women’s College Basketball'},
+  hockey:{nhl:'NHL'},
+  soccer:{'usa.1':'MLS','eng.1':'Premier League','uefa.champions':'UEFA Champions League','esp.1':'La Liga','ger.1':'Bundesliga','ita.1':'Serie A','fra.1':'Ligue 1'},
+  baseball:{mlb:'MLB'}
+};
+const edition = { scheduleLeagues, creatorAccess: config.creatorAccess === true, slug, name, version: 'v'+version, origin, pagesOrigin, backendOrigin, neon: config.theme === 'neon', backdrop: !!config.backdrop, venues: [], pickers: [] };
 const escapeMarkup = text => text.replace(/[&<>"']/g, character => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[character]));

@@ -5,7 +5,7 @@
   "backendOrigin": "https://pick-a-square-play.blaisenangel.chatgpt.site",
   "name": "Pick A Square",
   "shortName": "Pick A Square",
-  "version": "1.6.0",
+  "version": "1.6.3",
   "androidId": "com.samanthasapps.pickasquareplay",
   "colors": {
     "background": "#0a0513",
