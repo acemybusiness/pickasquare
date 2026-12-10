@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.5.7</title>
-<meta name="app-version" content="v1.5.7">
+<title>Pick A Square — v1.5.8</title>
+<meta name="app-version" content="v1.5.8">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.5.7 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.5.8 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -441,12 +441,12 @@ button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.62}
 .panel{padding:10px!important}
 @media(max-width:900px){.app{padding-left:4px!important;padding-right:4px!important}.layout{grid-template-columns:1fr!important;padding:6px!important}}
 body.playerShareMode .publicPickPanel{padding:10px 12px!important}
-body.playerShareMode .publicPickPanel h3{margin:0 0 8px!important}
+body.playerShareMode .publicPickPanel h3{margin:0 0 5px!important;text-align:center}
 body.playerShareMode .publicPickPanel .pickRow{display:grid!important;grid-template-columns:minmax(0,1fr) 112px 170px!important;gap:10px!important;align-items:end!important}
-body.playerShareMode .publicPickPanel .field{margin:0!important;gap:4px!important}
+body.playerShareMode .publicPickPanel .pickRow>.field{margin:0!important;gap:4px!important;align-self:start}
 body.playerShareMode .publicPickPanel .field label,body.playerShareMode .publicWheelField>label{margin:0!important;line-height:1!important}
 body.playerShareMode #publicPlayerName{min-height:48px!important;padding:10px 12px!important}
-body.playerShareMode .publicWheelField{gap:4px!important;justify-items:center!important;align-self:end!important}
+body.playerShareMode .publicWheelField{gap:4px!important;justify-items:center!important;align-self:start!important}
 body.playerShareMode #publicColorWheelCanvas{width:102px!important;height:102px!important}
 body.playerShareMode .publicColorPreview{display:none!important}
 body.playerShareMode #publicUndoBtn{min-height:48px!important;padding:10px 12px!important}
@@ -1247,7 +1247,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.5.7
+   Pick A Square — v1.5.8
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1256,7 +1256,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.5.7","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.5.8","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
