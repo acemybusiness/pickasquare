@@ -105,7 +105,10 @@ add('manifest.webmanifest', JSON.stringify({
   id: '/'+slug, name, short_name: shortName, description: 'Play, Select, Win',
   start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait-primary',
   background_color: colors.background, theme_color: colors.background,
-  icons: [{src: 'app-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any'}]
+  icons: [
+    { src: 'app-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'app-icon.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  ]
 }, null, 2), 'application/manifest+json');
 for (const [file, {content}] of assets) {
   const output = join(destination, 'web', file);
