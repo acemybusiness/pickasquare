@@ -981,7 +981,16 @@ const ORPHAN_KEY=EDITION.slug+':migration-v1'; // written by older builds, never
 const LIVE_ROOT=EDITION.origin || location.origin;
 const DEFAULT_BACKEND=(location.origin===EDITION.pagesOrigin?EDITION.backendOrigin:LIVE_ROOT)+'/api/boards';
 const POLL_MIN=5000, POLL_MAX=30000, POLL_STEP=5000;
-const publicToken=new URLSearchParams(location.search).get('board')||(EDITION.creatorAccess?new URLSearchParams(location.hash.slice(1)).get('board'):'')||'';
+function boardTokenFromUrl(url){
+  const hash=new URLSearchParams(url.hash.slice(1));
+  const short=EDITION.creatorAccess&&hash.get('b');
+  if(short&&/^[A-Za-z0-9_-]{22}$/.test(short)){
+    const bytes=atob(short.replace(/-/g,'+').replace(/_/g,'/')+'==');
+    return EDITION.slug+'_'+Array.from(bytes,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+  }
+  return url.searchParams.get('board')||(EDITION.creatorAccess?hash.get('board'):'')||'';
+}
+const publicToken=boardTokenFromUrl(new URL(location.href));
 const blobUrlCache=new Map();
 
 // The logo is embedded once (header). The board corner uses a short blob: URL made from it,
@@ -2012,7 +2021,22 @@ function creatorKey(){
   return key;
 }
 function apiPost(data){return requestBackend({action:'post'},data)}
-function liveShareUrl(saved){const t=saved&&(saved.shareToken||saved.shareCode);return t?LIVE_ROOT+(EDITION.creatorAccess?'/shared.html#board=':'/index.html?board=')+encodeURIComponent(t):''}
+function liveShareUrl(saved){
+  const token=saved&&(saved.shareToken||saved.shareCode);
+  if(!token)return '';
+  const prefix=EDITION.slug+'_',hex=token.slice(prefix.length);
+  if(EDITION.creatorAccess&&token.startsWith(prefix)&&/^[a-f0-9]{32}$/.test(hex)){
+    const short=btoa(hex.match(/../g).map(byte=>String.fromCharCode(parseInt(byte,16))).join(''))
+      .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    return (EDITION.pagesOrigin||LIVE_ROOT)+'/#b='+short;
+  }
+  return LIVE_ROOT+(EDITION.creatorAccess?'/shared.html#board=':'/index.html?board=')+encodeURIComponent(token);
+}
+function openGuestBoard(saved){
+  const next=new URL(liveShareUrl(saved)),current=new URL(location.href);
+  location.assign(next.href);
+  if(next.origin===current.origin&&next.pathname===current.pathname&&next.search===current.search)location.reload();
+}
 // Upload a board WITHOUT erasing picks other people made online.
 // Old builds uploaded this device's copy as-is, which replaced the online board and wiped
 // every pick made since the last refresh. Now: read the online board, fold its picks in,
@@ -2115,7 +2139,7 @@ async function loadState(id){
   flushMatchupEdit();
   flushAutoSync();
   const local=findSaved(id);if(!local)return false;
-  if(local.viewerCopy){location.assign(liveShareUrl(local));return true}
+  if(local.viewerCopy){openGuestBoard(local);return true}
   clearOcrState(true);setState(local);showShareFor(local);$('loadModal').classList.remove('show');resetPolling();
   if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
 }
@@ -2264,14 +2288,14 @@ async function linkBoardFromInput(){
   let token=raw;
   try{
     const u=new URL(raw);
-    if(u.origin!==LIVE_ROOT){toast('Use a board link from '+EDITION.name+'.');return}
-    token=u.searchParams.get('board')||new URLSearchParams(u.hash.slice(1)).get('board')||'';
+    if(![LIVE_ROOT,EDITION.pagesOrigin,EDITION.backendOrigin].includes(u.origin)){toast('Use a board link from '+EDITION.name+'.');return}
+    token=boardTokenFromUrl(u);
   }catch(e){}
   token=token.trim();
   if(!/^[A-Za-z0-9_-]{4,96}$/.test(token)){toast('That doesn’t look like a board link.');return}
   const already=getSaved().find(s=>s.shareToken===token);
   if(already){$('linkBoardInput').value='';await loadState(already.id);toast('This board is already on this device — refreshed.');return}
-  if(EDITION.creatorAccess){location.assign(LIVE_ROOT+'/shared.html#board='+encodeURIComponent(token));return}
+  if(EDITION.creatorAccess){openGuestBoard({shareToken:token});return}
   const btn=$('linkBoardBtn');btn.disabled=true;
   let remote;
   try{remote=await cloudGetBoard(token)}catch(e){btn.disabled=false;toast('Couldn’t find that board online. Check the link.');return}

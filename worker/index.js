@@ -78,8 +78,14 @@ async function readRequest(request, origin) {
       throw Error('BOARD_TOKEN_OUTSIDE_EDITION');
     }
     if (text.length > 800_000) throw Error('BOARD_TOO_LARGE');
-    // Persist links minted by this origin only.
-    body.publicPath = origin+(edition.creatorAccess?'/shared.html#board=':'/index.html?board=')+encodeURIComponent(board.shareToken);
+    if(edition.creatorAccess){
+      const hex=board.shareToken.slice(edition.slug.length+1);
+      const short=btoa(hex.match(/../g).map(byte=>String.fromCharCode(parseInt(byte,16))).join(''))
+        .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+      body.publicPath=(edition.pagesOrigin||origin)+'/#b='+short;
+    }else{
+      body.publicPath=origin+'/index.html?board='+encodeURIComponent(board.shareToken);
+    }
   }
   return body;
 }
