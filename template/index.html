@@ -2864,9 +2864,25 @@ function cellLooksBlank(ctx){
   let median=0,seen=0;
   while((seen+=histogram[median])<pixels/2)median++;
   if(median<105)return false;
+  // A printed border can land slightly inside the crop. Ignore continuous
+  // dark edge rules on light paper while still testing the interior for ink.
+  const ruledRows=new Uint8Array(size),ruledCols=new Uint8Array(size);
+  if(median>=175){
+    const edgeBand=Math.round(size*.2);
+    for(let i=0;i<size;i++){
+      if(i>=edgeBand&&i<size-edgeBand)continue;
+      let row=0,col=0;
+      for(let j=0;j<size;j++){
+        if(median-levels[i*size+j]>=45)row++;
+        if(median-levels[j*size+i]>=45)col++;
+      }
+      ruledRows[i]=row>size*.65;
+      ruledCols[i]=col>size*.65;
+    }
+  }
   let ink=0,strongInk=0;
   for(let i=0;i<levels.length;i++){
-    if(marker[i])continue;
+    if(marker[i]||ruledRows[Math.floor(i/size)]||ruledCols[i%size])continue;
     const level=levels[i];
     if(median-level>=26)ink++;
     if(median-level>=45)strongInk++;
@@ -3085,6 +3101,43 @@ function beginOcrCornerDrag(evt){if(!ocrState.img||!ocrState.quad)return;const c
 function moveOcrCornerDrag(evt){if(ocrState.dragCorner<0||!ocrState.img||!ocrState.quad)return;evt.preventDefault();const p=ocrCanvasPoint(evt);const imgPt=stageToImage(p);if(ocrState.review){clearOcrReview();setOcrProgress('Grid alignment changed. Review the squares again.')}ocrState.quad[ocrState.dragCorner]={x:clamp(imgPt.x,0,ocrState.img.width),y:clamp(imgPt.y,0,ocrState.img.height)};drawOcrStage()}
 function endOcrCornerDrag(evt){ocrState.dragCorner=-1;const canvas=$('ocrStageCanvas');if(canvas)canvas.classList.remove('dragging')}
 // Find repeated long printed lines. Header shading is not required.
+// The compact printed layout has five main divisions and a half-width
+// number header. Its outer playing corners exclude both header strips.
+function detectCompactPrintedPhotoGrid(img){
+  const source=cachedPhotoPixels(img),{width:w,height:h,pixels}=source;
+  const luminance=(x,y)=>{const i=(y*w+x)*4;return (pixels[i]+pixels[i+1]+pixels[i+2])/3};
+  function axis(horizontal){
+    const length=horizontal?h:w,across=horizontal?w:h;
+    const lines=[];
+    for(let p=4;p<length-4;p++){
+      let votes=0;
+      for(let i=0;i<64;i++){
+        const t=Math.round(across*(.23+.6*(i+.5)/64));
+        const center=horizontal?luminance(t,p):luminance(p,t);
+        const before=horizontal?luminance(t,p-4):luminance(p-4,t);
+        const after=horizontal?luminance(t,p+4):luminance(p+4,t);
+        if(center<155&&Math.max(before,after)-center>65)votes++;
+      }
+      if(votes>=35){
+        const last=lines.at(-1);
+        if(last&&p-last.end<=2){last.end=p;if(votes>last.votes){last.at=p;last.votes=votes}}
+        else lines.push({at:p,end:p,votes});
+      }
+    }
+    const near=(target,tolerance)=>lines.some(({at})=>Math.abs(at-target)<=tolerance);
+    for(let i=0;i+5<lines.length;i++){
+      const first=lines[i].at,last=lines[i+5].at,step=(last-first)/5,tolerance=Math.max(3,step*.045);
+      if(step<length*.08||!near(first-step*.5,tolerance))continue;
+      if(![1,2,3,4].every(n=>Math.abs(lines[i+n].at-(first+n*step))<=tolerance))continue;
+      return [first,last];
+    }
+    return null;
+  }
+  const cols=axis(false),rows=axis(true);
+  if(!cols||!rows)return null;
+  const [x,right]=cols.map(v=>v*img.width/w),[y,bottom]=rows.map(v=>v*img.height/h);
+  return {width:5,quad:[{x,y},{x:right,y},{x:right,y:bottom},{x,y:bottom}]};
+}
 function detectPrintedPhotoGrid(img){
   const canvas=document.createElement('canvas'),scale=Math.min(1,640/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);
@@ -3159,7 +3212,8 @@ function previewOcrFile(file=getOcrFile()){
     ocrState.crop={x:(img.width-minDim*.9)/2,y:(img.height-minDim*.9)/2,size:minDim*.9};
     let detected;
     try{
-      const digital=detectDigitalPhotoGrid(img);
+      const printedCompact=detectCompactPrintedPhotoGrid(img);
+      const digital=printedCompact||detectDigitalPhotoGrid(img);
       detected=digital?.width===5?digital.quad:detectPrintedPhotoGrid(img)||digital?.quad||detectStandardDigitalPhotoGrid(img);
       if(digital&&detected===digital.quad)ocrState.detectedWidth=digital.width;
     }
