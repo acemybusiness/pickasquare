@@ -118,7 +118,7 @@ function ensureHeaders_(sh,headers){
 function saveBoard_(b){return json_(saveBoardObject_(b));}
 function saveBoardObject_(b){
   if(!b.boardId||!b.shareToken)throw new Error('boardId and shareToken required');
-  if(!Array.isArray(b.board)||b.board.length!==100)throw new Error('INVALID_BOARD');
+  if(!validBoardCells_(b.board))throw new Error('INVALID_BOARD');
   const name=String(b.gameName||b.eventName||(b.teamA&&b.teamB?String(b.teamA).trim()+' vs '+String(b.teamB).trim():'Football')).trim();if(!name)throw new Error('EVENT_OR_TEAMS_REQUIRED');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
@@ -130,9 +130,10 @@ function saveBoardObject_(b){
     if(b.shareCode && all.some((r,i)=>i+2!==row && (!(typeof edition!=="undefined"&&edition.creatorAccess)||r[9]===b.owner) && String(safeParse_(r[12],{}).shareCode||'').toUpperCase()===String(b.shareCode).toUpperCase()))throw new Error('SHARE_CODE_IN_USE');
     const prior=row?sh.getRange(row,1,1,13).getValues()[0]:null;
     if(prior&&String(prior[5])!==String(b.shareToken))throw new Error('BOARD_ID_IN_USE');
+    if(prior&&safeParse_(prior[4],[]).length!==b.board.length)throw new Error('BOARD_SIZE_CANNOT_CHANGE');
     if(prior&&isLockedValues_(prior)){
       const meta=safeParse_(prior[12],{}),oldBoard=safeParse_(prior[4],[]);
-      const matches=oldBoard.length===100&&b.board.every((c,i)=>String(c&&c.player||'')===String(oldBoard[i]&&oldBoard[i].player||'')&&String(c&&c.imgRef||'')===String(oldBoard[i]&&oldBoard[i].imgRef||''));
+      const matches=oldBoard.length===b.board.length&&b.board.every((c,i)=>String(c&&c.player||'')===String(oldBoard[i]&&oldBoard[i].player||'')&&String(c&&c.imgRef||'')===String(oldBoard[i]&&oldBoard[i].imgRef||''));
       if(matches){
         const nextMeta=Object.assign({},meta,newerMatchup_(meta,b),newerGameCheck_(meta,b));
         if(validNumbers_(meta.topNums).length!==10&&validNumbers_(b.topNums).length===10&&validNumbers_(b.leftNums).length===10)Object.assign(nextMeta,{topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),gameDate:b.gameDate||'',shareCode:b.shareCode||'',locked:true,lockedAt:meta.lockedAt||b.lockedAt||null});
@@ -143,7 +144,7 @@ function saveBoardObject_(b){
     const previous=prior?safeParse_(prior[4],[]):[];
     const board=normalizeBoardColors_(b.board.map((c,i)=>mergeSavedCell_(previous[i],c,i)),previous);
     const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
-    if(final&&claimed!==100)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
+    if(final&&claimed!==board.length)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
     const previousMeta=prior?safeParse_(prior[12],{}):{};
     const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b),newerGameCheck_(previousMeta,b),newerSport_(previousMeta,b), {scoreGameDate:b.scoreGameDate||'',eventName:b.eventName!==undefined?(String(b.eventName).trim()||'Football'):(b.gameName?name:'Football'),gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
     if(final&&(meta.topNums.length!==10||meta.leftNums.length!==10))throw new Error('NUMBER_ROWS_REQUIRED');
@@ -176,7 +177,8 @@ function claimSquaresObject_(b){
     const sh=runtimeSheet_('Boards'),row=findBoardRow_(sh,token);
     if(!row)throw new Error('BOARD_NOT_FOUND');
     const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
-    const board=normalizeBoardColors_(safeParse_(v[4],[]));if(board.length!==100)throw new Error('INVALID_BOARD');
+    const board=normalizeBoardColors_(safeParse_(v[4],[]));if(!validBoardCells_(board))throw new Error('INVALID_BOARD');
+    if(indexes.some(i=>i>=board.length))throw new Error('SQUARE_OUTSIDE_BOARD');
     const claimHash=b.claimKey?keyHash_(b.claimKey):'',conflicts=[],available=[];
     indexes.forEach(i=>{const c=board[i]||{};
       if(isClaimed_(c)){if(c.claimRequestId!==requestId||c.player!==name||(c._claimHash||'')!==claimHash)conflicts.push(i)}else available.push(i);
@@ -189,7 +191,7 @@ function claimSquaresObject_(b){
     v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;
     sh.getRange(row,1,1,13).setValues([v]);
     if(typeof SpreadsheetApp.flush==='function')SpreadsheetApp.flush();
-    return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:v[11]===100,undoSupported:!!claimHash,repeated:!available.length,board:boardResponse_(v),version:BACKEND_VERSION};
+    return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:v[11]===board.length,undoSupported:!!claimHash,repeated:!available.length,board:boardResponse_(v),version:BACKEND_VERSION};
   }finally{lock.releaseLock()}
 }
 function releaseSquaresObject_(b){
@@ -199,7 +201,8 @@ function releaseSquaresObject_(b){
   try{
     const sh=runtimeSheet_('Boards'),row=findBoardRow_(sh,String(b.token));if(!row)throw new Error('BOARD_NOT_FOUND');
     const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
-    const board=safeParse_(v[4],[]);if(board.length!==100)throw new Error('INVALID_BOARD');
+    const board=safeParse_(v[4],[]);if(!validBoardCells_(board))throw new Error('INVALID_BOARD');
+    if(indexes.some(i=>i>=board.length))throw new Error('SQUARE_OUTSIDE_BOARD');
     if(indexes.some(i=>{const c=board[i]||{};return !(c.cleared&&c.releasedClaimRequestId===claimId&&c._releasedHash===hash)&&!(c.player===name&&c.claimRequestId===claimId&&c._claimHash===hash)}))throw new Error('UNDO_CONFLICT');
     const now=new Date();indexes.forEach(i=>{board[i]={slot:i+1,player:null,color:null,imgRef:null,time:now.toISOString(),cleared:true,clearedPlayer:name,releasedClaimRequestId:claimId,_releasedHash:hash}});
     const meta=safeParse_(v[12],{});meta.topNums=[];meta.leftNums=[];meta.locked=false;
@@ -306,6 +309,7 @@ function boardResponse_(v){
 function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}
 function isLockedValues_(v){return !!v[10]||String(v[2]).toUpperCase()==='LOCKED'||!!safeParse_(v[12],{}).locked}
+function validBoardCells_(cells){return Array.isArray(cells)&&[25,100].includes(cells.length)}
 function validNumbers_(a){return Array.isArray(a)&&a.length===10&&a.every(n=>Number.isInteger(+n)&&+n>=0&&+n<10)&&new Set(a.map(Number)).size===10?a.map(Number):[]}
 function keyHash_(){return claimHash;}
 function findBoardRow_(sh,token){
@@ -453,7 +457,8 @@ function playerPicksObject_(token,name){
   const current=sh.getRange(row,1,1,13).getValues()[0],key=String(name||'').trim().replace(/\s+/g,' ').toLowerCase();if(!key||key.length>80)return{ok:true,previous:null};
   const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,13).getValues():[];
   rows.sort((a,b)=>new Date(b[8]).getTime()-new Date(a[8]).getTime());
-  for(const r of rows){if(String(r[0])===String(current[0])||String(r[9])!==String(current[9]))continue;const cells=safeParse_(r[4],[]),indices=cells.flatMap((c,i)=>String(c&&c.player||'').trim().replace(/\s+/g,' ').toLowerCase()===key?[i]:[]);if(indices.length)return{ok:true,previous:{name:String(name).trim(),title:String(r[1]),indices,color:cells[indices[0]].color||'',updated:String(r[8])}}}
+  const size=safeParse_(current[4],[]).length;
+  for(const r of rows){if(String(r[0])===String(current[0])||String(r[9])!==String(current[9]))continue;const cells=safeParse_(r[4],[]);if(cells.length!==size)continue;const indices=cells.flatMap((c,i)=>String(c&&c.player||'').trim().replace(/\s+/g,' ').toLowerCase()===key?[i]:[]);if(indices.length)return{ok:true,previous:{name:String(name).trim(),title:String(r[1]),indices,color:cells[indices[0]].color||'',updated:String(r[8])}}}
   return{ok:true,previous:null};
 }
 function newerGameCheck_(prior,incoming){
