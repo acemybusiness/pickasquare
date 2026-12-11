@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.7.9</title>
-<meta name="app-version" content="v1.7.9">
+<title>Pick A Square — v1.8.0</title>
+<meta name="app-version" content="v1.8.0">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.7.9 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.8.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -550,10 +550,10 @@ body.playerShareMode #findMatchupsBtn,#findMatchupsBtn[hidden]{display:none}
 #ocrPanel button,#ocrPanel .filePickBtn{max-width:100%!important;box-sizing:border-box!important}
 html body #ocrPanel #ocrStageCanvas{display:none!important;width:100%!important;max-width:100%!important;height:auto!important}
 html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
-#ocrReviewGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));aspect-ratio:1;gap:1px;margin:8px 0 12px}
+#ocrReviewGrid{display:grid;grid-template-columns:repeat(var(--photo-grid-width,10),minmax(0,1fr));aspect-ratio:1;gap:1px;margin:8px 0 12px}
 #ocrReviewGrid button{position:relative;min-width:0;min-height:0;padding:0;border:0!important;border-radius:0!important;background:none!important;overflow:hidden}
 #ocrReviewGrid button::before,#ocrReviewGrid button::after{content:"";position:absolute;inset:0;pointer-events:none}
-#ocrReviewGrid button::before{background:var(--photo-preview) var(--tile-position)/1000% 1000% no-repeat #fff}
+#ocrReviewGrid button::before{background:var(--photo-preview) var(--tile-position)/var(--photo-grid-scale,1000%) var(--photo-grid-scale,1000%) no-repeat #fff}
 #ocrReviewGrid button::after{box-shadow:inset 0 0 0 2px #268451}
 #ocrReviewGrid button[aria-pressed="true"]::after{box-shadow:inset 0 0 0 2px #b26a00}
 #ocrReviewGrid button:focus-visible{outline:2px solid #086aff;outline-offset:-3px;z-index:1}
@@ -1199,26 +1199,27 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
 <button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
 <p class="tiny">Photo picker not opening? <a id="ocrBrowserLink" href="./" target="_blank" rel="noopener">Open Pick A Square in your browser</a>, or paste a copied image here.</p></div>
-<div id="ocrProgress" class="progressText" role="status">Choose a photo, then align the four dots with the corners of the 10 × 10 squares.</div>
+<div id="ocrProgress" class="progressText" role="status">Choose a photo, then align the four dots with the corners of the playing squares.</div>
 <div id="ocrReview" hidden>
+  <label for="photoBoardSize">Photo Board Size</label><select id="photoBoardSize"><option value="auto">Auto-detect</option><option value="5">25 Squares (5×5)</option><option value="10">100 Squares (10×10)</option></select>
   <div id="ocrNumberChoice"><label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select></div>
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
-  <div id="ocrReviewGrid" role="group" aria-label="Review the 100 photo squares"></div>
+  <div id="ocrReviewGrid" role="group" aria-label="Review the photo squares"></div>
   <div id="ocrReviewActions"><button id="ocrAdjustBtn" type="button" class="secondary">Adjust Grid</button><button id="ocrDetailsBtn" type="button">Board Details</button></div>
 </div>
   <div id="ocrImportOptions" role="group" tabindex="-1" aria-label="Save imported board" hidden>
     <button id="ocrBackToReview" type="button" class="secondary">Back to Square Review</button>
     <p id="photoReviewSummary"></p>
     <p class="tiny">Imports keep the original handwriting, names and colors. Open squares stay available for new picks in a handwriting-style font.</p>
-<div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
+<div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
 <div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<div id="photoDateControls"><input id="photoGameDate" type="date"><button id="photoCalendarOpen" type="button" class="secondary" aria-haspopup="dialog">Calendar</button></div></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
     </div>
     <div id="photoFullBoardNotice" hidden>
-      <strong>The scan marked all 100 squares filled.</strong>
-      <label><input id="photoFullBoardConfirm" type="checkbox"> I checked all 100 squares. Save this board as complete and locked.</label>
+      <strong>The scan marked all squares filled.</strong>
+      <label><input id="photoFullBoardConfirm" type="checkbox"> I checked all squares. Save this board as complete and locked.</label>
       <button id="photoReviewOpenSquares" type="button" class="secondary">Review Squares and Mark Open Spots</button>
     </div>
     <div id="photoImportMessage" role="status"></div>
@@ -1294,7 +1295,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.7.9
+   Pick A Square — v1.8.0
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1303,7 +1304,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.7.9","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.0","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -1345,7 +1346,7 @@ let activeBoardId='';let activeShareToken=publicToken;let activeBoardLocked=fals
 let completionSaveScheduled=false;
 let pendingRenameSaveFinal=false;let renameChoiceBypass=false;
 let lastCloudPromise=Promise.resolve(true);
-let ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null};
+let ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null,width:10};
 
 /* ---------- 2. Helpers ---------- */
 function validBoardCells(cells){return Array.isArray(cells)&&[25,100].includes(cells.length)}
@@ -3123,10 +3124,11 @@ async function reuseBoardLayout(id){
 /* ---------- 15. Photo import (“OCR” panel: imports each square as an image) ---------- */
 function clearOcrState(clearFiles=true){
   photoPixelImage=null;photoPixelCache=null;
-  ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null};
+  $('photoBoardSize').value='auto';
+  ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null,width:10};
   clearOcrReview();
   $('ocrScanBtn').disabled=true;
-  $('ocrProgress').textContent='Choose a photo, then align the four dots with the corners of the 10 × 10 squares.';
+  $('ocrProgress').textContent='Choose a photo, then align the four dots with the corners of the playing squares.';
   const st=$('ocrStageCanvas');st.getContext('2d').clearRect(0,0,st.width,st.height);st.style.display='none';st.classList.remove('hasPhoto');st.classList.remove('dragging');
   ['ocrWorkCanvas','ocrCellCanvas','ocrSourceCanvas'].forEach(id=>{const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height)});
   if(clearFiles){$('ocrFile').value='';$('ocrCameraFile').value=''}
@@ -3176,13 +3178,13 @@ function setPhotoSquareButton(button,i,taken){
 }
 function showPhotoSquareCounts(){
   const filled=ocrState.review.filter(Boolean).length;
-  const full=filled===100;
+  const total=ocrState.review.length,full=filled===total;
   $('photoFullBoardNotice').hidden=!full||$('photoNumberMode').value==='keep';
   if(!full)$('photoFullBoardConfirm').checked=false;
   $('photoImportMessage').textContent='';
-  const summary=filled+' filled · '+(100-filled)+' open.';
+  const summary=ocrState.width+'×'+ocrState.width+' board · '+filled+' filled · '+(total-filled)+' open.';
   $('photoReviewSummary').textContent=summary;
-  setOcrProgress(summary+(filled===100
+  setOcrProgress(summary+(full
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
 }
@@ -3197,21 +3199,25 @@ function scanPhotoSquares(){
   }
   clearOcrReview();
   const projection=photoGridProjection(ocrState.quad);
-  if(!projection){setOcrProgress('Move the four dots to the corners of the 10 × 10 grid, then review again.');return}
+  if(!projection){setOcrProgress('Move the four dots to the corners of the playing grid, then review again.');return}
   try{
     const work=buildRectifiedBoard(projection);
+    const width=ocrState.width,tileSize=work.width/width;
+    const grid=$('ocrReviewGrid');
+    grid.style.setProperty('--photo-grid-width',width);
+    grid.style.setProperty('--photo-grid-scale',(width*100)+'%');
     const cell=$('ocrCellCanvas');cell.width=100;cell.height=100;
     const ctx=cell.getContext('2d',{willReadFrequently:true});
     const photo=work.toDataURL('image/jpeg',.82);
     const buttons=[],review=[];
-    for(let i=0;i<100;i++){
-      const col=i%10,row=Math.floor(i/10);
+    for(let i=0;i<width*width;i++){
+      const col=i%width,row=Math.floor(i/width);
       ctx.fillStyle='#fff';ctx.fillRect(0,0,100,100);
-      ctx.drawImage(work,col*100,row*100,100,100,0,0,100,100);
+      ctx.drawImage(work,col*tileSize,row*tileSize,tileSize,tileSize,0,0,100,100);
       const filled=!cellLooksBlank(ctx);
       const button=document.createElement('button');
       button.type='button';button.dataset.square=String(i);
-      button.style.setProperty('--tile-position',(col*100/9)+'% '+(row*100/9)+'%');
+      button.style.setProperty('--tile-position',(col*100/(width-1))+'% '+(row*100/(width-1))+'%');
       const number=document.createElement('span');
       number.textContent=String(i+1);button.append(number);
       setPhotoSquareButton(button,i,filled);
@@ -3224,6 +3230,8 @@ function scanPhotoSquares(){
     $('ocrReview').hidden=false;
     if(!$('photoBoardPrice').dataset.edited)$('photoBoardPrice').value=$('cost').value||'5';
     showPhotoSquareCounts();renderPhotoNumbers();
+    drawOcrStage();
+    showPhotoSquareCounts();
     $('ocrPanel').scrollTop=0;
     readPhotoGameDetails();
   }catch(err){
@@ -3260,16 +3268,40 @@ function drawOcrStage(){const canvas=$('ocrStageCanvas'),ctx=canvas.getContext('
       return {x:(a*u+b*v+c)/depth,y:(d*u+e*v+f)/depth};
     };
     ctx.beginPath();
-    for(let i=1;i<10;i++){
-      const t=i/10, left=guidePoint(0,t),right=guidePoint(1,t),top=guidePoint(t,0),bottom=guidePoint(t,1);
+    for(let i=1;i<ocrState.width;i++){
+      const t=i/ocrState.width, left=guidePoint(0,t),right=guidePoint(1,t),top=guidePoint(t,0),bottom=guidePoint(t,1);
       ctx.moveTo(left.x,left.y);ctx.lineTo(right.x,right.y);
       ctx.moveTo(top.x,top.y);ctx.lineTo(bottom.x,bottom.y);
     }
     ctx.stroke();
   }
-  ['TL','TR','BR','BL'].forEach((lab,i)=>{const p=quad[i];ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(lab,p.x,p.y-19)});setOcrProgress('Align the dots with the outside corners of the 10 × 10 playing area, then review the squares.')}
+  ['TL','TR','BR','BL'].forEach((lab,i)=>{const p=quad[i];ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(lab,p.x,p.y-19)});setOcrProgress('Align the dots with the outside corners of the playing area, then review the squares.')}
 let photoPixelImage=null,photoPixelCache=null;
 function cachedPhotoPixels(img){if(img===photoPixelImage&&photoPixelCache)return photoPixelCache;const canvas=$('ocrSourceCanvas'),scale=Math.min(1,2400/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);photoPixelImage=img;return photoPixelCache={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data}}
+// Compare uninterrupted boundaries at the 5-cell divisions with the extra
+// divisions required for a 10-cell board after perspective correction.
+function detectPhotoGridWidth({data,width:size}){
+  const contrast=(a,b)=>Math.abs(data[a]-data[b])+Math.abs(data[a+1]-data[b+1])+Math.abs(data[a+2]-data[b+2]);
+  function boundary(horizontal,division){
+    const center=Math.round(size*division/10);
+    let best=0;
+    for(let p=center-14;p<=center+14;p+=2){
+      let hits=0;
+      for(let t=23;t<size-20;t+=10){
+        const a=(horizontal?(p-3)*size+t:t*size+p-3)*4;
+        const b=(horizontal?(p+3)*size+t:t*size+p+3)*4;
+        if(contrast(a,b)>78)hits++;
+      }
+      best=Math.max(best,hits);
+    }
+    return best;
+  }
+  return [false,true].every(horizontal=>{
+    const even=[2,4,6,8].map(i=>boundary(horizontal,i)).sort((a,b)=>a-b);
+    const odd=[1,3,5,7,9].map(i=>boundary(horizontal,i)).sort((a,b)=>a-b);
+    return even[1]>=26&&odd[2]<even[1]*.67;
+  })?5:10;
+}
 function buildRectifiedBoard(projection){
   const img=ocrState.img,source=cachedPhotoPixels(img),pixels=source.pixels;
   const out=$('ocrWorkCanvas'),ctx=out.getContext('2d');
@@ -3290,7 +3322,8 @@ function buildRectifiedBoard(projection){
   }
   ctx.putImageData(rectified,0,0);
   let coloredCells=0;for(let r=0;r<10;r++)for(let col=0;col<10;col++){const p=((r*100+25)*size+col*100+25)*4;if(Math.max(result[p],result[p+1],result[p+2])-Math.min(result[p],result[p+1],result[p+2])>80)coloredCells++}
-  if(coloredCells<40)straightenPhotoGrid(ctx,rectified);
+  ocrState.width=Number($('photoBoardSize').value)||ocrState.detectedWidth||detectPhotoGridWidth(rectified);
+  if(coloredCells<40&&ocrState.width===10)straightenPhotoGrid(ctx,rectified);
   return out;
 }
 // Follow the printed lines after perspective correction. Curled paper does not
@@ -3412,7 +3445,11 @@ function previewOcrFile(file=getOcrFile()){
     const minDim=Math.min(img.width,img.height);
     ocrState.crop={x:(img.width-minDim*.9)/2,y:(img.height-minDim*.9)/2,size:minDim*.9};
     let detected;
-    try{detected=detectPrintedPhotoGrid(img)||detectDigitalPhotoGrid(img)}
+    try{
+      const digital=detectDigitalPhotoGrid(img);
+      detected=digital?.width===5?digital.quad:detectPrintedPhotoGrid(img)||digital?.quad||detectStandardDigitalPhotoGrid(img);
+      if(digital&&detected===digital.quad)ocrState.detectedWidth=digital.width;
+    }
     catch(err){console.warn('Automatic grid detection unavailable',err)}
     if(detected)ocrState.quad=detected;else ensureQuadFromCrop();
     drawOcrStage();$('ocrScanBtn').disabled=false;
@@ -3513,6 +3550,52 @@ async function readPhotoNumbers(){
   }catch(err){if(generation===numberReadGeneration)$('photoNumberReadStatus').textContent='Number reading could not finish. You can enter the two original rows. '+err.message}finally{if(generation===numberReadGeneration)button.disabled=false}
 }
 function detectDigitalPhotoGrid(img){
+  const scale=Math.min(1,640/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+  canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+  const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const w=canvas.width,h=canvas.height,d=ctx.getImageData(0,0,w,h).data;
+  function family(horizontal,count,from,to,span){
+    const length=horizontal?h:w,profile=new Float32Array(length);
+    for(let p=3;p<length-3;p++){
+      let sum=0;
+      for(let k=0;k<64;k++){
+        const along=Math.round(from+(to-from)*(k+.5)/64);
+        const a=(horizontal?(p-2)*w+along:along*w+p-2)*4,b=(horizontal?(p+2)*w+along:along*w+p+2)*4;
+        sum+=(Math.abs(d[a]-d[b])+Math.abs(d[a+1]-d[b+1])+Math.abs(d[a+2]-d[b+2]))/3;
+      }
+      profile[p]=sum/64;
+    }
+    let best=null;
+    for(let gap=span*.66/count;gap<=span/count;gap+=.5){
+      for(let start=3;start+gap*count<length-3;start++){
+        let score=0,weak=0;
+        for(let i=0;i<=count;i++){
+          const target=start+i*gap,radius=Math.max(2,gap*.08);let peak=0;
+          for(let p=Math.max(3,Math.floor(target-radius));p<=Math.min(length-4,Math.ceil(target+radius));p++){
+            peak=Math.max(peak,profile[p]-Math.abs(p-target)*2);
+          }
+          if(peak<25)weak++;
+          score+=peak;
+        }
+        if(weak<=1&&(!best||score>best.score))best={score,start,end:start+gap*count};
+      }
+    }
+    return best&&best.score/(count+1)>36?best:null;
+  }
+  const candidates=[10,5].map(width=>{
+    const rows=family(true,width,w*.25,w*.93,w);
+    if(!rows)return null;
+    const cols=family(false,width,rows.start+3,rows.end-3,rows.end-rows.start);
+    if(!cols)return null;
+    const ratio=(cols.end-cols.start)/(rows.end-rows.start);
+    if(ratio<.8||ratio>1.2)return null;
+    const x=cols.start/scale,y=rows.start/scale,right=cols.end/scale,bottom=rows.end/scale;
+    return {width,score:(rows.score+cols.score)/(width+1),quad:[{x,y},{x:right,y},{x:right,y:bottom},{x,y:bottom}]};
+  });
+  const [standard,compact]=candidates;
+  return compact&&(!standard||compact.score>standard.score*1.15)?compact:standard;
+}
+function detectStandardDigitalPhotoGrid(img){
   const scale=Math.min(1,640/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);const w=canvas.width,h=canvas.height,d=ctx.getImageData(0,0,w,h).data;
   function family(horizontal){const length=horizontal?h:w,across=horizontal?w:h,profile=new Float32Array(length);for(let p=3;p<length-3;p++){let sum=0;for(let k=0;k<64;k++){const along=Math.round(across*(.20+.73*(k+.5)/64)),a=(horizontal?(p-2)*w+along:along*w+p-2)*4,b=(horizontal?(p+2)*w+along:along*w+p+2)*4;sum+=(Math.abs(d[a]-d[b])+Math.abs(d[a+1]-d[b+1])+Math.abs(d[a+2]-d[b+2]))/3}profile[p]=sum/64}
     let best=null;for(let gap=length*.045;gap<=length*.095;gap+=.5)for(let start=3;start+gap*10<length-3;start++){let score=0,weak=0,positions=[];for(let i=0;i<=10;i++){const target=start+i*gap,radius=Math.max(2,gap*.10);let peak=-1,at=target;for(let p=Math.max(3,Math.floor(target-radius));p<=Math.min(length-4,Math.ceil(target+radius));p++){const value=profile[p]-Math.abs(p-target)*1.5;if(value>peak){peak=value;at=p}}if(peak<22)weak++;score+=peak;positions.push(at)}if(weak<=1&&(!best||score>best.score))best={score,positions}}return best&&best.score/11>36?best.positions:null}
@@ -3615,7 +3698,7 @@ async function importGridAsImages(){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
   if(ocrState.review.every(Boolean)&&$('photoNumberMode').value!=='keep'&&!$('photoFullBoardConfirm').checked){
-    photoImportError('Confirm all 100 squares are filled, or choose Review Squares and Mark Open Spots.','photoFullBoardConfirm');
+    photoImportError('Confirm all squares are filled, or choose Review Squares and Mark Open Spots.','photoFullBoardConfirm');
     return;
   }
   const numberMode=$('photoNumberMode').value,originalNumbers=importedNumberRows();
@@ -3630,9 +3713,11 @@ async function importGridAsImages(){
     }
   }
   if(getSaved().some(s=>boardNameKey(s.gameName||s.title)===boardNameKey(name))){photoImportError('That board name is already saved. Use a different name.','photoBoardName');return}
+  const photoReview=ocrState.review;
   try{await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
+  if(ocrState.review!==photoReview||app.inert)return;
   const finalName=name;
-  const reviewed=ocrState.review.slice(),next=Array.from({length:100},(_,i)=>openCell(i));
+  const reviewed=photoReview.slice(),next=emptyBoard(reviewed.length),width=boardWidth(next);
   const tiles=[];
   app.inert=true;
   const button=$('ocrImportImagesBtn');
@@ -3642,10 +3727,11 @@ async function importGridAsImages(){
     const work=$('ocrWorkCanvas'),cell=$('ocrCellCanvas');
     cell.width=180;cell.height=180;
     const ctx=cell.getContext('2d');
-    for(let i=0;i<100;i++){
+    const tileSize=work.width/width;
+    for(let i=0;i<reviewed.length;i++){
       if(!reviewed[i])continue;
       ctx.fillStyle='#fff';ctx.fillRect(0,0,180,180);
-      ctx.drawImage(work,(i%10)*100+3,Math.floor(i/10)*100+3,94,94,0,0,180,180);
+      ctx.drawImage(work,(i%width)*tileSize+3,Math.floor(i/width)*tileSize+3,tileSize-6,tileSize-6,0,0,180,180);
       const blob=await canvasToBlob(cell,'image/jpeg',.78);
       const ref=EDITION.slug+'-img-'+Date.now().toString(36)+'-'+i+'-'+Math.random().toString(36).slice(2,8);
       tiles.push({id:ref,blob});
@@ -3673,7 +3759,7 @@ async function importGridAsImages(){
     writeAutoSave();
     if(!saved||!await verifySavedBoard(saved))throw new Error('Save verification failed');
     const online=await cloudSave(saved);
-    const filled=reviewed.filter(Boolean).length,open=100-filled;
+    const filled=reviewed.filter(Boolean).length,open=reviewed.length-filled;
     clearOcrState(true);
     $('photoBoardName').value='';
     delete $('photoBoardPrice').dataset.edited;
@@ -3914,6 +4000,7 @@ function wirePhotoImport(){
     }
   });
   $('photoBoardPrice').addEventListener('input',()=>{$('photoBoardPrice').dataset.edited='true'});
+  $('photoBoardSize').onchange=()=>{clearOcrReview();scanPhotoSquares()};
   $('ocrReviewGrid').addEventListener('click',e=>{
     const button=e.target.closest('button[data-square]');
     if(!button||!ocrState.review)return;
