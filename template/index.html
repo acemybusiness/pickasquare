@@ -896,7 +896,7 @@ body:not(.playerShareMode) .combinedTopRow {
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
-      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field sportField"><label for="boardSport">Sport</label><select id="boardSport"><option value="football">Football</option><option value="hockey">Hockey</option><option value="soccer">Soccer</option><option value="basketball">Basketball</option><option value="baseball">Baseball</option><option value="other">Other</option></select></div><div class="field"><label for="gameName">Event Name<span class="optionalLabel"> (optional)</span></label><input id="gameName" value="Football" placeholder="Football"></div><div class="field"><label for="cost">Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><h3 id="matchupHeading">Game Matchup</h3><div class="matchupInputs">
+      <section class="panel boardMetaPanel"><p id="reuseNamePrompt" class="tiny" role="status" hidden>Enter a new Event Name, or fill in both team names in Top Numbers and Side Numbers.</p><div class="boardMeta"><div class="field sportField"><label for="boardSport">Sport</label><select id="boardSport"><option value="football">Football</option><option value="hockey">Hockey</option><option value="soccer">Soccer</option><option value="basketball">Basketball</option><option value="baseball">Baseball</option><option value="other">Other</option></select></div><div class="field"><label for="gameName">Event Name<span class="optionalLabel"> (optional)</span></label><input id="gameName" value="Football" placeholder="Football"></div><div class="field"><label for="cost">Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><h3 id="matchupHeading">Game Matchup</h3><div class="matchupInputs">
         <div class="field"><label id="teamALabel" for="teamA">Top Numbers</label><input id="teamA" placeholder="First team" maxlength="48"></div>
         <strong aria-hidden="true">VS</strong>
         <div class="field"><label id="teamBLabel" for="teamB">Side Numbers</label><input id="teamB" placeholder="Second team" maxlength="48"></div>
@@ -1453,7 +1453,8 @@ function renderSport(){
   document.body.style.setProperty('--sport-accent',SPORTS[sport][1]);
   $('boardSport').value=sport;
   $('boardSport').disabled=!!publicToken||activeBoardLocked;
-  $('gameName').placeholder=sportLabel();
+  $('gameName').placeholder=reusedLayoutDraft?'New event name':sportLabel();
+  $('reuseNamePrompt').hidden=!reusedLayoutDraft;
   $('gameCheckPanel').hidden=sport!=='football';
   $('findMatchupsBtn').hidden=!!publicToken||sport==='other'||activeBoardLocked;
 }
@@ -1461,7 +1462,7 @@ function switchSport(){
   if(publicToken||activeBoardLocked)return;
   const next=normalizeSport($('boardSport').value);
   if(next===sport)return;
-  if(!activeBoardId&&(!$('gameName').value.trim()||$('gameName').value===sportLabel())){
+  if(!reusedLayoutDraft&&!activeBoardId&&(!$('gameName').value.trim()||$('gameName').value===sportLabel())){
     $('gameName').value=sportLabel(next);
   }
   sport=next;sportUpdated=new Date().toISOString();
@@ -1791,8 +1792,8 @@ function wireV4Controls(){
 
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
-function effectiveBoardName(eventName=$('gameName').value,teams=matchupState()){const event=String(eventName||'').trim();return event&&event!==sportLabel()?event:(teams.teamA&&teams.teamB?cleanTeamName(teams.teamA)+' vs '+cleanTeamName(teams.teamB):sportLabel())}
-function getState(){return{...matchupState(),sport,sportUpdated,gameCheck,preserveNumbers,reusedLayoutDraft,reuseOriginalNumbers,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||sportLabel(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:topNums.length===10&&leftNums.length===10}}
+function effectiveBoardName(eventName=$('gameName').value,teams=matchupState()){const event=String(eventName||'').trim();return event&&(reusedLayoutDraft||event!==sportLabel())?event:(teams.teamA&&teams.teamB?cleanTeamName(teams.teamA)+' vs '+cleanTeamName(teams.teamB):reusedLayoutDraft?'':sportLabel())}
+function getState(){return{...matchupState(),sport,sportUpdated,gameCheck,preserveNumbers,reusedLayoutDraft,reuseOriginalNumbers,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||(reusedLayoutDraft?'':sportLabel()),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:topNums.length===10&&leftNums.length===10}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
@@ -1806,7 +1807,7 @@ function setState(s,opts={}){
   topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);preserveNumbers=!!s.preserveNumbers||(topNums.length===10&&leftNums.length===10&&!boardFull());
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
   if(!opts.keepControls){
-    $('gameName').value=s.eventName!==undefined?String(s.eventName||sportLabel()):s.gameName||sportLabel();$('gameDate').value=s.gameDate||'';$('cost').value=String(cleanMoney(s.cost));
+    $('gameName').value=s.eventName!==undefined?String(s.eventName||(reusedLayoutDraft?'':sportLabel())):s.gameName||sportLabel();$('gameDate').value=s.gameDate||'';$('cost').value=String(cleanMoney(s.cost));
     $('playerName').value=s.playerName||'';$('playerColor').value=safeColor(s.playerColor)||'#219a12';
     selectionOn=false;dragging=false;
   }else if(activeBoardLocked){selectionOn=false;dragging=false}
@@ -2097,7 +2098,9 @@ async function verifiedManualSave(){
   status('Saving and verifying board…');
   const savingBoard=board,savingId=activeBoardId;
   try{
-    try{await checkOnlineBoardName(effectiveBoardName(),activeBoardId,activeShareToken)}
+    const gameName=effectiveBoardName();
+    if(!gameName){saveNamed();return false}
+    try{await checkOnlineBoardName(gameName,activeBoardId,activeShareToken)}
     catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){status(err.message);toast('Choose a different board name before saving.');return false}}
     if(board!==savingBoard||activeBoardId!==savingId)return false;
     const saved=saveNamed(boardFull());
@@ -2734,13 +2737,6 @@ function drawNewAxis(original){
   const digits=shuffle([0,1,2,3,4,5,6,7,8,9]);
   return digits.every((digit,i)=>digit===original?.[i])?[...digits.slice(1),digits[0]]:digits;
 }
-function copyLayoutName(source){
-  const base=normalizedSavedBoardName(source)||sportLabel();
-  const names=new Set(getSaved().map(saved=>boardNameKey(normalizedSavedBoardName(saved))));
-  let candidate=base+' Copy',sequence=2;
-  while(names.has(boardNameKey(candidate)))candidate=base+' Copy '+sequence++;
-  return candidate;
-}
 function copyLayoutCells(cells,photoIds,now){
   return cells.map((source,i)=>{
     const cell=sanitizeCell(source,i);
@@ -2774,7 +2770,7 @@ async function reuseBoardLayout(id){
     $('shareCard').style.display='none';
     board=copyLayoutCells(source.board,photoIds,Date.now());
     sport=normalizeSport(source.sport);sportUpdated=new Date().toISOString();
-    $('gameName').value=copyLayoutName(source);
+    $('gameName').value='';
     $('cost').value=String(cleanMoney(source.cost));
     $('playerName').value='';
     reusedLayoutDraft=true;
@@ -2782,8 +2778,8 @@ async function reuseBoardLayout(id){
     $('loadModal').classList.remove('show');
     render();hydrateBoardImages();writeAutoSave();
     status('New board from saved layout. Save to create its own link.');
-    toast('Layout copied to a new board. Edit the event name or tap Save.');
-    $('findMatchupsBtn').hidden?$('gameName').focus():$('findMatchupsBtn').focus();
+    toast('Layout copied. Enter a new Event Name or both team names.');
+    $('gameName').focus();
   }catch(err){
     console.error('Layout reuse failed',err);
     toast('Could not copy this layout. The original board is still saved.');
