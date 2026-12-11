@@ -176,22 +176,35 @@ function claimSquaresObject_(b){
   try{
     const sh=runtimeSheet_('Boards'),row=findBoardRow_(sh,token);
     if(!row)throw new Error('BOARD_NOT_FOUND');
-    const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
+    const v=sh.getRange(row,1,1,13).getValues()[0];
     const board=normalizeBoardColors_(safeParse_(v[4],[]));if(!validBoardCells_(board))throw new Error('INVALID_BOARD');
     if(indexes.some(i=>i>=board.length))throw new Error('SQUARE_OUTSIDE_BOARD');
     const claimHash=b.claimKey?keyHash_(b.claimKey):'',conflicts=[],available=[];
     indexes.forEach(i=>{const c=board[i]||{};
       if(isClaimed_(c)){if(c.claimRequestId!==requestId||c.player!==name||(c._claimHash||'')!==claimHash)conflicts.push(i)}else available.push(i);
     });
+    if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN'){
+      if(!available.length&&!conflicts.length&&claimHash)return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:v[11]===board.length,undoSupported:false,repeated:true,board:boardResponse_(v),version:BACKEND_VERSION};
+      throw new Error('BOARD_NOT_OPEN');
+    }
     if(conflicts.length)return {ok:false,error:'SQUARE_ALREADY_CLAIMED',conflicts};
     const now=new Date();
     const color=choosePlayerColor_(board,name,b.playerColor);
     available.forEach(i=>{board[i]={slot:i+1,player:name,color,time:now.toISOString(),claimRequestId:requestId,_claimHash:claimHash}});
     appendPicks_(v[0],available,name,color,requestId,now);
     v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;
+    const full=v[11]===board.length;
+    if(full){
+      const meta=safeParse_(v[12],{});
+      if(!validNumbers_(meta.topNums).length||!validNumbers_(meta.leftNums).length){
+        meta.topNums=drawBoardDigits_();meta.leftNums=drawBoardDigits_();
+      }
+      meta.locked=true;meta.lockedAt=now.toISOString();
+      v[2]='LOCKED';v[10]=true;v[12]=JSON.stringify(meta);
+    }
     sh.getRange(row,1,1,13).setValues([v]);
     if(typeof SpreadsheetApp.flush==='function')SpreadsheetApp.flush();
-    return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:v[11]===board.length,undoSupported:!!claimHash,repeated:!available.length,board:boardResponse_(v),version:BACKEND_VERSION};
+    return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:full,undoSupported:!full&&!!claimHash,repeated:!available.length,board:boardResponse_(v),version:BACKEND_VERSION};
   }finally{lock.releaseLock()}
 }
 function releaseSquaresObject_(b){
@@ -310,6 +323,14 @@ function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().to
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}
 function isLockedValues_(v){return !!v[10]||String(v[2]).toUpperCase()==='LOCKED'||!!safeParse_(v[12],{}).locked}
 function validBoardCells_(cells){return Array.isArray(cells)&&[25,100].includes(cells.length)}
+function drawBoardDigits_(){
+  const digits=[0,1,2,3,4,5,6,7,8,9];
+  for(let i=digits.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [digits[i],digits[j]]=[digits[j],digits[i]];
+  }
+  return digits;
+}
 function validNumbers_(a){return Array.isArray(a)&&a.length===10&&a.every(n=>Number.isInteger(+n)&&+n>=0&&+n<10)&&new Set(a.map(Number)).size===10?a.map(Number):[]}
 function keyHash_(){return claimHash;}
 function findBoardRow_(sh,token){

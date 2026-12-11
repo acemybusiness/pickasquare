@@ -2311,7 +2311,7 @@ async function loadState(id){
   const local=findSaved(id);if(!local)return false;
   if(local.viewerCopy){openGuestBoard(local);return true}
   clearOcrState(true);setState(local);showShareFor(local);$('loadModal').classList.remove('show');resetPolling();
-  if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
+  if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);if(!notifyGuestPicks(latest,remote))toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
 }
 async function shareSaved(id){const s=findSaved(id);if(!s)return;showShareFor(s);await shareHosted(s)}
 // Delete = gone. If it's the board on screen, the screen clears too, so tapping New
@@ -2375,6 +2375,19 @@ function mergeCell(l,rRaw,i){
   if(r.player||r.imgRef||r.cleared)return r;
   return l;
 }
+function notifyGuestPicks(local,remote){
+  if(publicToken||local.viewerCopy||!validBoardCells(remote.board))return false;
+  const names=new Map();
+  remote.board.forEach((cell,i)=>{
+    const prior=local.board?.[i];
+    if(!cell?.player||!cell.claimRequestId||(prior?.player===cell.player&&tms(prior.time)===tms(cell.time)))return;
+    names.set(cell.player,(names.get(cell.player)||0)+1);
+  });
+  if(!names.size)return false;
+  const message=[...names].map(([name,count])=>name+' filled '+count+' '+(count===1?'square':'squares')).join(' · ')+(remote.locked?' · Board full. Numbers drawn.':'');
+  toast(message);
+  return true;
+}
 function remoteLockWins(local,remote){
   if(!isLockedRecord(remote)||!validBoardCells(remote.board))return false;
   if(!isLockedRecord(local))return true;
@@ -2425,9 +2438,10 @@ async function refreshActiveLinkedBoard(){
   try{remote=await cloudGetBoard(saved.shareToken)}catch(err){liveStatus('⚠ Couldn’t reach the live board: '+(err&&err.message||err));throw err}
   liveStatus('Live ✓ checked '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+' — '+(remote.board||[]).filter(c=>c&&c.player).length+' named squares online');
   const stamp=String(remote.updated||'')+'|'+!!remote.locked+'|'+JSON.stringify((remote.board||[]).map(c=>c&&[c.player||'',c.cleared?1:0,c.time||'']));
-  if(stamp===lastRemoteStamp)return false;lastRemoteStamp=stamp;
-  if(!isActiveRecord(saved)||activeBoardLocked||autoSyncTimer)return false; // board changed while waiting
+  if(stamp===lastRemoteStamp||!isActiveRecord(saved)||activeBoardLocked||autoSyncTimer)return false;
+  lastRemoteStamp=stamp;
   const latest=activeSaved()||saved;
+  notifyGuestPicks(latest,remote);
   if(remoteLockWins(latest,remote)){adoptLockedRemote(latest,remote);return true}
   const mergedSaved=mergeLinkedRemote(latest,remote);
   const changedSaved=JSON.stringify(mergedSaved.board)!==JSON.stringify(latest.board);

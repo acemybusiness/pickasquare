@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.8.1</title>
-<meta name="app-version" content="v1.8.1">
+<title>Pick A Square — v1.8.2</title>
+<meta name="app-version" content="v1.8.2">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.8.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.8.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -1295,7 +1295,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.8.1
+   Pick A Square — v1.8.2
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1304,7 +1304,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.1","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.2","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -2598,7 +2598,7 @@ async function loadState(id){
   const local=findSaved(id);if(!local)return false;
   if(local.viewerCopy){openGuestBoard(local);return true}
   clearOcrState(true);setState(local);showShareFor(local);$('loadModal').classList.remove('show');resetPolling();
-  if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
+  if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);if(!notifyGuestPicks(latest,remote))toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
 }
 async function shareSaved(id){const s=findSaved(id);if(!s)return;showShareFor(s);await shareHosted(s)}
 // Delete = gone. If it's the board on screen, the screen clears too, so tapping New
@@ -2662,6 +2662,19 @@ function mergeCell(l,rRaw,i){
   if(r.player||r.imgRef||r.cleared)return r;
   return l;
 }
+function notifyGuestPicks(local,remote){
+  if(publicToken||local.viewerCopy||!validBoardCells(remote.board))return false;
+  const names=new Map();
+  remote.board.forEach((cell,i)=>{
+    const prior=local.board?.[i];
+    if(!cell?.player||!cell.claimRequestId||(prior?.player===cell.player&&tms(prior.time)===tms(cell.time)))return;
+    names.set(cell.player,(names.get(cell.player)||0)+1);
+  });
+  if(!names.size)return false;
+  const message=[...names].map(([name,count])=>name+' filled '+count+' '+(count===1?'square':'squares')).join(' · ')+(remote.locked?' · Board full. Numbers drawn.':'');
+  toast(message);
+  return true;
+}
 function remoteLockWins(local,remote){
   if(!isLockedRecord(remote)||!validBoardCells(remote.board))return false;
   if(!isLockedRecord(local))return true;
@@ -2712,9 +2725,10 @@ async function refreshActiveLinkedBoard(){
   try{remote=await cloudGetBoard(saved.shareToken)}catch(err){liveStatus('⚠ Couldn’t reach the live board: '+(err&&err.message||err));throw err}
   liveStatus('Live ✓ checked '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+' — '+(remote.board||[]).filter(c=>c&&c.player).length+' named squares online');
   const stamp=String(remote.updated||'')+'|'+!!remote.locked+'|'+JSON.stringify((remote.board||[]).map(c=>c&&[c.player||'',c.cleared?1:0,c.time||'']));
-  if(stamp===lastRemoteStamp)return false;lastRemoteStamp=stamp;
-  if(!isActiveRecord(saved)||activeBoardLocked||autoSyncTimer)return false; // board changed while waiting
+  if(stamp===lastRemoteStamp||!isActiveRecord(saved)||activeBoardLocked||autoSyncTimer)return false;
+  lastRemoteStamp=stamp;
   const latest=activeSaved()||saved;
+  notifyGuestPicks(latest,remote);
   if(remoteLockWins(latest,remote)){adoptLockedRemote(latest,remote);return true}
   const mergedSaved=mergeLinkedRemote(latest,remote);
   const changedSaved=JSON.stringify(mergedSaved.board)!==JSON.stringify(latest.board);
