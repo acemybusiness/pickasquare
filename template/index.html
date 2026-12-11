@@ -55,6 +55,10 @@ button.secondary{box-shadow:none}
 #boardSizeField{max-width:220px;margin:8px auto 0;text-align:center}
 #boardSizeField label{display:block;margin-bottom:4px}
 body.playerShareMode #boardSizeField{display:none}
+#newBoardDialog{width:min(380px,calc(100% - 24px));box-sizing:border-box;padding:16px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}
+#newBoardDialog::backdrop{background:#0009}
+#newBoardDialog h3{margin:0 0 12px}
+#newBoardDialog form{display:grid;gap:8px}
 #board[data-width="5"]{grid-template-columns:.52fr repeat(5,1fr);grid-template-rows:.52fr repeat(5,1fr)}
 #board[data-width="5"] :is(.topNum,.leftNum){display:grid;gap:0;padding:0}
 #board[data-width="5"] .topNum{grid-template-columns:repeat(2,1fr)}
@@ -976,6 +980,14 @@ body:not(.playerShareMode) .combinedTopRow {
   <div id="photoCalendarNav"><button id="photoCalendarPrev" class="secondary" aria-label="Previous month" type="button">‹</button><strong id="photoCalendarMonth" aria-live="polite"></strong><button id="photoCalendarNext" class="secondary" aria-label="Next month" type="button">›</button></div>
   <div id="photoCalendarDays"></div>
   <button id="photoCalendarClose" class="secondary full" type="button">Cancel</button>
+</dialog>
+<dialog id="newBoardDialog" aria-labelledby="newBoardTitle">
+  <h3 id="newBoardTitle">Choose Board Size</h3>
+  <form method="dialog">
+    <button value="25">25 Squares (5×5)</button>
+    <button value="100">100 Squares (10×10)</button>
+    <button value="cancel" class="secondary">Cancel</button>
+  </form>
 </dialog>
 <dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
   <h3 id="scheduleTitle">Find Matchups</h3>
@@ -2722,15 +2734,17 @@ function resetCurrentBoard(preserveSettings=true,clearOcr=true){
   if(!preserveSettings){sport='football';sportUpdated='';$('gameName').value='Football';$('gameDate').value='';$('cost').value='0';$('playerName').value='';$('playerColor').value='#219a12'}
   render();status('New blank board ready.');
 }
-function startNewBoard(){
+function startNewBoard(size=100){
   flushMatchupEdit();
   flushAutoSync();
   const currentSaved=activeBoardId&&getSaved().some(x=>String(x.boardId||x.id||'')===String(activeBoardId));
   if(!(activeBoardLocked&&currentSaved)&&boardHasContent()){
     if(!persistManualSave(boardFull())){toast('Save did not complete. Board was not cleared.');return false}
   }
-  resetCurrentBoard(true,true);$('gameName').value=sportLabel();$('shareCard').style.display='none';render();
-  toast('New blank board started. Enter an Event Name or both teams.');
+  resetCurrentBoard(true,true);
+  board=emptyBoard(size);
+  $('gameName').value=sportLabel();$('shareCard').style.display='none';render();writeAutoSave();
+  toast(size+'-square board started. Enter an Event Name or both teams.');
 }
 
 function drawNewAxis(original){
@@ -3623,7 +3637,13 @@ function wireOwnerControls(){
   $('actionToggle').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}if(!selectionOn){toast('Turn Select ON before choosing squares.');return}render();toast('Add mode ready.')};
   $('undoBtn').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}if(!hasUndoForThisBoard()){toast('Nothing to undo on this board yet.');return}undoLast();render();scheduleAutoSync();toast('Undo applied.')};
   $('saveBtn').onclick=verifiedManualSave;$('doneBtn').onclick=verifiedManualSave;
-  $('randomBtn').onclick=randomFill;$('newBtn').onclick=startNewBoard;
+  $('randomBtn').onclick=randomFill;
+  const newBoardDialog=$('newBoardDialog');
+  $('newBtn').onclick=()=>{newBoardDialog.returnValue='';newBoardDialog.showModal()};
+  newBoardDialog.addEventListener('close',()=>{
+    const size=Number(newBoardDialog.returnValue);
+    if(size===25||size===100)startNewBoard(size);
+  });
   $('loadBtn').onclick=()=>{renderModal();$('loadModal').classList.add('show')};$('closeModal').onclick=()=>$('loadModal').classList.remove('show');
   $('pngBtn').onclick=()=>exportPNG('download');
   $('replaceBoardNameBtn').onclick=resolveReplaceSavedName;$('startNewFromNameBtn').onclick=resolveStartNewBoardFromRenamedName;$('cancelRenameBoardBtn').onclick=hideRenameBoardPrompt;
