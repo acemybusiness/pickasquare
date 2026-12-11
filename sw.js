@@ -1,6 +1,6 @@
 // Squares service worker
 // Change APP_VERSION on every release so phones drop the old cache and load the new build.
-const APP_VERSION = "055b64b0a16eb355";
+const APP_VERSION = "2480d4096912520e";
 const CACHE_NAME = "pick-a-square-play:shell:" + APP_VERSION;
 
 // Only files this app actually uses. Missing optional files are skipped instead of

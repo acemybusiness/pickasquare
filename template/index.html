@@ -1344,7 +1344,7 @@ function ensureNumbers(){
   if(publicToken||reusedLayoutDraft)return false; // a copied layout draws numbers when saved
   if(boardFull()&&(topNums.length!==10||leftNums.length!==10)){
     if(activeBoardLocked){status('This completed board is missing its original number rows. Load the original saved board before exporting.');return false}
-    topNums=shuffle([0,1,2,3,4,5,6,7,8,9]);leftNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
+    topNums=drawNewAxis(reuseOriginalNumbers?.top);leftNums=drawNewAxis(reuseOriginalNumbers?.left);
     if(!completionSaveScheduled&&!activeBoardLocked&&!publicToken){
       completionSaveScheduled=true;
       const completingBoard=board;
@@ -1411,7 +1411,7 @@ function renderPlayers(){
   const active=getActive().name;
   $('playerPickGrid').innerHTML=players().map(p=>`<button type="button" class="playerPickBtn ${p.name===active?'active':''}" data-name="${esc(p.name)}" data-color="${esc(p.color)}"><i style="background:${esc(p.color)}"></i><span class="nm">${esc(p.name)}</span><span class="ct">${p.count}</span></button>`).join('');
 }
-let matchupUpdated='',matchupSaveTimer=0,reusedLayoutDraft=false;
+let matchupUpdated='',matchupSaveTimer=0,reusedLayoutDraft=false,reuseOriginalNumbers=null;
 function cleanTeamName(name){return String(name||'').replace(/\s+/g,' ').trim().slice(0,48)}
 function matchupState(){return{teamA:cleanTeamName($('teamA').value),teamB:cleanTeamName($('teamB').value),teamAEdge:$('teamAEdge').value==='left'?'left':'top',matchupUpdated}}
 function matchupAxes(state){const s=state||matchupState();return s.teamAEdge==='left'?{top:cleanTeamName(s.teamB),left:cleanTeamName(s.teamA)}:{top:cleanTeamName(s.teamA),left:cleanTeamName(s.teamB)}}
@@ -1792,11 +1792,12 @@ function wireV4Controls(){
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
 function effectiveBoardName(eventName=$('gameName').value,teams=matchupState()){const event=String(eventName||'').trim();return event&&event!==sportLabel()?event:(teams.teamA&&teams.teamB?cleanTeamName(teams.teamA)+' vs '+cleanTeamName(teams.teamB):sportLabel())}
-function getState(){return{...matchupState(),sport,sportUpdated,gameCheck,preserveNumbers,reusedLayoutDraft,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||sportLabel(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:topNums.length===10&&leftNums.length===10}}
+function getState(){return{...matchupState(),sport,sportUpdated,gameCheck,preserveNumbers,reusedLayoutDraft,reuseOriginalNumbers,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||sportLabel(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:topNums.length===10&&leftNums.length===10}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
   reusedLayoutDraft=!!s.reusedLayoutDraft&&!s.boardId&&!s.id;
+  reuseOriginalNumbers=s.reuseOriginalNumbers||null;
   if(String(s.boardId||s.id||'')!==activeBoardId){hideUsualPicks();gameCandidates=[];hideGamePicker()}
   setMatchupState(s);
   ({sport,sportUpdated}=latestSport(s));
@@ -2048,12 +2049,13 @@ function saveNamed(final=false){
   if(duplicate){status('That Event Name is already saved. Choose a different board name.');toast('Board name already exists — choose a different Event Name.');$('gameName')?.focus();return null}
   if(state.boardId&&deletedIds.has(String(state.boardId))){state.boardId='';state.shareToken='';activeBoardId='';activeShareToken=''}
   if(reusedLayoutDraft&&locking&&boardFull()){
-    state.topNums=topNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
-    state.leftNums=leftNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
+    state.topNums=topNums=drawNewAxis(reuseOriginalNumbers?.top);
+    state.leftNums=leftNums=drawNewAxis(reuseOriginalNumbers?.left);
     state.numbersPopulated=true;
   }
   reusedLayoutDraft=false;
   delete state.reusedLayoutDraft;
+  if(locking){reuseOriginalNumbers=null;delete state.reuseOriginalNumbers}
   const id=makeSaveId(state,list);
   if(!activeBoardId)undoStack.forEach(e=>{if(e.boardKey==='unsaved')e.boardKey=String(id)}); // picks made before the first save stay undoable
   activeBoardId=id;state.boardId=id;
@@ -2093,9 +2095,11 @@ async function verifiedManualSave(){
   if(saveInFlight)return false;saveInFlight=true;
   const btns=[$('saveBtn'),$('doneBtn')];btns.forEach(b=>{if(b)b.disabled=true});
   status('Saving and verifying board…');
+  const savingBoard=board,savingId=activeBoardId;
   try{
     try{await checkOnlineBoardName(effectiveBoardName(),activeBoardId,activeShareToken)}
     catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){status(err.message);toast('Choose a different board name before saving.');return false}}
+    if(board!==savingBoard||activeBoardId!==savingId)return false;
     const saved=saveNamed(boardFull());
     if(!saved)return false;
     if(!await verifySavedBoard(saved))throw new Error('Saved board could not be read back.');
@@ -2707,7 +2711,7 @@ function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
   clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';hideGamePicker();hideUsualPicks();usualAsked.clear();
   releaseBoardImageUrls();
-  reusedLayoutDraft=false;
+  reusedLayoutDraft=false;reuseOriginalNumbers=null;
   $('gameDate').value='';
   board=emptyBoard();topNums=[];leftNums=[];preserveNumbers=false;activeBoardId='';activeShareToken='';activeBoardLocked=false;
   selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
@@ -2726,6 +2730,17 @@ function startNewBoard(){
   toast('New blank board started. Enter an Event Name or both teams.');
 }
 
+function drawNewAxis(original){
+  const digits=shuffle([0,1,2,3,4,5,6,7,8,9]);
+  return digits.every((digit,i)=>digit===original?.[i])?[...digits.slice(1),digits[0]]:digits;
+}
+function copyLayoutName(source){
+  const base=normalizedSavedBoardName(source)||sportLabel();
+  const names=new Set(getSaved().map(saved=>boardNameKey(normalizedSavedBoardName(saved))));
+  let candidate=base+' Copy',sequence=2;
+  while(names.has(boardNameKey(candidate)))candidate=base+' Copy '+sequence++;
+  return candidate;
+}
 function copyLayoutCells(cells,photoIds,now){
   return cells.map((source,i)=>{
     const cell=sanitizeCell(source,i);
@@ -2750,16 +2765,24 @@ async function reuseBoardLayout(id){
     if(board!==existingBoard){toast('Board changed while copying. Try again.');return}
     const photoIds=new Map(refs.map(ref=>[ref,EDITION.slug+'-img-'+crypto.randomUUID()]));
     if(refs.length)await storePhotoTiles(refs.map(ref=>({id:photoIds.get(ref),blob:blobs.get(ref)})));
-    if(board!==existingBoard||startNewBoard()===false)return;
+    if(board!==existingBoard)return;
+    if(activeSaved()){
+      flushAutoSync();
+      resetCurrentBoard(true,true);
+    }else if(startNewBoard()===false)return;
+    hideRenameBoardPrompt();
+    $('shareCard').style.display='none';
     board=copyLayoutCells(source.board,photoIds,Date.now());
     sport=normalizeSport(source.sport);sportUpdated=new Date().toISOString();
-    $('gameName').value='';
+    $('gameName').value=copyLayoutName(source);
     $('cost').value=String(cleanMoney(source.cost));
     $('playerName').value='';
     reusedLayoutDraft=true;
+    reuseOriginalNumbers={top:safeNums(source.topNums),left:safeNums(source.leftNums)};
     $('loadModal').classList.remove('show');
     render();hydrateBoardImages();writeAutoSave();
-    toast('Layout copied. Choose a game or enter an event name, then save the new board.');
+    status('New board from saved layout. Save to create its own link.');
+    toast('Layout copied to a new board. Edit the event name or tap Save.');
     $('findMatchupsBtn').hidden?$('gameName').focus():$('findMatchupsBtn').focus();
   }catch(err){
     console.error('Layout reuse failed',err);
