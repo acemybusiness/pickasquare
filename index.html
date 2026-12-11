@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.7.6</title>
-<meta name="app-version" content="v1.7.6">
+<title>Pick A Square — v1.7.7</title>
+<meta name="app-version" content="v1.7.7">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.7.6 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.7.7 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -1294,7 +1294,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.7.6
+   Pick A Square — v1.7.7
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1303,7 +1303,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.7.6","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.7.7","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -2016,7 +2016,7 @@ async function checkGame(){
   finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
 }
 const SCHEDULE_LEAGUES=EDITION.scheduleLeagues;
-const localDateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const scheduleDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
 function scheduledGames(events){
   return (Array.isArray(events)?events:[]).filter(event=>{
     const start=new Date(event.date);
@@ -2041,26 +2041,38 @@ function wireSchedulePicker(){
     const selectedDate=date.value;
     if(!selectedDate){statusLine.textContent='Choose a game date.';return}
     statusLine.textContent='Finding matchups…';
-    try{
-      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+league.value+'/scoreboard?dates='+selectedDate.replaceAll('-','')+'&limit=1000';
+    const nextDay=new Date(selectedDate+'T00:00:00Z');
+    nextDay.setUTCDate(nextDay.getUTCDate()+1);
+    const dates=(selectedDate+'-'+nextDay.toISOString().slice(0,10)).replaceAll('-','');
+    const range=dates.slice(0,8)+'-'+dates.slice(8);
+    const leagues=Object.entries(SCHEDULE_LEAGUES[context.sport]).filter(([id])=>!league.value||id===league.value);
+    const results=await Promise.allSettled(leagues.map(async ([id,label])=>{
+      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+id+'/scoreboard?dates='+range+'&limit=1000';
       const response=await fetch(url,{cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
       if(!response.ok)throw Error('Schedule request failed');
       const data=await response.json();
-      if(controller!==request||request.signal.aborted)return;
-      events=scheduledGames(data.events);
-      games.replaceChildren(...events.map((event,i)=>new Option(eventTeams(event).join(' vs ')+(event.timeValid===false?'':' · '+time.format(new Date(event.date))),String(i))));
-      games.disabled=!events.length;
-      statusLine.textContent=events.length?'Select a matchup and the team on top.':'No games found for this league and date.';
-      selectMatchup();
-    }catch{
-      if(controller===request&&!request.signal.aborted)statusLine.textContent='Schedule unavailable. You can still enter the teams and date on the board.';
-    }
+      if(!Array.isArray(data.events))throw Error('Invalid schedule');
+      return scheduledGames(data.events)
+        .filter(event=>scheduleDay.format(new Date(event.date))===selectedDate)
+        .map(event=>({event,label}));
+    }));
+    if(controller!==request||request.signal.aborted)return;
+    const available=results.filter(result=>result.status==='fulfilled');
+    const matchups=available.flatMap(result=>result.value).sort((a,b)=>new Date(a.event.date)-new Date(b.event.date));
+    events=matchups.map(({event})=>event);
+    games.replaceChildren(...matchups.map(({event,label},i)=>new Option(eventTeams(event).join(' vs ')+(!league.value?' · '+label:'')+(event.timeValid===false?'':' · '+time.format(new Date(event.date))),String(i))));
+    games.disabled=!events.length;
+    const missing=available.length<leagues.length;
+    statusLine.textContent=events.length
+      ? (missing?'Some league schedules are unavailable. ':'')+'Select a matchup and the team on top.'
+      : missing?'Schedule results are incomplete. You can enter the teams and date manually.':'No games found for this date'+(league.value?' and league':'')+'.';
+    selectMatchup();
   }
   $('findMatchupsBtn').onclick=()=>{
     if(publicToken||activeBoardLocked||!SCHEDULE_LEAGUES[sport]||dialog.open)return;
     context={sport,board};
-    league.replaceChildren(...Object.entries(SCHEDULE_LEAGUES[sport]).map(([id,label])=>new Option(label,id)));
-    date.value=$('gameDate').value||localDateKey(new Date());
+    league.replaceChildren(new Option('All Leagues',''),...Object.entries(SCHEDULE_LEAGUES[sport]).map(([id,label])=>new Option(label,id)));
+    date.value=$('gameDate').value||scheduleDay.format(new Date());
     dialog.showModal();findGames();
   };
   date.onchange=league.onchange=findGames;
