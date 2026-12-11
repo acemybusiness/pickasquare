@@ -1684,7 +1684,15 @@ function scoresFromEvent(event,state,requestedDate){
 }
 let gamePickerContext='';
 function hideGamePicker(){gamePickerContext='';$('gamePlacement').hidden=true;$('gameChoices').hidden=true}
-function eventTeams(event){return (event?.competitions?.[0]?.competitors||[]).slice().sort((a,b)=>(a.homeAway==='home'?-1:1)-(b.homeAway==='home'?-1:1)).map(c=>cleanTeamName(c.team?.displayName||c.team?.name||c.team?.abbreviation)).filter(Boolean)}
+function eventTeams(event,compact=false){
+  return (event?.competitions?.[0]?.competitors||[]).slice()
+    .sort((a,b)=>(a.homeAway==='home'?-1:1)-(b.homeAway==='home'?-1:1))
+    .map(({team})=>{
+      const full=cleanTeamName(team?.displayName||team?.name||team?.abbreviation);
+      if(!compact)return full;
+      return cleanTeamName(team?.abbreviation||team?.shortDisplayName||full).slice(0,6);
+    }).filter(Boolean);
+}
 function showGamePlacement(event){
   const teams=eventTeams(event);if(teams.length!==2)throw Error('This game is missing its team information.');
   $('gameTopTeam').innerHTML='<option value="">Choose team…</option>'+teams.map((team,i)=>'<option value="'+i+'">'+esc(team)+'</option>').join('');$('gamePlacement').hidden=false;renderGamePlacementLeft();
@@ -1740,7 +1748,8 @@ function wireSchedulePicker(){
   const dialog=$('scheduleDialog'),date=$('scheduleDate'),league=$('scheduleLeague'),
     games=$('scheduleGame'),top=$('scheduleTopTeam'),statusLine=$('scheduleStatus'),apply=$('scheduleApplyBtn');
   let controller,events=[],context;
-  const time=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZone:'America/New_York',timeZoneName:'short'});
+  const gameDay=new Intl.DateTimeFormat('en-US',{month:'numeric',day:'numeric',timeZone:'America/New_York'});
+  const time=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
   function selectMatchup(){
     const teams=eventTeams(events[Number(games.value)]);
     top.replaceChildren(...teams.map((team,i)=>new Option(team,String(i))));
@@ -1779,7 +1788,13 @@ function wireSchedulePicker(){
     const available=results.filter(result=>result.status==='fulfilled');
     const matchups=available.flatMap(result=>result.value).sort((a,b)=>new Date(a.event.date)-new Date(b.event.date));
     events=matchups.map(({event})=>event);
-    games.replaceChildren(...matchups.map(({event,label},i)=>new Option(eventTeams(event).join(' vs ')+(!league.value?' · '+label:'')+(event.timeValid===false?'':' · '+time.format(new Date(event.date))),String(i))));
+    games.replaceChildren(...matchups.map(({event,label},i)=>{
+      const start=new Date(event.date);
+      const kickoff=event.timeValid===false?'TBD':time.format(start)+' ET';
+      const option=new Option(eventTeams(event,true).join(' vs ')+' · '+gameDay.format(start)+' · '+kickoff,String(i));
+      option.title=eventTeams(event).join(' vs ')+' · '+label;
+      return option;
+    }));
     games.disabled=!events.length;
     const missing=available.length<leagues.length;
     statusLine.textContent=events.length
