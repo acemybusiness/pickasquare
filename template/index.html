@@ -425,7 +425,9 @@ button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.62}
 #saveBtn.saveConfirmed{outline:3px solid #c8ffb9;outline-offset:2px;filter:brightness(1.12)}
 #saveBtn.saveConfirmed::after{content:"Saved ✓"!important;color:#061d08!important}
 .savedInlineList,#savedList{display:grid!important;gap:7px!important;max-height:350px!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-gutter:stable}
-#savedList .savedActions [data-act="reuse"]{grid-column:1 / -1}
+#savedList .savedActions.hasReuse{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#savedList .savedActions.hasReuse > button{grid-column:span 2}
+#savedList .savedActions.hasReuse > button:nth-last-child(-n+2){grid-column:span 3}
 @media(max-width:620px){
   #savedList{max-height:none!important;overflow:visible!important;scroll-snap-type:none}
   #savedList .savedActions button{min-height:44px!important}
@@ -2241,7 +2243,7 @@ function savedCardHtml(s,inModal){
     ?`<button data-act="load" data-id="${id}">Load This Board</button><button class="secondary" data-act="share" data-id="${id}">Share</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`
     :`<button data-act="load" data-id="${id}">Load</button><button class="secondary" data-act="share" data-id="${id}">Share</button><button class="secondary" data-act="png" data-id="${id}">PNG</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`;
   const reuse=!s.viewerCopy&&validBoardCells(s.board)&&s.board.some(isClaimedCell)?`<button class="secondary" type="button" data-act="reuse" data-id="${id}">Reuse Layout</button>`: '';
-  return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions">${btns}${reuse}</div></div>`;
+  return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions${reuse?' hasReuse':''}">${btns}${reuse}</div></div>`;
 }
 function renderSavedList(){const list=getSaved();$('savedList').innerHTML=list.length?list.map(s=>savedCardHtml(s,false)).join(''):'<p class="tiny">No saved boards yet.</p>'}
 function renderModal(){const list=getSaved();$('modalSaved').innerHTML=list.length?list.map(s=>savedCardHtml(s,true)).join(''):'<p>No saved boards yet.</p>'}
