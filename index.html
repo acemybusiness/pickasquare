@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.7.4</title>
-<meta name="app-version" content="v1.7.4">
+<title>Pick A Square — v1.7.5</title>
+<meta name="app-version" content="v1.7.5">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.7.4 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.7.5 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -46,8 +46,8 @@ button.secondary{box-shadow:none}
 .hint.on{border-color:#53ff4a;color:#92ff8f}
 .paymentControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .paymentControls[hidden],.playerShareMode .paymentControls{display:none}
-.paymentTap{position:absolute;inset:0;z-index:5;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;touch-action:manipulation}
-.paymentTap:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#board .cell > .paymentTap{position:absolute;inset:0;z-index:5;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;touch-action:manipulation}
+#board .cell > .paymentTap:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .paymentMark{position:absolute;right:2px;top:2px;z-index:6;pointer-events:none;background:#123a27;color:#fff;border-radius:50%;width:1.2em;height:1.2em;display:grid;place-items:center;font-size:clamp(9px,2vw,15px);line-height:1;text-shadow:none}
 @media print{.paymentControls,.paymentMark,.paymentTap{display:none!important}}
 .boardWrap{display:grid;gap:10px;min-width:0}
@@ -1282,7 +1282,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.7.4
+   Pick A Square — v1.7.5
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1291,7 +1291,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.7.4","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.7.5","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -1815,7 +1815,7 @@ function render(){
       const style=s.img?'':(s.player?'--cell-bg:'+s.color+';--cell-fg:'+textColor(s.color)+';--cell-shadow:'+shadowFor(s.color)+';background:'+s.color+';color:'+textColor(s.color)+';text-shadow:'+shadowFor(s.color):'');
       const paid=isClaimedCell(s)&&marks[i]===paymentClaim(s);
       const paymentButton=paymentMode&&isClaimedCell(s)
-        ? `<button type="button" class="paymentTap" aria-label="Mark square ${i+1} paid" aria-pressed="${paid}"></button>`
+        ? `<button type="button" class="paymentTap" aria-label="Payment for ${s.player?esc(s.player)+', ':''}square ${i+1}" aria-pressed="${paid}"></button>`
         : '';
       const paymentMark=paid?'<span class="paymentMark" role="img" aria-label="Paid" title="Paid">✓</span>':'';
       html+=`<div class="cell ${isClaimedCell(s)?'claimed':''} ${s.img?'hasImage':''}" data-index="${i}" style="${style}">${s.img?`<img class="cellImg" src="${esc(s.img)}" alt="square ${i+1}">`:''}<span class="slot">${i+1}</span><span class="name">${s.player?esc(s.player):(s.imgRef&&!s.img?'<span class="photoTag" title="Taken (photo square)">📷</span>':'')}</span>${paymentButton}${paymentMark}</div>`;
