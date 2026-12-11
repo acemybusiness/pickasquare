@@ -1754,16 +1754,22 @@ function wireSchedulePicker(){
     const selectedDate=date.value;
     if(!selectedDate){statusLine.textContent='Choose a game date.';return}
     statusLine.textContent='Finding matchups…';
-    const nextDay=new Date(selectedDate+'T00:00:00Z');
-    nextDay.setUTCDate(nextDay.getUTCDate()+1);
-    const dates=(selectedDate+'-'+nextDay.toISOString().slice(0,10)).replaceAll('-','');
-    const range=dates.slice(0,8)+'-'+dates.slice(8);
+    const scheduleDate=selectedDate.replaceAll('-','');
     const leagues=Object.entries(SCHEDULE_LEAGUES[context.sport]).filter(([id])=>!league.value||id===league.value);
     const results=await Promise.allSettled(leagues.map(async ([id,label])=>{
-      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+id+'/scoreboard?dates='+range+'&limit=1000';
-      const response=await fetch(url,{cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
-      if(!response.ok)throw Error('Schedule request failed');
-      const data=await response.json();
+      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+id+'/scoreboard?dates='+scheduleDate+'&limit=1000';
+      const leagueRequest=new AbortController(),abort=()=>leagueRequest.abort();
+      request.signal.addEventListener('abort',abort,{once:true});
+      const timeout=setTimeout(abort,15000);
+      let data;
+      try{
+        const response=await fetch(url,{cache:'no-store',signal:leagueRequest.signal});
+        if(!response.ok)throw Error('Schedule request failed');
+        data=await response.json();
+      }finally{
+        clearTimeout(timeout);
+        request.signal.removeEventListener('abort',abort);
+      }
       if(!Array.isArray(data.events))throw Error('Invalid schedule');
       return scheduledGames(data.events)
         .filter(event=>scheduleDay.format(new Date(event.date))===selectedDate)
