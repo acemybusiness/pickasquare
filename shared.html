@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.8.2</title>
-<meta name="app-version" content="v1.8.2">
+<title>Pick A Square — v1.8.3</title>
+<meta name="app-version" content="v1.8.3">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.8.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.8.3 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -523,6 +523,8 @@ html body #ocrPanel:not(.collapsed){
 #ocrPanel label{color:#f8e9c4}
 #ocrImportOptions[hidden]{display:none!important}
 #ocrBackToReview{margin-bottom:12px}
+#photoEditSquares{margin:12px 0;padding:10px 12px;border:1px solid #9871bb;border-radius:12px}
+#photoEditSummary{cursor:pointer;font-weight:800;padding:6px 0}
 
 #ocrAlignStep{display:grid;gap:10px}
 #ocrAlignStep[hidden],#ocrReview[hidden]{display:none!important}
@@ -1204,7 +1206,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
   <label for="photoBoardSize">Photo Board Size</label><select id="photoBoardSize"><option value="auto">Auto-detect</option><option value="5">25 Squares (5×5)</option><option value="10">100 Squares (10×10)</option></select>
   <div id="ocrNumberChoice"><label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select></div>
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
-  <div id="ocrReviewGrid" role="group" aria-label="Review the photo squares"></div>
+  <div id="ocrGridReviewSlot"><div id="ocrReviewGrid" role="group" aria-label="Review the photo squares"></div></div>
   <div id="ocrReviewActions"><button id="ocrAdjustBtn" type="button" class="secondary">Adjust Grid</button><button id="ocrDetailsBtn" type="button">Board Details</button></div>
 </div>
   <div id="ocrImportOptions" role="group" tabindex="-1" aria-label="Save imported board" hidden>
@@ -1220,8 +1222,13 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
     <div id="photoFullBoardNotice" hidden>
       <strong>The scan marked all squares filled.</strong>
       <label><input id="photoFullBoardConfirm" type="checkbox"> I checked all squares. Save this board as complete and locked.</label>
-      <button id="photoReviewOpenSquares" type="button" class="secondary">Review Squares and Mark Open Spots</button>
     </div>
+    <details id="photoEditSquares">
+      <summary id="photoEditSummary">Edit Filled and Open Squares</summary>
+      <p class="tiny">Tap an empty square to mark it open. Green is open and amber is filled.</p>
+      <button id="photoMarkAllOpen" type="button" class="secondary">Mark All Open</button>
+      <div id="ocrGridDetailsSlot"></div>
+    </details>
     <div id="photoImportMessage" role="status"></div>
     <button id="ocrImportImagesBtn" class="good full" type="button">Import &amp; Save Board</button>
   </div>
@@ -1295,7 +1302,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.8.2
+   Pick A Square — v1.8.3
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1304,7 +1311,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.2","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.3","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -3191,6 +3198,8 @@ function cellLooksBlank(ctx){
   return ink/pixels<.009&&strongInk/pixels<.003;
 }
 function clearOcrReview(){
+  $('ocrGridReviewSlot').append($('ocrReviewGrid'));
+  $('photoEditSquares').open=false;
   resetPhotoNumbers();resetPhotoMatchup();
   ocrState.review=null;
   $('ocrReview').hidden=true;
@@ -3214,6 +3223,8 @@ function showPhotoSquareCounts(){
   $('photoImportMessage').textContent='';
   const summary=ocrState.width+'×'+ocrState.width+' board · '+filled+' filled · '+(total-filled)+' open.';
   $('photoReviewSummary').textContent=summary;
+  $('photoEditSummary').textContent='Edit Squares · '+filled+' filled · '+(total-filled)+' open';
+  $('ocrImportImagesBtn').textContent=full?'Import & Save Board':'Import & Save Open Board';
   setOcrProgress(summary+(full
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
@@ -3766,7 +3777,8 @@ async function importGridAsImages(){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
   if(ocrState.review.every(Boolean)&&$('photoNumberMode').value!=='keep'&&!$('photoFullBoardConfirm').checked){
-    photoImportError('Confirm all squares are filled, or choose Review Squares and Mark Open Spots.','photoFullBoardConfirm');
+    $('photoEditSquares').open=true;
+    photoImportError('The scan marked every square filled. Tap any empty squares below to open them, or confirm the board is full.','photoEditSummary');
     return;
   }
   const numberMode=$('photoNumberMode').value,originalNumbers=importedNumberRows();
@@ -4048,16 +4060,24 @@ function wirePhotoImport(){
     $('ocrReview').hidden=true;
     $('ocrProgress').hidden=true;
     $('ocrImportOptions').hidden=false;
+    $('ocrGridDetailsSlot').append($('ocrReviewGrid'));
+    $('photoEditSquares').open=ocrState.review.every(Boolean);
     $('ocrImportOptions').focus({preventScroll:true});
     $('ocrPanel').scrollTop=0;
   };
   $('ocrBackToReview').onclick=()=>{
+    $('ocrGridReviewSlot').append($('ocrReviewGrid'));
     $('ocrImportOptions').hidden=true;
     $('ocrProgress').hidden=false;
     $('ocrReview').hidden=false;
     $('ocrPanel').scrollTop=0;
   };
-  $('photoReviewOpenSquares').onclick=()=>$('ocrBackToReview').click();
+  $('photoMarkAllOpen').onclick=()=>{
+    if(!ocrState.review)return;
+    ocrState.review.fill(false);
+    [...$('ocrReviewGrid').children].forEach((button,i)=>setPhotoSquareButton(button,i,false));
+    showPhotoSquareCounts();
+  };
   $('photoFullBoardConfirm').onchange=()=>{$('photoImportMessage').textContent=''};
   // File previews can block form submissions, so save directly from the button.
   $('ocrImportImagesBtn').onclick=importGridAsImages;
