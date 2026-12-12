@@ -563,12 +563,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #ocrReviewGrid button[aria-pressed="true"] span{background:#824600}
 #ocrImportOptions .photoImportFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,24%);gap:10px}
 #photoFullBoardNotice:not([hidden]){display:grid;gap:8px;padding:12px;border:1px solid #caa555;border-radius:12px;background:#302617;color:#fff0be}
-#photoFullBoardNotice strong{color:#fff0be}
-#photoFullBoardNotice label{display:flex;align-items:center;gap:10px;margin:0}
-#photoFullBoardConfirm{width:20px;height:20px;margin:0;flex:none}
 #photoMatchupStatus,#photoReviewSummary{color:#f2e8ff}
 
-#photoFullBoardConfirm{vertical-align:middle;margin:0 5px 2px 0}
 #photoImportMessage{color:#ffe5a6;font-size:.9rem;line-height:1.4;margin:8px 0}
 #photoImportMessage:empty{display:none}
 #matchupSetup{display:grid;grid-template-columns:var(--setup-columns);align-items:end;column-gap:var(--setup-gap);row-gap:8px;margin-top:10px}
@@ -932,10 +928,7 @@ body:not(.playerShareMode) .combinedTopRow {
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
     </div>
-    <div id="photoFullBoardNotice" hidden>
-      <strong>The scan marked all squares filled.</strong>
-      <label><input id="photoFullBoardConfirm" type="checkbox"> I checked all squares. Save this board as complete and locked.</label>
-    </div>
+    <p id="photoFullBoardNotice" hidden>All squares are marked filled. Saving will complete and lock the board. Use Edit Squares if any are open.</p>
     <details id="photoEditSquares">
       <summary id="photoEditSummary">Edit Filled and Open Squares</summary>
       <p class="tiny">Tap an empty square to mark it open. Green is open and amber is filled.</p>
@@ -2919,7 +2912,6 @@ function clearOcrReview(){
   $('ocrImportOptions').hidden=true;
   $('ocrProgress').hidden=false;
   $('ocrAlignStep').hidden=false;
-  $('photoFullBoardConfirm').checked=false;
   $('photoImportMessage').textContent='';
   $('ocrReviewGrid').replaceChildren();
   $('ocrReviewGrid').style.removeProperty('--photo-preview');
@@ -2931,13 +2923,12 @@ function setPhotoSquareButton(button,i,taken){
 function showPhotoSquareCounts(){
   const filled=ocrState.review.filter(Boolean).length;
   const total=ocrState.review.length,full=filled===total;
-  $('photoFullBoardNotice').hidden=!full||$('photoNumberMode').value==='keep';
-  if(!full)$('photoFullBoardConfirm').checked=false;
+  $('photoFullBoardNotice').hidden=!full;
   $('photoImportMessage').textContent='';
   const summary=ocrState.width+'×'+ocrState.width+' board · '+filled+' filled · '+(total-filled)+' open.';
   $('photoReviewSummary').textContent=summary;
   $('photoEditSummary').textContent='Edit Squares · '+filled+' filled · '+(total-filled)+' open';
-  $('ocrImportImagesBtn').textContent=full?'Import & Save Board':'Import & Save Open Board';
+  $('ocrImportImagesBtn').textContent=full?'Import & Lock Board':'Import & Save Open Board';
   setOcrProgress(summary+(full
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
@@ -3279,7 +3270,7 @@ function photoNumberTiles(expanded=false){
     for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+(expanded?.003:.012)+(expanded?.094:.076)*(axis==='top'?x:y)/99,across=(expanded?-.11:-.095)+(expanded?.105:.09)*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x*scaleX),sy=Math.round(p.y*scaleY),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
 }
 function paintPhotoNumberPreviews(rows,wholeTile=false){for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r||wholeTile?0:32,100,r||wholeTile?100:68,i*100,0,100,100))}}
-function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoFullBoardNotice').hidden=keep||!ocrState.review?.every(Boolean);$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
+function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
 
 function photoDigitGlyph(tile,mode){
   const handwritten=mode==='handwriting';
@@ -3488,11 +3479,6 @@ async function importGridAsImages(){
   if(!name){photoImportError('Enter an Event Name or both teams to import the photo.','photoBoardName');return}
   if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
-  }
-  if(ocrState.review.every(Boolean)&&$('photoNumberMode').value!=='keep'&&!$('photoFullBoardConfirm').checked){
-    $('photoEditSquares').open=true;
-    photoImportError('The scan marked every square filled. Tap any empty squares below to open them, or confirm the board is full.','photoEditSummary');
-    return;
   }
   const numberMode=$('photoNumberMode').value,originalNumbers=importedNumberRows();
   if(!numberMode){photoImportError('Choose whether this photo already has numbers.','photoNumberMode');return}
@@ -3791,7 +3777,6 @@ function wirePhotoImport(){
     [...$('ocrReviewGrid').children].forEach((button,i)=>setPhotoSquareButton(button,i,false));
     showPhotoSquareCounts();
   };
-  $('photoFullBoardConfirm').onchange=()=>{$('photoImportMessage').textContent=''};
   // File previews can block form submissions, so save directly from the button.
   $('ocrImportImagesBtn').onclick=importGridAsImages;
   $('ocrImportOptions').addEventListener('keydown',e=>{
