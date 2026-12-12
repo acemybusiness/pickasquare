@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.8.5</title>
-<meta name="app-version" content="v1.8.5">
+<title>Pick A Square — v1.8.6</title>
+<meta name="app-version" content="v1.8.6">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.8.5 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.8.6 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -1295,7 +1295,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.8.5
+   Pick A Square — v1.8.6
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1304,7 +1304,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.5","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.6","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -2835,6 +2835,7 @@ async function exportPNG(action='download',saved=null){
   const c=$('exportCanvas'),size=1500,margin=70,header=230+winnerHeight,footer=110,grid=size-margin*2-teamBand;
   const width=boardWidth(exportBoard),digitsPerCell=10/width,headerRatio=width===5?.52:1;
   const unit=grid/(width+headerRatio),headerUnit=unit*headerRatio;
+  const nameSize=width===5?44:30;
   c.width=size;c.height=header+teamBand+grid+footer;const ctx=c.getContext('2d');
 
   const bg=ctx.createLinearGradient(0,0,0,c.height);
@@ -2865,17 +2866,17 @@ async function exportPNG(action='download',saved=null){
     titleFill.addColorStop(stop,color);
   }
   ctx.fillStyle=EDITION.neon?titleFill:'#ffe7a0';
-  let titleSize=62;
+  let titleSize=70;
   do{ctx.font=(EDITION.neon?'italic 900 ':'bold ')+titleSize+'px Arial';titleSize--}
   while(ctx.measureText(title).width>size-2*margin&&titleSize>16);
   ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
   ctx.fillText(title,centerX,82);
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-  ctx.fillStyle='#ffe08b';ctx.font='bold 30px Arial';
-  ctx.fillText(snapshot.gameName||snapshot.eventName||sportLabel(exportSport),centerX,124);
-  ctx.fillStyle='#f6fbff';ctx.font='bold 24px Arial';
+  ctx.fillStyle='#ffe08b';
+  fit(ctx,snapshot.gameName||snapshot.eventName||sportLabel(exportSport),centerX,130,grid-32,40);
+  ctx.fillStyle='#f6fbff';
   const boardSummary=`Cost Per Square: $${cost.toLocaleString()}   •   Claimed: ${claimed}/${exportBoard.length}   •   Remaining: ${exportBoard.length-claimed}   •   Total Pot: $${total}`;
-  ctx.fillText(boardSummary,centerX,162);
+  fit(ctx,boardSummary,centerX,169,grid-32,30);
   const summaryRuleWidth=Math.min(grid-32,ctx.measureText(boardSummary).width);
   ctx.strokeStyle='#d4a64a';ctx.lineWidth=7;ctx.beginPath();
   ctx.moveTo(centerX-summaryRuleWidth/2,184);ctx.lineTo(centerX+summaryRuleWidth/2,184);ctx.stroke();
@@ -2900,7 +2901,7 @@ async function exportPNG(action='download',saved=null){
     ctx.restore();
   }
   function drawExportDigits(digits,index,horizontal,x,y,w,h){
-    ctx.save();ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.save();ctx.fillStyle='#fff';ctx.font='bold 36px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
     for(let n=0;n<digitsPerCell;n++){
       if(n){
         ctx.beginPath();
@@ -2957,10 +2958,10 @@ async function exportPNG(action='download',saved=null){
             }
           }
           ctx.fillStyle=s.player?textColor(s.color):'#10131a';ctx.shadowColor=s.player?(textColor(s.color)==='#ffffff'?'rgba(0,0,0,.7)':'rgba(255,255,255,.45)'):'transparent';ctx.shadowBlur=s.player?3:0;ctx.textAlign='left';ctx.font='bold 19px Arial';
-          if(s.player&&!winners.some(w=>w.index===(r-1)*width+col-1)){ctx.textAlign='center';fit(ctx,s.player,x+unit/2,y+unit/2+10,unit-12,19,"Square Handwriting")}ctx.shadowBlur=0;
+          if(s.player&&!winners.some(w=>w.index===(r-1)*width+col-1)){ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,s.player,x+unit/2,y+unit/2,unit-20,nameSize,"Square Handwriting");ctx.textBaseline='alphabetic'}ctx.shadowBlur=0;
         }
       }
-      if(r>0&&col>0){const tags=winners.filter(w=>w.index===(r-1)*width+col-1).map(w=>w.label);if(tags.length){ctx.save();const metal=ctx.createLinearGradient(x,y,x+unit,y+unit);for(const [stop,color] of [[0,'#fff'],[.12,'#bec5d1'],[.28,'#f5d875'],[.42,'#fffbe5'],[.54,'#9b7330'],[.69,'#e4e8ef'],[.78,'#fff'],[.91,'#d8ad4c'],[1,'#fff3b0']])metal.addColorStop(stop,color);ctx.strokeStyle=metal;ctx.lineWidth=6;ctx.strokeRect(x+4,y+4,unit-8,unit-8);const label=tags.join('/'),name=exportBoard[(r-1)*width+col-1].player;ctx.font='bold 15px Arial';const ribbonWidth=Math.min(unit-16,ctx.measureText(label).width+6),badgeHeight=17,gap=name?5:0,nameHeight=name?23:0,stackTop=y+(unit-badgeHeight-gap-nameHeight)/2,rx=x+(unit-ribbonWidth)/2;ctx.fillStyle=metal;ctx.fillRect(rx,stackTop,ribbonWidth,badgeHeight);ctx.fillStyle='#241700';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,label,x+unit/2,stackTop+badgeHeight/2,ribbonWidth-4,15);if(name){ctx.fillStyle=textColor(exportBoard[(r-1)*width+col-1].color);fit(ctx,name,x+unit/2,stackTop+badgeHeight+gap+nameHeight/2,unit-16,23,"Square Handwriting")}ctx.restore()}}
+      if(r>0&&col>0){const tags=winners.filter(w=>w.index===(r-1)*width+col-1).map(w=>w.label);if(tags.length){ctx.save();const metal=ctx.createLinearGradient(x,y,x+unit,y+unit);for(const [stop,color] of [[0,'#fff'],[.12,'#bec5d1'],[.28,'#f5d875'],[.42,'#fffbe5'],[.54,'#9b7330'],[.69,'#e4e8ef'],[.78,'#fff'],[.91,'#d8ad4c'],[1,'#fff3b0']])metal.addColorStop(stop,color);ctx.strokeStyle=metal;ctx.lineWidth=6;ctx.strokeRect(x+4,y+4,unit-8,unit-8);const label=tags.join('/'),name=exportBoard[(r-1)*width+col-1].player;ctx.font='bold 15px Arial';const ribbonWidth=Math.min(unit-16,ctx.measureText(label).width+6),badgeHeight=17,gap=name?5:0,nameHeight=name?nameSize+2:0,stackTop=y+(unit-badgeHeight-gap-nameHeight)/2,rx=x+(unit-ribbonWidth)/2;ctx.fillStyle=metal;ctx.fillRect(rx,stackTop,ribbonWidth,badgeHeight);ctx.fillStyle='#241700';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,label,x+unit/2,stackTop+badgeHeight/2,ribbonWidth-4,15);if(name){ctx.fillStyle=textColor(exportBoard[(r-1)*width+col-1].color);fit(ctx,name,x+unit/2,stackTop+badgeHeight+gap+nameHeight/2,unit-20,nameSize,"Square Handwriting")}ctx.restore()}}
       ctx.strokeRect(x,y,w,h);
     }
   }
