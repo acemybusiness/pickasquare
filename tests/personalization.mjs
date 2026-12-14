@@ -8,6 +8,10 @@ for(const [main,accent] of [['#195e32','#f4bb47'],['#c6301b','#98edf6'],['#ffeed
  const html=themeSquares(original,{main,accent,name:'Game Night'})
  assert.ok(html.includes('--brand:'+main+';--trim:'+accent))
  assert.equal(teams(html),teams(original))
+ const markup=s=>s.split('<body')[1].split('<script id="msa-v1-app">')[0]
+ assert.equal(markup(html),markup(original))
+ const controlRules=html.match(/<style id="paid-colors">([\s\S]*?)<\/style>/)[1].replace(/[^{}]*\.msaHeroText h1\{[^}]+\}/g,'')
+ assert.ok(!/(?:^|[;{])\s*(?:font[^:]*|display|position|padding[^:]*|margin[^:]*|grid[^:]*|width|height|gap|order|flex[^:]*|transform|line-height)\s*:/m.test(controlRules))
  assert.ok(html.includes('ctx.fillStyle=s.color'))
  assert.ok(!/app-(backdrop|splash)\.webp|#cf9cff|#170d2688|#f1ccff|#25163a|#a354df|#57317e|#4b2276/i.test(html))
  for(const script of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))new Function(script[1])

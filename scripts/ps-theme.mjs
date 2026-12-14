@@ -101,7 +101,6 @@ export function themeSquares(page,{main,accent,name}){
  color:var(--on-brand)!important;background:var(--brand)!important;border-color:${line}!important;box-shadow:none!important;text-shadow:none!important}
  body.neon-theme #ocrPanel :is(#ocrCameraBtn,#ocrFileBtn,.filePickBtn),body.neon-theme #doneBtn.saveNearBoard{
  color:${onAccent}!important;-webkit-text-fill-color:${onAccent}!important;background:${accent}!important;border-color:${line}!important;text-shadow:none!important}
- @media(max-width:460px){body.neon-theme .boardControlRow.controlFour #selectToggle{font-size:clamp(10px,3.1vw,13px)!important;padding-inline:1px!important}}
  body.neon-theme #newBtn .pasPlus{color:${plus}}
  body.neon-theme.has-splash .boardGrid{background:${grid}!important}
  body.neon-theme.has-splash .boardGrid .boardLogoCorner{background:${floor}!important}
