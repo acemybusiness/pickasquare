@@ -1,3 +1,4 @@
+import { themeSquares } from './ps-theme.mjs';
 import { psMask } from './ps-art.mjs';
 import { psPalette } from './ps-palette.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
@@ -87,28 +88,8 @@ add('handwritten-digits-v1.json', await readFile('template/handwritten-digits-v1
 const pageTemplate = await readFile('template/index.html', 'utf8');
 const swTemplate = await readFile('template/sw.js', 'utf8');
 const revision = createHash('sha256').update(pageTemplate).update(swTemplate).update(themeCss).update(JSON.stringify(config));
+if(custom) revision.update(await readFile('scripts/ps-theme.mjs'));
 for (const asset of assets.values()) revision.update(asset.content);
-function textInk(hex){
- const [r,g,b]=hex.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
- return .2126*r+.7152*g+.0722*b>.179?'#000':'#fff'
-}
-const buyerCss = custom ? ((main,accent)=>`
-  body.neon-theme{--brand:${main};--trim:${accent};--on-brand:${textInk(main)};--on-trim:${textInk(accent)};--neon-violet:var(--brand);--neon-gold:var(--trim)}
-  body.neon-theme.has-splash .msaHero,body.neon-theme.has-splash[data-sport][data-venue] .msaHero{
-   background:linear-gradient(90deg,${main}f2,${main}a8),var(--venue,url("app-splash.webp")) center/cover!important;border-color:var(--trim)!important}
-  body.neon-theme.has-splash .msaHero .msaHeroText h1{color:${textInk(main)}!important;background:none!important;-webkit-text-fill-color:currentColor!important;filter:none!important;white-space:normal!important;overflow-wrap:anywhere;font-size:clamp(19px,${name.length>24?'3.2vw':'5vw'},54px)!important}
-  body.neon-theme.has-splash :is(.panel,.topbar,.layout,.modalBox,.boardShell){border-color:var(--trim)!important;background:linear-gradient(${main}55,${main}24),#100e19ed!important;box-shadow:0 0 11px ${main}60!important}
-  body.neon-theme.has-splash .boardGrid{background:var(--brand)!important}
-  body.neon-theme.has-splash button:not(.secondary):not(.blueAction):not(.danger):not(.good):not(.playerPickBtn):not(.cell):not([aria-pressed=true]){color:${textInk(accent)}!important;background:var(--trim)!important;border-color:var(--trim)!important;text-shadow:none!important}
-  body.neon-theme.has-splash button:is(.secondary,.blueAction):not(.danger):not(.good):not([aria-pressed=true]){color:${textInk(main)}!important;background:var(--brand)!important;border-color:var(--trim)!important;box-shadow:none!important}
-  body.neon-theme.has-splash .boardGrid .cell:not(.claimed):not(.hasImage){background:linear-gradient(${main}55,${main}33),#100e19!important;border-color:var(--brand)!important;box-shadow:inset 0 0 6px ${main}44!important}
-  body.neon-theme.has-splash .boardGrid :is(.topNum,.leftNum){background:var(--brand)!important;color:${textInk(main)}!important;border-color:var(--trim)!important}
-  body.neon-theme.has-splash .msaHero{box-shadow:inset 0 0 0 3px ${main},inset 0 0 0 4px ${accent}80,0 0 12px ${main}77!important}
-  body.neon-theme.has-splash .msaHero::after{background:none!important}
-  body.neon-theme.has-splash :is(.msaLogo,.boardLogoCorner img){filter:drop-shadow(0 0 10px ${main}aa)!important}
-  body.neon-theme.has-splash .boardLogoCorner{background:${main}55!important}
-  body.neon-theme.has-splash .field :is(input,select){border-color:${accent}99!important}
-  `)(colors.main,colors.accent) : '';
 const parameters = {
   NAME_HTML: escapeMarkup(name),
   CHECKOUT: escapeMarkup(purchase?.href || ''),
@@ -117,7 +98,7 @@ const parameters = {
     .filter(key => assets.has('app-'+key+'.webp'))
     .map(key => 'has-'+key)
     .join(' '),
-  THEME_CSS: themeCss + "\n" + venues.join("\n") + buyerCss,
+  THEME_CSS: themeCss + "\n" + venues.join("\n"),
   ARTWORK_CACHE: [...assets.keys()].filter(file => file.endsWith('.webp'))
     .map(file => '  "./'+file+'",').join('\n'),
   LOGO_URL: 'data:image/png;base64,'+logo.toString('base64'),
@@ -135,8 +116,7 @@ const render = content => content.replace(/@@([A-Z_]+)@@/g, (_, key) => {
   return parameters[key];
 });
 let html = render(pageTemplate);
-if(custom) html=html.replace("ctx.fillStyle=EDITION.neon?'#170d2688'", "ctx.fillStyle=EDITION.neon?'"+colors.main+"99'")
-  .replace("ctx.fillStyle=EDITION.neon?titleFill", "ctx.fillStyle=EDITION.neon?'"+colors.accent+"'");
+if(custom) html=themeSquares(html,{main:colors.main,accent:colors.accent,name});
 add('index.html', html, 'text/html; charset=utf-8');
 add('shared.html', html, 'text/html; charset=utf-8');
 add('sw.js', render(swTemplate), 'text/javascript; charset=utf-8');
