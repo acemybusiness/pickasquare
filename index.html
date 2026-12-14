@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.8.6</title>
-<meta name="app-version" content="v1.8.6">
+<title>Pick A Square — v1.8.7</title>
+<meta name="app-version" content="v1.8.7">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.8.6 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.8.7 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -181,8 +181,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(max-width:620px){.ocrButtonsFour{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ocrButtonsFour button{font-size:12px;padding:10px 6px}}
 .ocrButtonsFour.imageOnly{grid-template-columns:1fr!important}
 .ocrButtonsFour.imageOnly button{width:100%!important}
-.topActions button:first-child{min-width:84px!important}
-@media(max-width:620px){.topActions button:first-child{min-width:72px!important}}
+.topActions button:first-child{min-width:0!important}
+
 .boardInfoStack{overflow:hidden!important}
 .miniStats{overflow:hidden!important}
 .miniStats>.miniStat{width:100%!important;min-width:0!important}
@@ -1172,6 +1172,42 @@ body[data-sport="basketball"]{--picker-art:url("picker-basketball.webp")}
 body.neon-theme[data-sport="baseball"]{--venue:url("venue-baseball.webp")}
 body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 </style>
+<style id="pas-edges">
+/* A single outer width for the header, actions, controls and game. */
+body .app > main.layout,body .app > main.layout > section.boardWrap{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;gap:8px!important
+}
+body.neon-theme.has-splash .app > main.layout,body .app > main.layout{
+ margin-top:8px!important;border:0!important;background:none!important;box-shadow:none!important
+}
+body .app > main.layout > aside{display:none!important}
+body .app > main.layout > .boardWrap > .panel{box-sizing:border-box;width:100%!important;max-width:100%!important;margin-inline:0!important}
+#newBtn{min-width:0!important;gap:0!important}
+#newBtn .pasPlus{display:inline-block;flex:none;width:.92em;height:.92em;position:relative;margin-right:.42em;color:var(--trim,var(--gold));filter:drop-shadow(0 1px 1px #0007)}
+.pasPlus:before,.pasPlus:after{position:absolute;content:"";background:currentColor;border-radius:10px;inset:39% 0}
+.pasPlus:after{inset:0 39%}
+@media(max-width:440px){body .app .topbar .topActions{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+body .app .topbar .topActions button{padding-inline:1px!important;font-size:clamp(10px,3.1vw,13px)!important}
+#newBtn .pasPlus{margin-right:.24em;width:.78em;height:.78em}}
+</style>
+<style id="pas-offer-style">
+.pasOffer,.pasOfferPreview{display:none}
+body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:center}
+.pasOffer{margin:0 auto 8px;padding:10px 12px;border-radius:15px;border:1px solid var(--trim,var(--gold));background:var(--brand,#220f35);color:var(--on-brand,#fff);font:700 14px/1.4 system-ui;text-decoration:none;text-align:center;min-height:44px}
+.pasLogoLink{display:block;width:100%;border-radius:18%;line-height:0}
+.pasLogoLink:focus-visible,.pasOffer:focus-visible{outline:3px solid var(--trim,var(--gold));outline-offset:2px}
+#pasPlans{width:min(400px,calc(100% - 28px));padding:21px;margin:auto;max-height:90dvh;overflow:auto;background:#110f19;color:white;border-radius:22px;border:1px solid var(--trim,var(--gold));font:15px/1.45 system-ui;text-align:left;box-shadow:0 12px 50px #000a}
+#pasPlans::backdrop{background:#080610bd}
+#pasPlans h2{margin:0 0 4px;font:800 23px/1.2 system-ui}
+#pasPlans p{margin:8px 0 14px}
+#pasPlans section{border-radius:13px;margin:10px 0;background:#ffffff0e;padding:13px;border:1px solid #ffffff20}
+#pasPlans strong{display:block;font-size:17px;margin-bottom:3px}
+#pasPlans small{color:#d2cdd9;display:block;font-size:13px;margin-top:4px}
+#pasPlans form button{width:100%;margin:4px 0 0}
+#pasPlans a{display:block;text-align:center;padding:12px;border-radius:12px;color:var(--on-trim,#151019);background:var(--trim,var(--gold));font-weight:800}
+</style>
 </head>
 <body class="neon-theme has-splash has-backdrop">
 <div class="app">
@@ -1181,7 +1217,17 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
       <h1>Pick A Square</h1>
     </div>
   </header>
-  <section class="topbar"><div class="topActions"><button id="newBtn" class="secondary">➕ New</button><button id="saveBtn">💾 Save</button><button id="loadBtn">📂 Load</button><button id="pngBtn">🖼️ PNG</button><button id="topOcrBtn" class="secondary" type="button">Import</button></div></section>
+  <a class="pasOffer" href="#pasPlans" aria-haspopup="dialog">Love this app? Get your own Pick A Square →</a>
+  <dialog id="pasPlans" aria-labelledby="pasPlansTitle">
+    <h2 id="pasPlansTitle">Get your own Pick A Square</h2>
+    <p>Joining a shared board is free. Choose a plan to host your own boards.</p>
+    <section><strong>Standard</strong>$9.99 monthly or $67 for a full year<small>Original Pick A Square name and colors</small></section>
+    <section><strong>Personalized</strong>$19 monthly or $99 for a full year<small>Your app name and two colors included</small></section>
+    <small>Yearly plans are paid up front. Annual auto-renewal is optional.</small>
+    <p id="pasBuy" data-checkout="">Purchases are coming soon.</p>
+    <form method="dialog"><button type="submit" autofocus>Back to board</button></form>
+  </dialog>
+  <section class="topbar"><div class="topActions"><button id="newBtn" class="secondary"><span class="pasPlus" aria-hidden="true"></span>New</button><button id="saveBtn">💾 Save</button><button id="loadBtn">📂 Load</button><button id="pngBtn">🖼️ PNG</button><button id="topOcrBtn" class="secondary" type="button">Import</button></div></section>
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
@@ -1295,7 +1341,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.8.6
+   Pick A Square — v1.8.7
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1304,7 +1350,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.6","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.8.7","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -1327,6 +1373,28 @@ function boardTokenFromUrl(url){
 }
 const publicToken=boardTokenFromUrl(new URL(location.href));
 const blobUrlCache=new Map();
+// Show the offer without changing the board URL, including its private hash.
+function wirePlans(){
+ const dialog=document.getElementById('pasPlans')
+ if(publicToken){
+  const logo=document.querySelector('header .msaLogo'),link=document.createElement('a')
+  link.className='pasLogoLink';link.href='#pasPlans'
+  link.setAttribute('aria-label','Get your own Pick A Square')
+  link.setAttribute('aria-haspopup','dialog')
+  logo.before(link);link.append(logo)
+ }
+ for(const a of document.querySelectorAll('a[href="#pasPlans"]')){
+  a.addEventListener('click',event=>{event.preventDefault();dialog.showModal()})
+ }
+ const offer=document.getElementById('pasBuy')
+ if(offer.dataset.checkout){
+  const a=document.createElement('a')
+  a.href=offer.dataset.checkout;a.rel='noopener noreferrer';a.target='_blank'
+  a.textContent='Continue to checkout';offer.replaceChildren(a)
+ }
+}
+wirePlans();
+
 
 // The logo is embedded once (header). The board corner uses a short blob: URL made from it,
 // so render() never re-parses the large base64 string.
