@@ -482,9 +482,19 @@ function playerPicksObject_(token,name){
   for(const r of rows){if(String(r[0])===String(current[0])||String(r[9])!==String(current[9]))continue;const cells=safeParse_(r[4],[]);if(cells.length!==size)continue;const indices=cells.flatMap((c,i)=>String(c&&c.player||'').trim().replace(/\s+/g,' ').toLowerCase()===key?[i]:[]);if(indices.length)return{ok:true,previous:{name:String(name).trim(),title:String(r[1]),indices,color:cells[indices[0]].color||'',updated:String(r[8])}}}
   return{ok:true,previous:null};
 }
+/* ESPN summary adapter. Scores are cumulative; never infer missing plays. */
+function sanitizeScoreChanges(rows){
+  const seen=new Set();
+  return (Array.isArray(rows)?rows:[]).slice(0,1000).filter(p=>{
+    if(!p||typeof p.id!=='string'||!p.id||seen.has(p.id)||![p.a,p.b].every(n=>Number.isInteger(n)&&n>=0&&n<200))return false;
+    seen.add(p.id);return true;
+  }).map(p=>({id:p.id.slice(0,100),a:p.a,b:p.b,label:String(p.label||'Score change').slice(0,80),text:String(p.text||'').slice(0,300)}));
+}
+
 function newerGameCheck_(prior,incoming){
   const g=incoming&&incoming.gameCheck;if(!g||!/^\d+$/.test(String(g.eventId||''))||!Number.isFinite(Date.parse(g.checkedAt))||new Date(prior.gameCheck&&prior.gameCheck.checkedAt||0).getTime()>Date.parse(g.checkedAt))return{};
   const clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,48);
   const quarters=(Array.isArray(g.quarters)?g.quarters:[]).filter(q=>q&&['Q1','Q2','Q3','Q4','Final'].includes(q.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).slice(0,5).map(q=>({label:q.label,a:q.a,b:q.b}));
-  return{scoreGameDate:String(incoming.scoreGameDate||g.requestedDate||'').slice(0,10),gameCheck:{eventId:String(g.eventId),teamA:clean(g.teamA),teamB:clean(g.teamB),name:String(g.name||'').slice(0,150),date:String(g.date||'').slice(0,40),requestedDate:String(g.requestedDate||'').slice(0,10),checkedAt:g.checkedAt,status:String(g.status||'').slice(0,100),source:'ESPN',quarters}};
+  return{scoreGameDate:String(incoming.scoreGameDate||g.requestedDate||'').slice(0,10),gameCheck:{eventId:String(g.eventId),teamA:clean(g.teamA),teamB:clean(g.teamB),name:String(g.name||'').slice(0,150),date:String(g.date||'').slice(0,40),requestedDate:String(g.requestedDate||'').slice(0,10),checkedAt:g.checkedAt,status:String(g.status||'').slice(0,100),source:'ESPN',quarters,scoreChanges:sanitizeScoreChanges(g.scoreChanges),scoreHistoryStatus:String(g.scoreHistoryStatus||'Not checked').slice(0,200),scoreHistoryCheckedAt:Number.isFinite(Date.parse(g.scoreHistoryCheckedAt))?g.scoreHistoryCheckedAt:''}};
 }
+
