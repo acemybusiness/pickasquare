@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync('template/index.html','utf8'),server=fs.readFileSync('worker/rules.js','utf8');
+const section=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
+const ctx=vm.createContext({cleanTeamName:s=>String(s||''),normalizeSport:s=>s,boardWidth:b=>Math.sqrt(b.length),safeNums:n=>n,safeColor:c=>c});
+vm.runInContext(section('const teamKey=', 'function resultTeamName('),ctx);
+vm.runInContext(section('function eventMatchesMatchup(', 'function scoresFromEvent('),ctx);
+const run=code=>JSON.parse(JSON.stringify(vm.runInContext(code,ctx)));
+ctx.state={sport:'football',teamA:'Home',teamB:'Away',teamAEdge:'top',topNums:[3,0,9,1,6,4,7,2,8,5],leftNums:[0,1,2,3,4,5,6,7,8,9],board:Array.from({length:100},(_,i)=>({player:'Player '+i,color:'#123456'}))};
+ctx.event={id:'123'};ctx.data={header:{id:'123',competitions:[{competitors:[{homeAway:'home',team:{name:'Home'},score:'7'},{homeAway:'away',team:{name:'Away'},score:'3'}]}]},scoringPlays:[{id:'td',homeScore:6,awayScore:0,period:{number:1},clock:{displayValue:'10:12'},text:'Touchdown'},{id:'xp',homeScore:7,awayScore:0,period:{number:1},text:'Extra point'},{id:'fg',homeScore:7,awayScore:3,period:{number:2},text:'Field goal'}]};
+const rows=run('scoreChangesFromSummary(data,event,state)');assert.equal(rows.length,3);assert.deepEqual(rows.map(p=>[p.a,p.b]),[[6,0],[7,0],[7,3]]);
+ctx.state.gameCheck={eventId:'123',teamA:'Home',teamB:'Away',checkedAt:new Date().toISOString(),quarters:[],scoreChanges:rows};
+assert.deepEqual(run('quarterResults(state,true).map(w=>w.index)'),[4,6,36]);
+ctx.state.teamAEdge='left';assert.deepEqual(run('quarterResults(state,true).map(w=>w.index)'),[61,71,70]);
+ctx.state.board=Array.from({length:25},(_,i)=>({player:'P'+i}));assert.deepEqual(run('quarterResults(state,true).map(w=>w.index)'),[15,15,15]);
+ctx.state.topNums=[];assert.equal(run('quarterResults(state,true)[0].index'),-1);
+ctx.data.scoringPlays.push({...ctx.data.scoringPlays[2]});assert.equal(run('scoreChangesFromSummary(data,event,state)').length,3);
+assert.deepEqual(run('scoreChangesFromSummary(data,event,state)'),run('scoreChangesFromSummary(data,event,state)'));
+ctx.data.scoringPlays=ctx.data.scoringPlays.slice(0,1);assert.throws(()=>run('scoreChangesFromSummary(data,event,state)'),/caught up/);
+ctx.data.header.id='999';assert.throws(()=>run('scoreChangesFromSummary(data,event,state)'),/another game/);
+ctx.data.header.id='123';delete ctx.data.scoringPlays;assert.throws(()=>run('scoreChangesFromSummary(data,event,state)'),/not available/);
+ctx.data.scoringPlays=[{id:'x',homeScore:null,awayScore:0}];assert.throws(()=>run('scoreChangesFromSummary(data,event,state)'),/incomplete/);
+// Bundled touchdown plus conversion uses explicit play details.
+ctx.data.scoringPlays=[{id:'bundled',homeScore:7,awayScore:0,type:{text:'Passing Touchdown'},period:{number:1}}];
+ctx.data.header.competitions[0].competitors[1].score='0';
+ctx.data.drives={previous:[{plays:[{id:'bundled',pointAfterAttempt:{value:1,text:'Extra Point Good'}}]}]};
+assert.deepEqual(run('scoreChangesFromSummary(data,event,state).map(p=>p.a)'),[6,7]);
+ctx.data.scoringPlays[0].homeScore=8;ctx.data.header.competitions[0].competitors[0].score='8';ctx.data.drives.previous[0].plays[0].pointAfterAttempt={value:2,text:'Two Point Conversion Good'};
+assert.deepEqual(run('scoreChangesFromSummary(data,event,state).map(p=>p.a)'),[6,8]);
+delete ctx.data.drives;assert.throws(()=>run('scoreChangesFromSummary(data,event,state)'),/bundled/);
+// Exercise the backend sanitizer, ensuring saved and shared history survives.
+const backend=vm.createContext({});vm.runInContext(server.slice(server.indexOf('function sanitizeScoreChanges('),server.indexOf('function newerGameCheck_(')),backend);
+backend.incoming={gameCheck:ctx.state.gameCheck};vm.runInContext(server.slice(server.indexOf('function newerGameCheck_(')),backend);
+assert.equal(vm.runInContext('newerGameCheck_({},incoming).gameCheck.scoreChanges.length',backend),3);
+for(const [,script] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(script.trim())new vm.Script(script.replace(/@@EDITION_JS@@/g,'{}').replace(/@@[A-Z_]+@@/g,'placeholder'));
+console.log('PASS: touchdown/conversion, orientation, 25/100 squares, missing numbers, deduplication, refresh, partial history, wrong game, malformed scores, backend persistence, inline script syntax');
