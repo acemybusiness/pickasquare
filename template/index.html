@@ -892,6 +892,16 @@ body:not(.playerShareMode) .combinedTopRow {
 .gameDateControls{display:flex;align-items:center;gap:4px;min-width:0}.gameDateControls input{min-width:0!important;width:100%;flex:1}.gameDateControls button{flex:0 0 36px;min-width:36px;min-height:44px;padding:3px!important;font-size:18px!important}
 .matchupTools{display:flex;gap:8px;align-items:end;margin-top:10px}.matchupTools>label{flex:1;min-width:0}.matchupTools select{width:100%;min-height:44px}.matchupTools button{min-height:44px;font-size:14px;padding:8px}
 #ambBackLink{display:inline-block;margin-right:10px;color:inherit;font-size:14px;text-decoration:underline}.gameCheckRow label{min-width:150px}#scheduleScopeControls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}#scheduleScopeControls button{min-height:44px;padding:8px;font-size:14px}.scheduleMatchFilter{display:flex!important;align-items:center;gap:8px;font-size:14px}.scheduleMatchFilter input{width:18px!important;height:18px!important}#scheduleDialog select{font-size:16px;min-height:44px}#findMatchupsBtn{min-height:44px;width:100%}
+
+/* One calendar icon, one date; compact name entry beside the sport picker. */
+input[type="hidden"],[hidden]{display:none!important}
+#gameCalendarOpen{display:flex;flex:1 1 auto!important;width:100%;min-width:0!important;align-items:center;justify-content:center;gap:5px;padding:8px 5px!important;min-height:46px}
+#gameDateDisplay{font:700 14px Arial;white-space:nowrap}#gameCalendarOpen>span:last-child{font-size:21px}
+.datePickerButton{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px}#photoDateControls,#scheduleDateControls{display:block}
+#scheduleScopeControls{display:grid;grid-template-columns:1fr 1fr;gap:8px}#scheduleScopeControls button[aria-pressed="true"]{border-color:#ffe08b!important;box-shadow:inset 0 0 0 1px #ffe08b}#scheduleTopSummary{font-size:14px;line-height:1.4;margin:10px 0 6px}#scheduleChangeTop{min-height:40px;font-size:14px;padding:6px 10px}
+.gameCheckRow{justify-content:space-between;align-items:center}.checkedMatchupSummary{font-size:14px;line-height:1.4}#checkGameBtn{flex:0 0 auto}
+@media(max-width:759px){body:not(.playerShareMode) .combinedTopRow{--player-picker-size:88px!important;display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-height:88px}body:not(.playerShareMode) .combinedTopRow .wheelMiniWrap{width:88px;height:88px;display:flex;align-items:center;justify-content:center}body:not(.playerShareMode) .combinedTopRow .sportPicker{width:88px;height:88px}body:not(.playerShareMode) .combinedTopRow .nameBlock{width:100%;margin:0!important;align-self:center}.combinedTopRow .nameBlock label{display:block;font-size:14px!important;margin:0 0 5px!important}.combinedTopRow #playerName{width:100%;height:46px!important;min-height:46px!important;font-size:18px!important;box-sizing:border-box}.playerEntryRow{display:grid;gap:8px}.combinedPlayerPanel .combinedActionRow{margin-top:0!important}}
+.workingCopyNote{padding:8px 10px;text-align:center;background:#1b102b;color:#fff2bd;font:13px Arial;border-bottom:1px solid #9871bb}@media(max-width:620px){.boardControlPanel #selectToggle{padding-inline:4px!important;font-size:14px!important;letter-spacing:0!important}}
 </style>
 <style id="pas-edges">
 /* A single outer width for the header, actions, controls and game. */
@@ -958,7 +968,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
         <div class="field"><label id="teamBLabel" for="teamB">Side Numbers</label><input id="teamB" placeholder="Second team" maxlength="48"></div>
       </div>
       <input id="teamAEdge" type="hidden" value="top">
-      <div class="field"><label for="gameDate">Game Date</label><div class="gameDateControls"><input id="gameDate" type="date" aria-label="Game date"><button id="gameCalendarOpen" type="button" aria-label="Choose game date" aria-haspopup="dialog">📅</button></div></div>
+      <div class="field"><label for="gameCalendarOpen">Game Date</label><div class="gameDateControls"><input id="gameDate" type="hidden"><button id="gameCalendarOpen" type="button" aria-label="Choose game date" aria-haspopup="dialog"><span id="gameDateDisplay">Choose</span><span aria-hidden="true">📅</span></button></div></div>
       </div><div id="boardSizeField"><label for="boardSize">Board Size</label><select id="boardSize"><option value="100">100 Squares (10×10)</option><option value="25">25 Squares (5×5)</option></select></div><div class="matchupTools"><label for="gameLeague">League<select id="gameLeague"></select></label><button id="clearMatchupBtn" type="button" class="secondary">Clear Matchup</button></div><button id="findMatchupsBtn" type="button" class="secondary" aria-haspopup="dialog">Find Matchup · This Week</button></section>
       <dialog id="ocrPanel" class="panel ocrPanel collapsed" aria-labelledby="ocrTitle"><div class="panelHead"><h3 id="ocrTitle">Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div id="ocrAlignStep"><div class="field"><label>Upload Board Image</label><div class="photoPicker"><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div></div><div class="field"><label>Or Take Snapshot</label><div class="photoPicker"><label id="ocrCameraBtn" class="filePickBtn" for="ocrCameraFile">📷 Take Snapshot</label><input id="ocrCameraFile" type="file" accept="image/*" capture="environment"></div></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
@@ -977,7 +987,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
     <p id="photoReviewSummary"></p>
     <p class="tiny">Imports keep the original handwriting, names and colors. Open squares stay available for new picks in a handwriting-style font.</p>
 <div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
-<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<div id="photoDateControls"><input id="photoGameDate" type="date"><button id="photoCalendarOpen" type="button" class="secondary" aria-haspopup="dialog">Calendar</button></div></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
+<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<div id="photoDateControls"><input id="photoGameDate" type="hidden"><button id="photoCalendarOpen" type="button" class="secondary datePickerButton" aria-haspopup="dialog"><span id="photoDateDisplay">Choose date</span><span aria-hidden="true">📅</span></button></div></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
@@ -1021,7 +1031,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
         <div id="playerPickGrid" class="playerPickGrid combinedPickGrid"></div>
       </section>
       <section class="panel boardControlPanel"><div class="boardControlRow controlFour"><button id="selectToggle" class="secondary">Select</button><button id="actionToggle" class="blueAction">Add</button><button id="undoBtn" class="gold">Undo</button><button id="doneBtn" class="good saveNearBoard">Save</button></div></section>
-      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">Check date (blank = this week)<div class="gameDateControls"><input id="scoreGameDate" type="date"><button id="scoreCalendarOpen" type="button" aria-label="Choose score check date" aria-haspopup="dialog">📅</button></div></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Top</label><select id="gameTopTeam"></select><label for="gameLeftTeam">Left</label><output id="gameLeftTeam">—</output><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><div id="quarterWinners"></div><details id="scoreChangeHistory" open><summary>Every score change · winner history</summary><p id="scoreHistoryStatus" role="status"></p><ol id="scoreChangeWinners"></ol></details><div id="winnerImageActions" hidden><button id="shareWinnersBtn" class="gold" type="button">Share PNG</button><button id="saveWinnersBtn" type="button">Save PNG</button></div></section>
+      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><input id="scoreGameDate" type="hidden"><button id="scoreCalendarOpen" type="button" hidden aria-label="Choose score check date" aria-haspopup="dialog">📅</button><span id="checkedMatchupSummary" class="checkedMatchupSummary"></span><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Top</label><select id="gameTopTeam"></select><label for="gameLeftTeam">Left</label><output id="gameLeftTeam">—</output><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><p id="winnerNumbersNotice" class="tiny" role="status" hidden>Winners appear when the board fills and its numbers are drawn. Scores are shown below.</p><div id="quarterWinners"></div><details id="scoreChangeHistory" open><summary>Every score change · winner history</summary><p id="scoreHistoryStatus" role="status"></p><ol id="scoreChangeWinners"></ol></details><div id="winnerImageActions" hidden><button id="shareWinnersBtn" class="gold" type="button">Share PNG</button><button id="saveWinnersBtn" type="button">Save PNG</button></div></section>
       <div id="paymentControls" class="paymentControls" hidden><button id="paymentMode" type="button" class="secondary" aria-pressed="false">Track Payments</button><span id="paymentStatus" aria-live="polite"></span></div>
       <div id="matchupBoardFrame" class="matchupBoardFrame"><div class="boardShell"><div id="boardTopTeam" class="boardAxisLabel topTeam" aria-label="Team for top numbers"><span class="sportEquipment" aria-hidden="true"></span><span id="boardTopTeamName"></span><span class="sportEquipment" aria-hidden="true"></span></div><div id="boardLeftTeam" class="boardAxisLabel leftTeam" aria-label="Team for left numbers"><span class="sportEquipment" aria-hidden="true"></span><span id="boardLeftTeamName"></span><span class="sportEquipment" aria-hidden="true"></span></div><div id="board" class="boardGrid"></div></div></div>
       <div id="status" class="status" aria-hidden="true"></div>
@@ -1045,12 +1055,12 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
   </form>
 </dialog>
 <dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
-  <h3 id="scheduleTitle">Find Matchups</h3><div id="scheduleScopeControls"><label for="scheduleScope">Look in<select id="scheduleScope"><option value="week">Week of selected date</option><option value="day">Selected date only</option></select></label><button id="scheduleThisWeek" type="button" class="secondary">This Week</button></div>
-  <label for="scheduleDate">Game Date</label><div id="scheduleDateControls"><input id="scheduleDate" type="date"><button id="scheduleCalendarOpen" type="button" class="secondary" aria-haspopup="dialog">Calendar</button></div>
-  <label for="scheduleLeague">League</label><select id="scheduleLeague"></select>
-  <p id="scheduleStatus" role="status"></p><label class="scheduleMatchFilter"><input id="scheduleMatching" type="checkbox"> Match my team names or board title</label>
+  <h3 id="scheduleTitle" tabindex="-1">Find Matchups</h3><div id="scheduleScopeControls"><input id="scheduleScope" type="hidden" value="week"><button id="scheduleThisWeek" type="button" class="secondary" aria-pressed="true">This Week</button><button id="scheduleDayScope" type="button" class="secondary" aria-pressed="false">Selected Day</button></div>
+  <label for="scheduleCalendarOpen">Game Date</label><div id="scheduleDateControls"><input id="scheduleDate" type="hidden"><button id="scheduleCalendarOpen" type="button" class="secondary datePickerButton" aria-haspopup="dialog"><span id="scheduleDateDisplay">Choose date</span><span aria-hidden="true">📅</span></button></div>
+  <select id="scheduleLeague" hidden aria-label="Selected league"></select>
+  <p id="scheduleStatus" role="status"></p><input id="scheduleMatching" type="checkbox" hidden>
   <label for="scheduleGame">Matchup</label><select id="scheduleGame" disabled></select>
-  <label for="scheduleTopTeam">Team on Top</label><select id="scheduleTopTeam" disabled></select>
+  <div id="scheduleTopChoice"><label for="scheduleTopTeam">Team on Top</label><select id="scheduleTopTeam" disabled></select></div><div id="schedulePlacementSummary"><p id="scheduleTopSummary" hidden></p><button id="scheduleChangeTop" type="button" class="secondary" hidden>Swap top / side</button></div>
   <div id="scheduleActions"><button id="scheduleCloseBtn" type="button" class="secondary">Cancel</button><button id="scheduleApplyBtn" type="button" class="good" disabled>Use Matchup</button></div>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button id="toastClose" type="button" aria-label="Dismiss message">×</button></div>
@@ -1503,12 +1513,14 @@ function renderPlayers(){
 }
 let gameLeague='',lookupRevision=0;
 let matchupUpdated='',matchupSaveTimer=0,reusedLayoutDraft=false,reuseOriginalNumbers=null;
+function appAssetUrl(name){return window.__PAS_PORTABLE_ASSETS?.[name]||new URL(name,location.href).href}
 function cleanTeamName(name){return String(name||'').replace(/\s+/g,' ').trim().slice(0,48)}
 function matchupState(){return{teamA:cleanTeamName($('teamA').value),teamB:cleanTeamName($('teamB').value),teamAEdge:$('teamAEdge').value==='left'?'left':'top',gameLeague:gameLeague||defaultGameLeague(sport),matchupUpdated}}
 function matchupAxes(state){const s=state||matchupState();return s.teamAEdge==='left'?{top:cleanTeamName(s.teamB),left:cleanTeamName(s.teamA)}:{top:cleanTeamName(s.teamA),left:cleanTeamName(s.teamB)}}
 function setMatchupState(state){const s=state||{};$('teamA').value=cleanTeamName(s.teamA);$('teamB').value=cleanTeamName(s.teamB);$('teamAEdge').value=s.teamAEdge==='left'?'left':'top';gameLeague=String(s.gameLeague||s.gameCheck?.league||'');matchupUpdated=String(s.matchupUpdated||'');renderMatchup()}
 function newerMatchup(local,remote){const r=remote||{},l=local||{};return tms(r.matchupUpdated)>tms(l.matchupUpdated)||(!l.matchupUpdated&&!l.teamA&&!l.teamB&&(r.teamA||r.teamB))?{teamA:r.teamA||'',teamB:r.teamB||'',teamAEdge:r.teamAEdge==='left'?'left':'top',gameLeague:r.gameLeague||'',matchupUpdated:r.matchupUpdated||''}:{teamA:l.teamA||'',teamB:l.teamB||'',teamAEdge:l.teamAEdge==='left'?'left':'top',gameLeague:l.gameLeague||'',matchupUpdated:l.matchupUpdated||''}}
 function renderMatchup(){
+  renderDateButtons();
   const axes=matchupAxes();
   $('boardTopTeam').hidden=!axes.top;
   $('boardTopTeamName').textContent=resultTeamName(axes.top).toUpperCase();
@@ -1539,6 +1551,7 @@ function latestSport(local,remote){
   return {sport:normalizeSport(selected?.sport),sportUpdated:selected?.sportUpdated||''};
 }
 function renderSport(){
+  renderDateButtons();
   document.body.dataset.sport=sport;
   document.body.toggleAttribute('data-picker-art',EDITION.pickers.includes(sport));
   document.body.toggleAttribute('data-venue',EDITION.venues.includes(sport));
@@ -1800,10 +1813,11 @@ if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone
 if(document.fonts?.ready)document.fonts.ready.then(scheduleWinnerFit);
 function drawResultMatchup(ctx,state,x,y,width){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=23;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
 function renderGameCheck(){
-  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('gameCheckStatus').title=g?'ESPN · checked '+new Date(g.checkedAt).toLocaleString():'';$('quarterWinners').innerHTML=wins.map(w=>'<div class="quarterResult"><div class="winnerName"><i style="background:'+w.color+'"></i>'+esc(w.name)+'</div><div class="winnerMatchup">'+resultMatchupHtml(state)+'</div><div class="winnerScore"><strong>'+esc(w.label)+'</strong> · '+w.a+' – '+w.b+'</div><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
+  renderDateButtons();
+  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('gameCheckStatus').title=g?'ESPN · checked '+new Date(g.checkedAt).toLocaleString():'';$('winnerNumbersNotice').hidden=!(g&&(wins.length||g.scoreChanges.length)&&!(safeNums(state.topNums).length===10&&safeNums(state.leftNums).length===10));$('quarterWinners').innerHTML=wins.filter(w=>w.index>=0).map(w=>'<div class="quarterResult"><div class="winnerName"><i style="background:'+w.color+'"></i>'+esc(w.name)+'</div><div class="winnerMatchup">'+resultMatchupHtml(state)+'</div><div class="winnerScore"><strong>'+esc(w.label)+'</strong> · '+w.a+' – '+w.b+'</div><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
   $('scoreHistoryStatus').textContent=g?(g.scoreHistoryStatus+(g.scoreHistoryCheckedAt?' · Last checked '+new Date(g.scoreHistoryCheckedAt).toLocaleString():'')):'Check Game to load the scoring history.';
-  $('scoreChangeWinners').innerHTML=quarterResults(state,true).map(w=>'<li><strong>'+esc(w.label)+' · '+w.a+' – '+w.b+' · '+esc(w.name)+'</strong><br><small>Top '+w.topDigit+' · Left '+w.leftDigit+' · '+esc(w.text)+'</small></li>').join('');
-  scheduleWinnerFit();$('winnerImageActions').hidden=!wins.length;
+  $('scoreChangeWinners').innerHTML=quarterResults(state,true).map(w=>'<li><strong>'+esc(w.label)+' · '+w.a+' – '+w.b+(w.index>=0?' · '+esc(w.name):'')+'</strong><br><small>Top '+w.topDigit+' · Left '+w.leftDigit+' · '+esc(w.text)+'</small></li>').join('');
+  scheduleWinnerFit();$('winnerImageActions').hidden=!wins.some(w=>w.index>=0);
   document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
   for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML='<b>'+tags.map(w=>w.label).join('/')+'</b>';cell.classList.add('quarterWinner');cell.style.setProperty('--winner-glow',tags[0].color);cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
   if(!gameCheckBusy){const status=$('gameCheckStatus');if(g){status.innerHTML='<div class="winnerMatchup">'+resultMatchupHtml(state,g.status+(/final/i.test(g.status)?' · Verified through ESPN':''))+'</div>'+(g.quarters.some(q=>q.label==='Final')?'<small>Q4: regulation · Final: including overtime</small>':'');scheduleWinnerFit()}else status.textContent=gameCheck?'Team or date changed — Check Game again.':'Choose a matchup or tap Check Game. With no date, games for this week on your phone are shown.'}
@@ -1950,13 +1964,14 @@ function wireSchedulePicker(){
   function selectMatchup(){
     const event=events[Number(games.value)],teams=eventTeams(event);
     top.replaceChildren(new Option('Choose the team on top…',''),...teams.map((team,i)=>new Option(team,String(i))));
-    const state=matchupState(),axes=matchupAxes(state),known=teams.findIndex(name=>teamKey(name)===teamKey(axes.top));
+    const known=event?preferredTopIndex(event,getState()):-1;
     if(known>=0)top.value=String(known);
-    top.disabled=teams.length!==2;apply.disabled=top.disabled||top.value==='';
+    top.disabled=teams.length!==2;apply.disabled=top.disabled||top.value==='';$('scheduleTopChoice').hidden=known>=0;$('scheduleTopSummary').hidden=known<0;$('scheduleChangeTop').hidden=known<0;$('scheduleTopSummary').textContent=known>=0?'Top: '+teams[known]+' · Side: '+teams[1-known]:'';
   }
   async function findGames(){
     controller?.abort();controller=new AbortController();const request=controller;
     events=[];games.replaceChildren();games.disabled=true;selectMatchup();
+    $('scheduleThisWeek').setAttribute('aria-pressed',String($('scheduleScope').value==='week'));$('scheduleDayScope').setAttribute('aria-pressed',String($('scheduleScope').value==='day'));
     if(!date.value){statusLine.textContent='Choose a game date.';return}
     const window=gameDateWindow(date.value,$('scheduleScope').value);statusLine.textContent='Finding matchups…';
     const leagues=Object.entries(EDITION.scheduleLeagues[context.sport]).filter(([id])=>!league.value||id===league.value);
@@ -1964,14 +1979,14 @@ function wireSchedulePicker(){
     if(controller!==request||request.signal.aborted||context.revision!==lookupRevision)return;
     const available=results.filter(r=>r.status==='fulfilled'),all=available.flatMap(r=>r.value).sort((a,b)=>new Date(a.event.date)-new Date(b.event.date));
     const matches=all.filter(({event})=>eventFitsBoard(event,getState()));
-    const matchups=$('scheduleMatching').checked&&matches.length?matches:all;
+    const matchups=matches.length?matches:all;
     events=matchups.map(({event})=>event);
     games.replaceChildren(new Option('Choose a matchup…',''),...matchups.map(({event,label},i)=>{
       const option=new Option(eventTeams(event,true).join(' vs ')+' · '+(event.timeValid===false?localGameDate(event.date)+' TBD':time.format(new Date(event.date))),String(i));option.title=eventTeams(event).join(' vs ')+' · '+label;return option;
     }));
     if(events.length===1)games.value='0';games.disabled=!events.length;
     const missing=available.length<leagues.length,reason=results.find(r=>r.status==='rejected')?.reason?.message;
-    statusLine.textContent=(missing?'Schedule unavailable'+(reason?': '+reason:'')+'. ':'')+(events.length?(matches.length&&$('scheduleMatching').checked?'Matched your board. ':'')+events.length+' game'+(events.length===1?'':'s')+' · '+window.start+' to '+window.end+' · phone time. Choose the game and team on top.':'No games found. Try another date or league; manual team entry is available.')+($('scheduleMatching').checked&&!matches.length&&all.length?' No title match found; showing all games.':'');
+    statusLine.textContent=(missing?'Schedule unavailable'+(reason?': '+reason:'')+'. ':'')+(events.length?(matches.length&&$('scheduleMatching').checked?'Matched your board. ':'')+events.length+' game'+(events.length===1?'':'s')+' · '+window.start+' to '+window.end+' · phone time.':'No games found. Try another date or league; manual team entry is available.')+($('scheduleMatching').checked&&!matches.length&&all.length?' No title match found; showing all games.':'');
     selectMatchup();
   }
   $('findMatchupsBtn').onclick=()=>{
@@ -1980,10 +1995,11 @@ function wireSchedulePicker(){
     league.replaceChildren(new Option('All Leagues',''),...Object.entries(EDITION.scheduleLeagues[sport]).map(([id,label])=>new Option(label,id)));
     league.value=gameLeague||defaultGameLeague(sport);date.value=$('gameDate').value||localGameDate();
     $('scheduleScope').value=$('gameDate').value?'day':'week';$('scheduleMatching').checked=!!($('teamA').value||$('teamB').value||$('gameName').value!==sportLabel());
-    dialog.showModal();void findGames();
+    renderDateButtons();$('scheduleTitle').textContent='Find Matchups · '+(EDITION.scheduleLeagues[sport][gameLeague]||sportLabel());dialog.showModal();$('scheduleTitle').focus({preventScroll:true});void findGames();
   };
-  date.onchange=league.onchange=$('scheduleScope').onchange=$('scheduleMatching').onchange=findGames;
-  $('scheduleThisWeek').onclick=()=>{date.value=localGameDate();$('scheduleScope').value='week';void findGames()};
+  date.onchange=()=>{$('scheduleScope').value='day';renderDateButtons();void findGames()};league.onchange=$('scheduleScope').onchange=$('scheduleMatching').onchange=findGames;
+  $('scheduleThisWeek').onclick=()=>{date.value=localGameDate();$('scheduleScope').value='week';renderDateButtons();void findGames()};$('scheduleDayScope').onclick=()=>{$('scheduleScope').value='day';void findGames()};
+  $('scheduleChangeTop').onclick=()=>{if(['0','1'].includes(top.value)){top.value=top.value==='0'?'1':'0';const teams=eventTeams(events[Number(games.value)]);$('scheduleTopSummary').textContent='Top: '+teams[Number(top.value)]+' · Side: '+teams[1-Number(top.value)]}};
   games.onchange=selectMatchup;top.onchange=()=>{apply.disabled=top.disabled||top.value===''};
   $('scheduleCloseBtn').onclick=()=>dialog.close();dialog.addEventListener('close',()=>controller?.abort());
   apply.onclick=()=>{
@@ -2000,7 +2016,7 @@ function wireSchedulePicker(){
 function wireV4Controls(){
   $('gameTopTeam').onchange=renderGamePlacementLeft;$('shareWinnersBtn').onclick=()=>exportPNG('share');$('saveWinnersBtn').onclick=()=>exportPNG('download');
   $('checkGameBtn').onclick=checkGame;$('toastClose').onclick=()=>$('toast').classList.remove('show');
-  const handleDateEdit=event=>{if(publicToken&&event.target.id==='gameDate')return;const other=event.target.id==='gameDate'?'scoreGameDate':'gameDate';if(!publicToken)$(other).value=event.target.value;invalidateGameLookup();if(!publicToken){matchupUpdated=new Date().toISOString();saveMatchupEdit()}else renderGameCheck()};
+  const handleDateEdit=event=>{if(publicToken&&event.target.id==='gameDate')return;const other=event.target.id==='gameDate'?'scoreGameDate':'gameDate';if(!publicToken)$(other).value=event.target.value;invalidateGameLookup();if(!publicToken){matchupUpdated=new Date().toISOString();saveMatchupEdit()}else renderGameCheck();renderDateButtons()};
   $('scoreGameDate').onchange=handleDateEdit;
   $('gameDate').onchange=handleDateEdit;
   $('gameChoices').onchange=()=>chooseCheckedGame().catch(err=>{$('gameCheckStatus').textContent='Could not check this game: '+err.message});$('useGameBtn').onclick=confirmGamePlacement;
@@ -2147,9 +2163,14 @@ function boardIdentityBase(state){
   const d=new Date(),pad=n=>String(n).padStart(2,'0');
   return 'board-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 }
+function newBoardUuid(){
+  if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+  const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+}
 function makeSaveId(state,list){
   if(state.boardId)return state.boardId;
-  if(EDITION.creatorAccess)return crypto.randomUUID();
+  if(EDITION.creatorAccess)return newBoardUuid();
   const base=boardIdentityBase(state);
   let highest=0;
   (Array.isArray(list)?list:[]).forEach(s=>{
@@ -2465,11 +2486,11 @@ function showShareFor(saved){
 function savedCardHtml(s,inModal){
   const claimed=s.claimed??((s.board||[]).filter(c=>c&&(c.player||c.img||c.imgRef)).length);
   const meta=inModal?`${esc(s.boardId||s.id)}${s.gameDate?' • '+esc(s.gameDate):''} • ${esc(new Date(s.updated||Date.now()).toLocaleString())}`
-    :`${esc(s.boardId||s.id)}${s.gameDate?' • '+esc(s.gameDate):''} • ${esc(new Date(s.updated||Date.now()).toLocaleString())} • ${esc(claimed)}/${s.board?.length||s.totalSquares||100} claimed${s.final?' • COMPLETE • LOCKED':(s.locked?' • LOCKED':' • OPEN — SHAREABLE')}`;
-  const id=esc(s.id);
+    :`${esc(s.boardId||s.id)}${s.gameDate?' • '+esc(s.gameDate):''} • ${esc(new Date(s.updated||Date.now()).toLocaleString())} • ${esc(claimed)}/${s.board?.length||s.totalSquares||100} claimed${s.final?' • COMPLETE • LOCKED':(s.locked?' • LOCKED':(EDITION.localOnly?' • OPEN — ON THIS DEVICE':' • OPEN — SHAREABLE'))}`;
+  const id=esc(s.id),shareLabel=EDITION.localOnly?'Share PNG':'Share';
   const btns=inModal
-    ?`<button data-act="load" data-id="${id}">Load This Board</button><button class="secondary" data-act="share" data-id="${id}">Share</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`
-    :`<button data-act="load" data-id="${id}">Load</button><button class="secondary" data-act="share" data-id="${id}">Share</button><button class="secondary" data-act="png" data-id="${id}">PNG</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`;
+    ?`<button data-act="load" data-id="${id}">Load This Board</button><button class="secondary" data-act="share" data-id="${id}">${shareLabel}</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`
+    :`<button data-act="load" data-id="${id}">Load</button><button class="secondary" data-act="share" data-id="${id}">${shareLabel}</button><button class="secondary" data-act="png" data-id="${id}">PNG</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`;
   const reuse=!s.viewerCopy&&validBoardCells(s.board)&&s.board.some(isClaimedCell)?`<button class="secondary" type="button" data-act="reuse" data-id="${id}">Reuse Layout</button>`: '';
   return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions${reuse?' hasReuse':''}">${btns}${reuse}</div></div>`;
 }
@@ -2486,15 +2507,15 @@ async function loadState(id){
   const local=findSaved(id);if(!local)return false;
   if(local.viewerCopy){openGuestBoard(local);return true}
   clearOcrState(true);setState(local);showShareFor(local);$('loadModal').classList.remove('show');resetPolling();
-  if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);if(!notifyGuestPicks(latest,remote))toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
+  if(!EDITION.localOnly&&local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);if(!notifyGuestPicks(latest,remote))toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
 }
-async function shareSaved(id){const s=findSaved(id);if(!s)return;showShareFor(s);await shareHosted(s)}
+async function shareSaved(id){const s=findSaved(id);if(!s)return;if(EDITION.localOnly)return exportSaved(id,'share');showShareFor(s);await shareHosted(s)}
 // Delete = gone. If it's the board on screen, the screen clears too, so tapping New
 // (which saves what's on screen) can't bring it back, and background sync can't re-add it.
 const deletedIds=new Set();
 async function deleteSaved(id){
   const target=findSaved(id);if(!target)return;
-  if(EDITION.creatorAccess&&!target.viewerCopy&&target.shareToken){
+  if(!EDITION.localOnly&&EDITION.creatorAccess&&!target.viewerCopy&&target.shareToken){
     try{
       await uploadChain;
       await apiPost({action:'deleteBoard',token:target.shareToken,boardId:target.boardId||target.id});
@@ -2711,7 +2732,7 @@ async function exportPNG(action='download',saved=null){
   const exportSport=normalizeSport(snapshot.sport);
   const venue=EDITION.venues.includes(exportSport)?'venue-'+exportSport+'.webp':
     EDITION.neon&&EDITION.backdrop?'app-backdrop.webp':'';
-  const venueImage=venue?loadImage(new URL(venue,location.href).href).catch(()=>null):Promise.resolve(null);
+  const venueImage=venue?loadImage(appAssetUrl(venue)).catch(()=>null):Promise.resolve(null);
   const exportImages=new Map();
   await Promise.all(exportBoard.map(async cell=>{
     if(cell.imgRef&&!cell.img)cell.img=await imageUrlFor(cell.imgRef);
@@ -2719,7 +2740,7 @@ async function exportPNG(action='download',saved=null){
     if(cell.img)exportImages.set(cell.img,await loadImage(cell.img));
   }));
   const axes=matchupAxes(snapshot),hasTeams=!!(axes.top||axes.left),teamBand=hasTeams?70:0;
-  const winners=quarterResults(snapshot),winnerHeight=winners.length?Math.ceil(winners.length/2)*140+40:0;
+  const winners=quarterResults(snapshot).filter(w=>w.index>=0),winnerHeight=winners.length?Math.ceil(winners.length/2)*140+40:0;
   const c=$('exportCanvas'),size=1500,margin=70,header=230+winnerHeight,footer=110,grid=size-margin*2-teamBand;
   const width=boardWidth(exportBoard),digitsPerCell=10/width,headerRatio=width===5?.52:1;
   const unit=grid/(width+headerRatio),headerUnit=unit*headerRatio;
@@ -3489,7 +3510,7 @@ function completePhotoNumberRows(values,glyphs){
 let handwrittenDigitModel=null,handwrittenDigitLoad=null;
 async function loadHandwrittenDigitModel(){
   if(handwrittenDigitModel)return handwrittenDigitModel;if(handwrittenDigitLoad)return handwrittenDigitLoad;
-  handwrittenDigitLoad=(async()=>{const response=await fetch(new URL('handwritten-digits-v1.json',location.href));if(response.ok===false)throw Error('Handwritten number reader could not load.');const model=await response.json();if(model.version!==1||model.hiddenSize!==96)throw Error('Unsupported handwritten number reader.');for(const key of ['w1','b1','w2','b2'])model[key]=new Float32Array(Uint8Array.from(atob(model[key]),c=>c.charCodeAt(0)).buffer);if(model.w1.length!==784*96||model.w2.length!==96*10||model.b1.length!==96||model.b2.length!==10)throw Error('Incomplete handwritten number reader.');return handwrittenDigitModel=model})().catch(err=>{handwrittenDigitLoad=null;throw err});return handwrittenDigitLoad;
+  handwrittenDigitLoad=(async()=>{const response=await fetch(appAssetUrl('handwritten-digits-v1.json'));if(response.ok===false)throw Error('Handwritten number reader could not load.');const model=await response.json();if(model.version!==1||model.hiddenSize!==96)throw Error('Unsupported handwritten number reader.');for(const key of ['w1','b1','w2','b2'])model[key]=new Float32Array(Uint8Array.from(atob(model[key]),c=>c.charCodeAt(0)).buffer);if(model.w1.length!==784*96||model.w2.length!==96*10||model.b1.length!==96||model.b2.length!==10)throw Error('Incomplete handwritten number reader.');return handwrittenDigitModel=model})().catch(err=>{handwrittenDigitLoad=null;throw err});return handwrittenDigitLoad;
 }
 function handwrittenDigitProbabilities(glyph,model){
   if(!glyph)return null;const canvas=document.createElement('canvas');canvas.width=canvas.height=28;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,28,28);ctx.drawImage(glyph.canvas,0,0,28,28);const pixels=ctx.getImageData(0,0,28,28).data,input=new Float32Array(784);for(let i=0;i<784;i++)input[i]=1-(pixels[i*4]+pixels[i*4+1]+pixels[i*4+2])/765;
@@ -3599,10 +3620,26 @@ async function readPhotoGameDetails(){
   if(!ocrState.review)return false;const generation=++photoMatchupGeneration,button=$('photoReadGameBtn');photoGameReadBusy=true;button.disabled=true;$('photoMatchupStatus').textContent='Reading team labels and game date from the image…';let worker;
   try{const crops=photoGameLabelCrops(),lib=await photoTextLibrary();if(generation!==photoMatchupGeneration)return false;worker=await lib.createWorker('eng',1);const text=[];for(let i=0;i<crops.length;i++){await worker.setParameters({tessedit_pageseg_mode:i===1?'7':'6',user_defined_dpi:'300'});const result=await worker.recognize(crops[i]);if(generation!==photoMatchupGeneration)return false;text.push(String(result.data?.text||''))}const details=parsePhotoMatchup(...text);
     for(const [id,value]of [['photoTopTeam',details.top],['photoLeftTeam',details.left],['photoGameDate',details.date]]){const el=$(id);if(value&&el.dataset.photoSource!=='manual'){if(el.value!==value)$('photoNumbersConfirmed').checked=false;el.value=value;el.dataset.photoSource='detected'}}
-    $('photoTeamSuggestions').innerHTML=details.candidates.map(t=>'<option value="'+esc(t)+'"></option>').join('');$('photoMatchupStatus').textContent=details.top&&details.left?'Detected Top: '+details.top+' · Left: '+details.left+(details.date?' · '+details.date:'')+'. Check these before importing.':details.candidates.length?'Found '+details.candidates.join(' and ')+'. Choose Top and Left below.':'No clear team labels found. Enter Top and Left below, or choose the game later with Check Game.';return details;
+    $('photoTeamSuggestions').innerHTML=details.candidates.map(t=>'<option value="'+esc(t)+'"></option>').join('');$('photoMatchupStatus').textContent=details.top&&details.left?'Detected Top: '+details.top+' · Left: '+details.left+(details.date?' · '+details.date:'')+'. Check these before importing.':details.candidates.length?'Found '+details.candidates.join(' and ')+'. Choose Top and Left below.':'No clear team labels found. Enter Top and Left below, or choose the game later with Check Game.';renderDateButtons();return details;
   }catch(err){if(generation===photoMatchupGeneration)$('photoMatchupStatus').textContent='Could not read the team labels. Enter Top and Left below, or use Check Game after importing.';return false}finally{if(worker)await worker.terminate();if(generation===photoMatchupGeneration){button.disabled=false;photoGameReadBusy=false}}
 }
 function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=readPhotoGameDetails}
+function renderDateButtons(){
+  for(const [inputId,displayId,buttonId]of [['gameDate','gameDateDisplay','gameCalendarOpen'],['scheduleDate','scheduleDateDisplay','scheduleCalendarOpen'],['photoGameDate','photoDateDisplay','photoCalendarOpen']]){
+    const value=$(inputId)?.value,display=$(displayId),button=$(buttonId);if(!display||!button)continue;
+    const date=value?new Date(value+'T12:00:00Z'):null,valid=date&&Number.isFinite(date.getTime());
+    display.textContent=valid?new Intl.DateTimeFormat(undefined,{month:'numeric',day:'numeric',year:inputId==='gameDate'?'2-digit':'numeric',timeZone:'UTC'}).format(date):inputId==='gameDate'?'Choose':'Choose date';
+    button.setAttribute('aria-label',valid?'Change game date, '+new Intl.DateTimeFormat(undefined,{dateStyle:'full',timeZone:'UTC'}).format(date):'Choose game date');
+  }
+  const summary=$('checkedMatchupSummary');if(summary)summary.textContent=scoreLookupDate()?renderDateText(scoreLookupDate()):'This week';
+}
+function renderDateText(value){const date=new Date(value+'T12:00:00Z');return Number.isFinite(date.getTime())?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(date):''}
+function preferredTopIndex(event,state=matchupState()){
+  const teams=eventTeams(event),top=matchupAxes(state).top,competitors=event?.competitions?.[0]?.competitors||[];
+  const matches=teams.flatMap((name,i)=>{const actual=competitors.find(c=>teamMatches(name,c.team||{}));return top&&actual&&teamMatches(top,actual.team||{})?[i]:[]});
+  if(matches.length===1)return matches[0];
+  return !safeNums(state.topNums||topNums).length&&!safeNums(state.leftNums||leftNums).length?0:-1;
+}
 function wirePhotoCalendar(){
   const dialog=$('photoCalendar'),days=$('photoCalendarDays');
   let input,year,month,returnFocus;
@@ -3625,7 +3662,7 @@ function wirePhotoCalendar(){
       button.setAttribute('aria-pressed',String(value===input.value));
       button.onclick=()=>{
         input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));
-        input.dispatchEvent(new Event('change',{bubbles:true}));dialog.close();
+        input.dispatchEvent(new Event('change',{bubbles:true}));renderDateButtons();dialog.close();
       };
       days.append(button);
     }
@@ -3733,7 +3770,7 @@ async function importGridAsImages(){
     delete $('photoBoardPrice').dataset.edited;
     toggleOcr();
     status(open?'Imported '+filled+' photo squares. '+open+' squares open for picks.':'Completed board saved and locked in Saved Boards.');
-    toast(online?(open?open+' open squares · board saved online.':'Completed board saved online and locked.'):'Saved on this device. Tap Save when online to finish sharing.');
+    toast(EDITION.localOnly?'Photo board saved and verified on this device.':online?(open?open+' open squares · board saved online.':'Completed board saved online and locked.'):'Saved on this device. Tap Save when online to finish sharing.');
   }catch(err){
     console.error('Photo board save could not be verified',err);
     toggleOcr();
