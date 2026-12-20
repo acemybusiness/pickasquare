@@ -1,7 +1,9 @@
+process.chdir(require('node:path').resolve(__dirname,'..'));
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=fs.readFileSync('template/index.html','utf8'),server=fs.readFileSync('worker/rules.js','utf8');
 const section=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end));
-const ctx=vm.createContext({cleanTeamName:s=>String(s||''),normalizeSport:s=>s,boardWidth:b=>Math.sqrt(b.length),safeNums:n=>n,safeColor:c=>c});
+const ctx=vm.createContext({cleanTeamName:s=>String(s||''),normalizeSport:s=>s||'football',EDITION:{scheduleLeagues:{football:{nfl:'NFL'}}},boardWidth:b=>Math.sqrt(b.length),safeNums:n=>n,safeColor:c=>c});
+vm.runInContext(section('function defaultGameLeague(', 'function localGameDate('),ctx);
 vm.runInContext(section('const teamKey=', 'function resultTeamName('),ctx);
 vm.runInContext(section('function eventMatchesMatchup(', 'function scoresFromEvent('),ctx);
 const run=code=>JSON.parse(JSON.stringify(vm.runInContext(code,ctx)));
