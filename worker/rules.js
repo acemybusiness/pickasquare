@@ -135,7 +135,7 @@ function saveBoardObject_(b){
       const meta=safeParse_(prior[12],{}),oldBoard=safeParse_(prior[4],[]);
       const matches=oldBoard.length===b.board.length&&b.board.every((c,i)=>String(c&&c.player||'')===String(oldBoard[i]&&oldBoard[i].player||'')&&String(c&&c.imgRef||'')===String(oldBoard[i]&&oldBoard[i].imgRef||''));
       if(matches){
-        const nextMeta=Object.assign({},meta,newerMatchup_(meta,b),newerGameCheck_(meta,b));
+        const nextMeta=Object.assign({},meta,newerSport_(meta,b),newerMatchup_(meta,b),newerGameCheck_(meta,b));
         if(validNumbers_(meta.topNums).length!==10&&validNumbers_(b.topNums).length===10&&validNumbers_(b.leftNums).length===10)Object.assign(nextMeta,{topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),gameDate:b.gameDate||'',shareCode:b.shareCode||'',locked:true,lockedAt:meta.lockedAt||b.lockedAt||null});
         if(JSON.stringify(meta)!==JSON.stringify(nextMeta)){prior[12]=JSON.stringify(nextMeta);sh.getRange(row,13).setValue(prior[12]);}
       }
@@ -317,7 +317,7 @@ function normalizeBoardColors_(board,previous=[]){
 
 function boardResponse_(v){
   const meta=safeParse_(v[12],{}),board=safeParse_(v[4],[]).map(c=>{const out=Object.assign({},c);delete out._claimHash;delete out._releasedHash;return out});
-  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],sport:meta.sport||'football',sportUpdated:meta.sportUpdated||'',gameCheck:meta.sport&&meta.sport!=='football'?null:meta.gameCheck||null,scoreGameDate:meta.scoreGameDate||'',eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
+  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],sport:meta.sport||'football',sportUpdated:meta.sportUpdated||'',gameCheck:meta.sport==='other'?null:meta.gameCheck||null,scoreGameDate:meta.scoreGameDate||'',eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',gameLeague:meta.gameLeague||'',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
 }
 function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}
@@ -469,7 +469,7 @@ function newerMatchup_(prior,incoming){
   const before=new Date(prior.matchupUpdated||0).getTime()||0,after=new Date(incoming.matchupUpdated||0).getTime()||0;
   if(before>after)return {};
   const clean=value=>String(value||'').replace(/\s+/g,' ').trim().slice(0,48);
-  return {teamA:clean(incoming.teamA),teamB:clean(incoming.teamB),teamAEdge:incoming.teamAEdge==='left'?'left':'top',matchupUpdated:incoming.matchupUpdated||''};
+  return {teamA:clean(incoming.teamA),teamB:clean(incoming.teamB),teamAEdge:incoming.teamAEdge==='left'?'left':'top',gameLeague:/^[a-z0-9.-]{1,50}$/.test(incoming.gameLeague||'')?incoming.gameLeague:(prior.gameLeague||''),...(Object.hasOwn(incoming,'gameDate')?{gameDate:String(incoming.gameDate||'').slice(0,10)}:{}),...(Object.hasOwn(incoming,'scoreGameDate')?{scoreGameDate:String(incoming.scoreGameDate||'').slice(0,10)}:{}),...(Object.hasOwn(incoming,'gameCheck')&&incoming.gameCheck===null?{gameCheck:null}:{}),matchupUpdated:incoming.matchupUpdated||''};
 }
 
 // Pick history is limited to the same board owner and excludes the current board.
@@ -494,7 +494,7 @@ function sanitizeScoreChanges(rows){
 function newerGameCheck_(prior,incoming){
   const g=incoming&&incoming.gameCheck;if(!g||!/^\d+$/.test(String(g.eventId||''))||!Number.isFinite(Date.parse(g.checkedAt))||new Date(prior.gameCheck&&prior.gameCheck.checkedAt||0).getTime()>Date.parse(g.checkedAt))return{};
   const clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,48);
-  const quarters=(Array.isArray(g.quarters)?g.quarters:[]).filter(q=>q&&['Q1','Q2','Q3','Q4','Final'].includes(q.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).slice(0,5).map(q=>({label:q.label,a:q.a,b:q.b}));
-  return{scoreGameDate:String(incoming.scoreGameDate||g.requestedDate||'').slice(0,10),gameCheck:{eventId:String(g.eventId),teamA:clean(g.teamA),teamB:clean(g.teamB),name:String(g.name||'').slice(0,150),date:String(g.date||'').slice(0,40),requestedDate:String(g.requestedDate||'').slice(0,10),checkedAt:g.checkedAt,status:String(g.status||'').slice(0,100),source:'ESPN',quarters,scoreChanges:sanitizeScoreChanges(g.scoreChanges),scoreHistoryStatus:String(g.scoreHistoryStatus||'Not checked').slice(0,200),scoreHistoryCheckedAt:Number.isFinite(Date.parse(g.scoreHistoryCheckedAt))?g.scoreHistoryCheckedAt:''}};
+  const quarters=(Array.isArray(g.quarters)?g.quarters:[]).filter(q=>q&&/^(?:Q[1-4]|P[1-3]|H[12]|I[1-9][0-9]?|Final)$/.test(q.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).slice(0,100).map(q=>({label:q.label,a:q.a,b:q.b}));
+  return{scoreGameDate:String(incoming.scoreGameDate||g.requestedDate||'').slice(0,10),gameCheck:{eventId:String(g.eventId),teamA:clean(g.teamA),teamB:clean(g.teamB),name:String(g.name||'').slice(0,150),date:String(g.date||'').slice(0,40),requestedDate:String(g.requestedDate||'').slice(0,10),checkedAt:g.checkedAt,status:String(g.status||'').slice(0,100),source:'ESPN',sport:['football','basketball','hockey','baseball','soccer'].includes(g.sport)?g.sport:'football',league:/^[a-z0-9.-]{1,50}$/.test(g.league||'')?g.league:'nfl',quarters,scoreChanges:sanitizeScoreChanges(g.scoreChanges),scoreHistoryStatus:String(g.scoreHistoryStatus||'Not checked').slice(0,200),scoreHistoryCheckedAt:Number.isFinite(Date.parse(g.scoreHistoryCheckedAt))?g.scoreHistoryCheckedAt:''}};
 }
 
