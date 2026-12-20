@@ -885,6 +885,13 @@ body:not(.playerShareMode) .combinedTopRow {
   #activeBadge {gap:5px;padding-inline:6px}
 }
 @@THEME_CSS@@
+
+/* Matchup/date corrections and visible phone notifications. */
+#toast.toast{z-index:2147483000!important;bottom:auto!important;top:calc(10px + env(safe-area-inset-top))!important;max-height:calc(80dvh - 24px);overflow:auto;box-sizing:border-box;width:max-content;max-width:min(94vw,560px);padding:12px 44px 12px 14px!important;font-size:16px;line-height:1.4}
+#toastClose{position:absolute;right:6px;top:4px;min-width:32px;min-height:36px;padding:0;background:transparent!important;color:inherit!important;border:0!important;font-size:24px}
+.gameDateControls{display:flex;align-items:center;gap:4px;min-width:0}.gameDateControls input{min-width:0!important;width:100%;flex:1}.gameDateControls button{flex:0 0 36px;min-width:36px;min-height:44px;padding:3px!important;font-size:18px!important}
+.matchupTools{display:flex;gap:8px;align-items:end;margin-top:10px}.matchupTools>label{flex:1;min-width:0}.matchupTools select{width:100%;min-height:44px}.matchupTools button{min-height:44px;font-size:14px;padding:8px}
+#ambBackLink{display:inline-block;margin-right:10px;color:inherit;font-size:14px;text-decoration:underline}.gameCheckRow label{min-width:150px}#scheduleScopeControls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}#scheduleScopeControls button{min-height:44px;padding:8px;font-size:14px}.scheduleMatchFilter{display:flex!important;align-items:center;gap:8px;font-size:14px}.scheduleMatchFilter input{width:18px!important;height:18px!important}#scheduleDialog select{font-size:16px;min-height:44px}#findMatchupsBtn{min-height:44px;width:100%}
 </style>
 <style id="pas-edges">
 /* A single outer width for the header, actions, controls and game. */
@@ -951,8 +958,8 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
         <div class="field"><label id="teamBLabel" for="teamB">Side Numbers</label><input id="teamB" placeholder="Second team" maxlength="48"></div>
       </div>
       <input id="teamAEdge" type="hidden" value="top">
-      <div class="field"><label for="gameDate">Game Date</label><input id="gameDate" type="date" aria-label="Game date"></div>
-      </div><div id="boardSizeField"><label for="boardSize">Board Size</label><select id="boardSize"><option value="100">100 Squares (10×10)</option><option value="25">25 Squares (5×5)</option></select></div><button id="findMatchupsBtn" type="button" class="secondary" aria-haspopup="dialog">Find Matchups</button></section>
+      <div class="field"><label for="gameDate">Game Date</label><div class="gameDateControls"><input id="gameDate" type="date" aria-label="Game date"><button id="gameCalendarOpen" type="button" aria-label="Choose game date" aria-haspopup="dialog">📅</button></div></div>
+      </div><div id="boardSizeField"><label for="boardSize">Board Size</label><select id="boardSize"><option value="100">100 Squares (10×10)</option><option value="25">25 Squares (5×5)</option></select></div><div class="matchupTools"><label for="gameLeague">League<select id="gameLeague"></select></label><button id="clearMatchupBtn" type="button" class="secondary">Clear Matchup</button></div><button id="findMatchupsBtn" type="button" class="secondary" aria-haspopup="dialog">Find Matchup · This Week</button></section>
       <dialog id="ocrPanel" class="panel ocrPanel collapsed" aria-labelledby="ocrTitle"><div class="panelHead"><h3 id="ocrTitle">Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div id="ocrAlignStep"><div class="field"><label>Upload Board Image</label><div class="photoPicker"><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div></div><div class="field"><label>Or Take Snapshot</label><div class="photoPicker"><label id="ocrCameraBtn" class="filePickBtn" for="ocrCameraFile">📷 Take Snapshot</label><input id="ocrCameraFile" type="file" accept="image/*" capture="environment"></div></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
 <button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
@@ -1014,7 +1021,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
         <div id="playerPickGrid" class="playerPickGrid combinedPickGrid"></div>
       </section>
       <section class="panel boardControlPanel"><div class="boardControlRow controlFour"><button id="selectToggle" class="secondary">Select</button><button id="actionToggle" class="blueAction">Add</button><button id="undoBtn" class="gold">Undo</button><button id="doneBtn" class="good saveNearBoard">Save</button></div></section>
-      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">NFL game date (optional)<input id="scoreGameDate" type="date"></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching NFL game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Top</label><select id="gameTopTeam"></select><label for="gameLeftTeam">Left</label><output id="gameLeftTeam">—</output><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><div id="quarterWinners"></div><details id="scoreChangeHistory" open><summary>Every score change · winner history</summary><p id="scoreHistoryStatus" role="status"></p><ol id="scoreChangeWinners"></ol></details><div id="winnerImageActions" hidden><button id="shareWinnersBtn" class="gold" type="button">Share PNG</button><button id="saveWinnersBtn" type="button">Save PNG</button></div></section>
+      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">Check date (blank = this week)<div class="gameDateControls"><input id="scoreGameDate" type="date"><button id="scoreCalendarOpen" type="button" aria-label="Choose score check date" aria-haspopup="dialog">📅</button></div></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Top</label><select id="gameTopTeam"></select><label for="gameLeftTeam">Left</label><output id="gameLeftTeam">—</output><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><div id="quarterWinners"></div><details id="scoreChangeHistory" open><summary>Every score change · winner history</summary><p id="scoreHistoryStatus" role="status"></p><ol id="scoreChangeWinners"></ol></details><div id="winnerImageActions" hidden><button id="shareWinnersBtn" class="gold" type="button">Share PNG</button><button id="saveWinnersBtn" type="button">Save PNG</button></div></section>
       <div id="paymentControls" class="paymentControls" hidden><button id="paymentMode" type="button" class="secondary" aria-pressed="false">Track Payments</button><span id="paymentStatus" aria-live="polite"></span></div>
       <div id="matchupBoardFrame" class="matchupBoardFrame"><div class="boardShell"><div id="boardTopTeam" class="boardAxisLabel topTeam" aria-label="Team for top numbers"><span class="sportEquipment" aria-hidden="true"></span><span id="boardTopTeamName"></span><span class="sportEquipment" aria-hidden="true"></span></div><div id="boardLeftTeam" class="boardAxisLabel leftTeam" aria-label="Team for left numbers"><span class="sportEquipment" aria-hidden="true"></span><span id="boardLeftTeamName"></span><span class="sportEquipment" aria-hidden="true"></span></div><div id="board" class="boardGrid"></div></div></div>
       <div id="status" class="status" aria-hidden="true"></div>
@@ -1023,7 +1030,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
     <aside class="right"></aside>
   </main>
 </div>
-<footer class="footer appSignature">© 2026 SRL - AMB <span id="appVersion" class="appVersion"></span></footer>
+<footer class="footer appSignature"><a id="ambBackLink" href="https://acemybusiness.app/" target="_blank" rel="noopener">Back to AMB Featured</a> © 2026 SRL - AMB <span id="appVersion" class="appVersion"></span></footer>
 <dialog id="photoCalendar" aria-labelledby="photoCalendarMonth">
   <div id="photoCalendarNav"><button id="photoCalendarPrev" class="secondary" aria-label="Previous month" type="button">‹</button><strong id="photoCalendarMonth" aria-live="polite"></strong><button id="photoCalendarNext" class="secondary" aria-label="Next month" type="button">›</button></div>
   <div id="photoCalendarDays"></div>
@@ -1038,15 +1045,15 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
   </form>
 </dialog>
 <dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
-  <h3 id="scheduleTitle">Find Matchups</h3>
+  <h3 id="scheduleTitle">Find Matchups</h3><div id="scheduleScopeControls"><label for="scheduleScope">Look in<select id="scheduleScope"><option value="week">Week of selected date</option><option value="day">Selected date only</option></select></label><button id="scheduleThisWeek" type="button" class="secondary">This Week</button></div>
   <label for="scheduleDate">Game Date</label><div id="scheduleDateControls"><input id="scheduleDate" type="date"><button id="scheduleCalendarOpen" type="button" class="secondary" aria-haspopup="dialog">Calendar</button></div>
   <label for="scheduleLeague">League</label><select id="scheduleLeague"></select>
-  <p id="scheduleStatus" role="status"></p>
+  <p id="scheduleStatus" role="status"></p><label class="scheduleMatchFilter"><input id="scheduleMatching" type="checkbox"> Match my team names or board title</label>
   <label for="scheduleGame">Matchup</label><select id="scheduleGame" disabled></select>
   <label for="scheduleTopTeam">Team on Top</label><select id="scheduleTopTeam" disabled></select>
   <div id="scheduleActions"><button id="scheduleCloseBtn" type="button" class="secondary">Cancel</button><button id="scheduleApplyBtn" type="button" class="good" disabled>Use Matchup</button></div>
 </dialog>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"><span id="toastMessage"></span><button id="toastClose" type="button" aria-label="Dismiss message">×</button></div>
 <div id="boardShareDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardShareTitle"><div class="modalBox"><h2 id="boardShareTitle">Share Board</h2><p id="boardShareMessage" role="status">Preparing link…</p><input id="boardShareLink" type="url" readonly aria-label="Board share link"><div class="shareBtns"><button id="sendBoardLink" class="gold" type="button" disabled>Share Link</button><button id="copyBoardLink" type="button" disabled>Copy Link</button><button id="closeBoardShare" class="secondary" type="button">Close</button></div></div></div>
 <div id="loadModal" class="modal"><div class="modalBox"><button id="closeModal" class="secondary" style="float:right">Close</button><h2>Load Board</h2><div class="linkBoardBox"><label for="linkBoardInput">Open a board from your other device</label><div class="linkRow"><input id="linkBoardInput" type="url" inputmode="url" autocomplete="off" placeholder="Paste the board’s share link"><button id="linkBoardBtn" class="good" type="button">Open</button></div><p class="tiny">On the other device tap Share, copy the link, and paste it here. Both devices then stay in sync.</p></div><div id="modalSaved" class="savedList"></div></div></div>
 <div id="renameBoardModal" class="modal" aria-hidden="true"><div class="modalBox renameBoardBox"><h2>Board Name Changed</h2><p id="renameBoardMessage" class="renameBoardMessage"></p><div class="renameBoardActions"><button id="replaceBoardNameBtn" class="gold" type="button">Replace Saved Name</button><button id="startNewFromNameBtn" class="good" type="button">Start New Board</button><button id="cancelRenameBoardBtn" class="secondary" type="button">Cancel</button></div></div></div>
@@ -1134,7 +1141,7 @@ let ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,d
 function validBoardCells(cells){return Array.isArray(cells)&&[25,100].includes(cells.length)}
 function boardWidth(cells=board){return cells?.length===25?5:10}
 function emptyBoard(size=100){return Array.from({length:size},(_,i)=>({slot:i+1,player:null,color:null,img:null,time:null}))}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2100)}
+function toast(msg){const t=$('toast');$('toastMessage').textContent=msg;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),6500)}
 function status(msg){const s=$('status');if(s)s.textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1466,7 +1473,8 @@ function updateControls(){
   $('selectToggle').className=locked?'lockedControl full':(selectionOn?'good full':'secondary full');
   $('selectToggle').disabled=locked;$('actionToggle').disabled=locked;$('undoBtn').disabled=locked;$('randomBtn').disabled=locked;
   $('board').classList.toggle('selectionOn',selectionOn&&!locked);
-  ['gameName','gameDate','cost','playerName','playerColor','randomQty'].forEach(id=>{const el=$(id);if(el)el.disabled=locked||(id==='gameDate'&&!!publicToken)});
+  ['gameName','cost','playerName','playerColor','randomQty'].forEach(id=>{const el=$(id);if(el)el.disabled=locked||(id==='gameDate'&&!!publicToken)});
+  $('gameDate').disabled=!!publicToken;$('gameCalendarOpen').disabled=!!publicToken;
   $('colorWheelCanvas').style.pointerEvents=locked?'none':'';
   $('colorWheelCanvas').tabIndex=locked?-1:0;
   $('playerPickGrid').classList.toggle('lockedPickGrid',locked);
@@ -1493,12 +1501,13 @@ function renderPlayers(){
   const active=getActive().name;
   $('playerPickGrid').innerHTML=players().map(p=>`<button type="button" class="playerPickBtn ${p.name===active?'active':''}" data-name="${esc(p.name)}" data-color="${esc(p.color)}"><i style="background:${esc(p.color)}"></i><span class="nm">${esc(p.name)}</span><span class="ct">${p.count}</span></button>`).join('');
 }
+let gameLeague='',lookupRevision=0;
 let matchupUpdated='',matchupSaveTimer=0,reusedLayoutDraft=false,reuseOriginalNumbers=null;
 function cleanTeamName(name){return String(name||'').replace(/\s+/g,' ').trim().slice(0,48)}
-function matchupState(){return{teamA:cleanTeamName($('teamA').value),teamB:cleanTeamName($('teamB').value),teamAEdge:$('teamAEdge').value==='left'?'left':'top',matchupUpdated}}
+function matchupState(){return{teamA:cleanTeamName($('teamA').value),teamB:cleanTeamName($('teamB').value),teamAEdge:$('teamAEdge').value==='left'?'left':'top',gameLeague:gameLeague||defaultGameLeague(sport),matchupUpdated}}
 function matchupAxes(state){const s=state||matchupState();return s.teamAEdge==='left'?{top:cleanTeamName(s.teamB),left:cleanTeamName(s.teamA)}:{top:cleanTeamName(s.teamA),left:cleanTeamName(s.teamB)}}
-function setMatchupState(state){const s=state||{};$('teamA').value=cleanTeamName(s.teamA);$('teamB').value=cleanTeamName(s.teamB);$('teamAEdge').value=s.teamAEdge==='left'?'left':'top';matchupUpdated=String(s.matchupUpdated||'');renderMatchup()}
-function newerMatchup(local,remote){const r=remote||{},l=local||{};return tms(r.matchupUpdated)>tms(l.matchupUpdated)||(!l.teamA&&!l.teamB&&(r.teamA||r.teamB))?{teamA:r.teamA||'',teamB:r.teamB||'',teamAEdge:r.teamAEdge==='left'?'left':'top',matchupUpdated:r.matchupUpdated||''}:{teamA:l.teamA||'',teamB:l.teamB||'',teamAEdge:l.teamAEdge==='left'?'left':'top',matchupUpdated:l.matchupUpdated||''}}
+function setMatchupState(state){const s=state||{};$('teamA').value=cleanTeamName(s.teamA);$('teamB').value=cleanTeamName(s.teamB);$('teamAEdge').value=s.teamAEdge==='left'?'left':'top';gameLeague=String(s.gameLeague||s.gameCheck?.league||'');matchupUpdated=String(s.matchupUpdated||'');renderMatchup()}
+function newerMatchup(local,remote){const r=remote||{},l=local||{};return tms(r.matchupUpdated)>tms(l.matchupUpdated)||(!l.matchupUpdated&&!l.teamA&&!l.teamB&&(r.teamA||r.teamB))?{teamA:r.teamA||'',teamB:r.teamB||'',teamAEdge:r.teamAEdge==='left'?'left':'top',gameLeague:r.gameLeague||'',matchupUpdated:r.matchupUpdated||''}:{teamA:l.teamA||'',teamB:l.teamB||'',teamAEdge:l.teamAEdge==='left'?'left':'top',gameLeague:l.gameLeague||'',matchupUpdated:l.matchupUpdated||''}}
 function renderMatchup(){
   const axes=matchupAxes();
   $('boardTopTeam').hidden=!axes.top;
@@ -1514,8 +1523,9 @@ function renderMatchup(){
   ['teamA','teamB','teamAEdge'].forEach(id=>$(id).disabled=!!publicToken);
 }
 function flushMatchupEdit(){if(!matchupSaveTimer)return;clearTimeout(matchupSaveTimer);matchupSaveTimer=0;if(activeSaved())persistManualSave(activeBoardLocked||boardFull())}
+function invalidateGameLookup(){lookupRevision++;gameCheck=null;gameCandidates=[];hideGamePicker();$('gameCheckStatus').textContent='Choose a matchup or tap Check Game.'}
 function saveMatchupEdit(){
-  if(publicToken)return;matchupUpdated=new Date().toISOString();renderMatchup();renderGameCheck();autoSaveCurrent();
+  if(publicToken)return;invalidateGameLookup();matchupUpdated=new Date().toISOString();renderMatchup();renderGameCheck();autoSaveCurrent();
   clearTimeout(matchupSaveTimer);const id=activeBoardId;
   matchupSaveTimer=setTimeout(()=>{matchupSaveTimer=0;if(activeBoardId!==id||!activeSaved())return;persistManualSave(activeBoardLocked||boardFull())},900);
 }
@@ -1534,25 +1544,25 @@ function renderSport(){
   document.body.toggleAttribute('data-venue',EDITION.venues.includes(sport));
   document.body.style.setProperty('--sport-accent',SPORTS[sport][1]);
   $('boardSport').value=sport;
-  $('boardSport').disabled=!!publicToken||activeBoardLocked;
+  $('boardSport').disabled=!!publicToken;
   $('gameName').placeholder=reusedLayoutDraft?'New event name':sportLabel();
   $('reuseNamePrompt').hidden=!reusedLayoutDraft;
-  $('gameCheckPanel').hidden=sport!=='football';
-  $('findMatchupsBtn').hidden=!!publicToken||sport==='other'||activeBoardLocked;
+  $('gameCheckPanel').hidden=sport==='other';renderGameLeague();
+  $('findMatchupsBtn').hidden=!!publicToken||sport==='other';
 }
 function switchSport(){
-  if(publicToken||activeBoardLocked)return;
+  if(publicToken)return;
   const next=normalizeSport($('boardSport').value);
   if(next===sport)return;
   if(!reusedLayoutDraft&&!activeBoardId&&(!$('gameName').value.trim()||$('gameName').value===sportLabel())){
     $('gameName').value=sportLabel(next);
   }
-  sport=next;sportUpdated=new Date().toISOString();
+  sport=next;gameLeague=defaultGameLeague(next);sportUpdated=new Date().toISOString();matchupUpdated=sportUpdated;invalidateGameLookup();
   gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';hideGamePicker();
   render();autoSaveCurrent();
   const current=activeSaved();
   if(current){
-    const saved={...current,sport,sportUpdated,gameCheck:null,scoreGameDate:''};
+    const saved={...current,...getState(),gameCheck:null,scoreGameDate:''};
     replaceSavedRecord(saved);
     void cloudSave(saved);
   }
@@ -1705,7 +1715,7 @@ async function useUsualPicks(yes){
 }
 /* ---------- NFL scores and end-of-quarter winners ---------- */
 let gameCheck=null,gameCandidates=[],gameCheckBusy=false;
-const teamKey=name=>String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const teamKey=name=>String(name||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function teamMatches(name,team){const key=teamKey(name);return !!key&&[team.displayName,team.shortDisplayName,team.name,team.abbreviation].some(s=>teamKey(s)===key)}
 /* ESPN summary adapter. Scores are cumulative; never infer missing plays. */
 function sanitizeScoreChanges(rows){
@@ -1720,12 +1730,24 @@ function scoreChangesFromSummary(data,event,state){
   if(String(data.header?.id)!==String(event.id))throw Error('Scoring history belongs to another game.');
   const home=cs.find(c=>c.homeAway==='home'),away=cs.find(c=>c.homeAway==='away');
   if(!home||!away||!eventMatchesMatchup({competitions:[{competitors:cs}]},state))throw Error('Scoring history does not match the board teams.');
-  if(!Array.isArray(data.scoringPlays))throw Error('Scoring history is not available from ESPN yet.');
+  const gameSport=normalizeSport(state.sport);
+  let plays=data.scoringPlays;
+  if(!Array.isArray(plays)&&Array.isArray(data.plays))plays=data.plays.filter(p=>p.scoringPlay===true).slice().sort((a,b)=>Number(a.sequenceNumber||0)-Number(b.sequenceNumber||0));
+  if(!Array.isArray(plays)&&gameSport==='soccer'&&Array.isArray(data.keyEvents)){
+    let h=0,a=0;const seenGoals=new Set();
+    plays=data.keyEvents.filter(p=>p.scoringPlay===true&&!p.shootout).map(p=>{
+      if(seenGoals.has(String(p.id)))return null;seenGoals.add(String(p.id));
+      if(/own goal/i.test(p.text||p.type?.text||'')||!p.team?.id)throw Error('This goal needs provider score details before its winner can be confirmed.');
+      if(String(p.team.id)===String(home.team.id))h++;else if(String(p.team.id)===String(away.team.id))a++;else throw Error('Goal team does not match this game.');
+      return{...p,homeScore:h,awayScore:a};
+    }).filter(Boolean);
+  }
+  if(!Array.isArray(plays))throw Error('Scoring history is not available from ESPN yet.');
   const aHome=teamMatches(state.teamA,home.team),seen=new Set(),rows=[];
   const drives=[...(data.drives?.previous||[]),...(data.drives?.current?[data.drives.current]:[])];
   const details=new Map(drives.flatMap(d=>d.plays||[]).map(p=>[String(p.id),p]));
   let lastHome=0,lastAway=0;
-  for(const p of data.scoringPlays){
+  for(const p of plays){
     const id=String(p.id||''),h=p.homeScore,a=p.awayScore;
     if(!id||seen.has(id))continue;
     if(![h,a].every(n=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<200))throw Error('Scoring history contains an incomplete score.');
@@ -1734,10 +1756,10 @@ function scoreChangesFromSummary(data,event,state){
     // Corrections are reflected by replacing the provider snapshot on refresh.
     if(h<lastHome||a<lastAway)throw Error('Scoring history is being corrected. Try Check Game again.');
     const period=Number(p.period?.number)||0,clock=String(p.clock?.displayValue||'');
-    const push=(playId,hh,aa,text)=>rows.push({id:playId,a:aHome?hh:aa,b:aHome?aa:hh,label:'#'+(rows.length+1)+' · '+(period>4?'OT'+(period-4):'Q'+period)+(clock?' '+clock:''),text:String(text||'')});
+    const push=(playId,hh,aa,text)=>rows.push({id:playId,a:aHome?hh:aa,b:aHome?aa:hh,label:'#'+(rows.length+1)+' · '+(gameSport==='baseball'?'Inning '+period:gameSport==='soccer'?'Half '+period:gameSport==='hockey'?(period>3?'OT':'P'+period):(period>4?'OT'+(period-4):'Q'+period))+(clock?' '+clock:''),text:String(text||'')});
     const dh=h-lastHome,da=a-lastAway,delta=dh+da,detail=details.get(id)||p;
-    if((dh>0&&da>0)||![1,2,3,6,7,8].includes(delta))throw Error('Scoring history is missing an intermediate play. Try again.');
-    if((dh===0||da===0)&&[7,8].includes(delta)){
+    if((dh>0&&da>0)||!(gameSport==='football'?[1,2,3,6,7,8]:gameSport==='basketball'?[1,2,3]:gameSport==='baseball'?[1,2,3,4]:[1]).includes(delta))throw Error('Scoring history is missing an intermediate play. Try again.');
+    if(gameSport==='football'&&(dh===0||da===0)&&[7,8].includes(delta)){
       const conversion=detail.pointAfterAttempt;
       if(!conversion||Number(conversion.value)!==delta-6||!(/touchdown/i.test(p.type?.text||detail.type?.text||'')||detail.scoringType?.name==='touchdown'))throw Error('ESPN has bundled a score without conversion details. Try again.');
       push(id+':td',dh?h-(delta-6):h,da?a-(delta-6):a,'Touchdown · '+String(p.text||'').replace(/\s*\([^)]*\)\s*$/,''));
@@ -1752,11 +1774,11 @@ function scoreChangesFromSummary(data,event,state){
 
 function sanitizeGameCheck(value){
   if(!value||typeof value!=='object'||!/^\d+$/.test(String(value.eventId||''))||!Number.isFinite(Date.parse(value.checkedAt)))return null;
-  const quarters=(Array.isArray(value.quarters)?value.quarters:[]).filter(q=>['Q1','Q2','Q3','Q4','Final'].includes(q?.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).map(q=>({label:q.label,a:q.a,b:q.b}));
-  return {eventId:String(value.eventId),teamA:cleanTeamName(value.teamA),teamB:cleanTeamName(value.teamB),name:String(value.name||'').slice(0,150),date:String(value.date||'').slice(0,40),requestedDate:String(value.requestedDate||'').slice(0,10),checkedAt:value.checkedAt,status:String(value.status||'').slice(0,100),source:'ESPN',quarters,scoreChanges:sanitizeScoreChanges(value.scoreChanges),scoreHistoryStatus:String(value.scoreHistoryStatus||'Not checked').slice(0,200),scoreHistoryCheckedAt:Number.isFinite(Date.parse(value.scoreHistoryCheckedAt))?value.scoreHistoryCheckedAt:''};
+  const quarters=(Array.isArray(value.quarters)?value.quarters:[]).filter(q=>/^(?:Q[1-4]|P[1-3]|H[12]|I[1-9][0-9]?|Final)$/.test(q?.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).map(q=>({label:q.label,a:q.a,b:q.b}));
+  return {eventId:String(value.eventId),teamA:cleanTeamName(value.teamA),teamB:cleanTeamName(value.teamB),name:String(value.name||'').slice(0,150),date:String(value.date||'').slice(0,40),requestedDate:String(value.requestedDate||'').slice(0,10),checkedAt:value.checkedAt,status:String(value.status||'').slice(0,100),source:'ESPN',sport:normalizeSport(value.sport),league:String(value.league||defaultGameLeague(value.sport)),quarters,scoreChanges:sanitizeScoreChanges(value.scoreChanges),scoreHistoryStatus:String(value.scoreHistoryStatus||'Not checked').slice(0,200),scoreHistoryCheckedAt:Number.isFinite(Date.parse(value.scoreHistoryCheckedAt))?value.scoreHistoryCheckedAt:''};
 }
 function newerGameCheck(a,b){return tms(b?.gameCheck?.checkedAt)>tms(a?.gameCheck?.checkedAt)?sanitizeGameCheck(b.gameCheck):sanitizeGameCheck(a?.gameCheck)}
-function checkedForBoard(state){if(normalizeSport(state.sport)!=='football')return null;const g=sanitizeGameCheck(state.gameCheck);return g&&teamKey(g.teamA)===teamKey(state.teamA)&&teamKey(g.teamB)===teamKey(state.teamB)&&(!(state.scoreGameDate||state.gameDate)||(state.scoreGameDate||state.gameDate)===g.requestedDate)?g:null}
+function checkedForBoard(state){if(normalizeSport(state.sport)==='other')return null;const g=sanitizeGameCheck(state.gameCheck);return g&&g.sport===normalizeSport(state.sport)&&g.league===(state.gameLeague||defaultGameLeague(state.sport))&&teamKey(g.teamA)===teamKey(state.teamA)&&teamKey(g.teamB)===teamKey(state.teamB)&&(!(state.scoreGameDate||state.gameDate)||(state.scoreGameDate||state.gameDate)===g.requestedDate)?g:null}
 function quarterResults(state=getState(),scoring=false){
   const g=checkedForBoard(state);if(!g)return[];const width=boardWidth(state.board),digitsPerCell=10/width,top=safeNums(state.topNums),left=safeNums(state.leftNums),hasNumbers=top.length===10&&left.length===10;
   return (scoring?g.scoreChanges:g.quarters).map(q=>{const topScore=state.teamAEdge==='left'?q.b:q.a,leftScore=state.teamAEdge==='left'?q.a:q.b,c=top.indexOf(topScore%10),r=left.indexOf(leftScore%10),index=hasNumbers&&c>=0&&r>=0?Math.floor(r/digitsPerCell)*width+Math.floor(c/digitsPerCell):-1;const cell=index>=0?state.board[index]:null;return{...q,index,name:cell?.player||(cell?.imgRef?'Photo square — row '+(Math.floor(r/digitsPerCell)+1)+', column '+(Math.floor(c/digitsPerCell)+1):index>=0?'Open square':'Numbers not drawn yet'),color:safeColor(cell?.color)||'#d4a64a',topDigit:topScore%10,leftDigit:leftScore%10}});
@@ -1784,19 +1806,22 @@ function renderGameCheck(){
   scheduleWinnerFit();$('winnerImageActions').hidden=!wins.length;
   document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
   for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML='<b>'+tags.map(w=>w.label).join('/')+'</b>';cell.classList.add('quarterWinner');cell.style.setProperty('--winner-glow',tags[0].color);cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
-  if(!gameCheckBusy){const status=$('gameCheckStatus');if(g){status.innerHTML='<div class="winnerMatchup">'+resultMatchupHtml(state,g.status+(/final/i.test(g.status)?' · Verified through ESPN':''))+'</div>'+(g.quarters.some(q=>q.label==='Final')?'<small>Q4: regulation · Final: including overtime</small>':'');scheduleWinnerFit()}else status.textContent=gameCheck?'Team or date changed — Check Game again.':'Load any board and tap Check Game. Choose the game if its teams were not saved.'}
+  if(!gameCheckBusy){const status=$('gameCheckStatus');if(g){status.innerHTML='<div class="winnerMatchup">'+resultMatchupHtml(state,g.status+(/final/i.test(g.status)?' · Verified through ESPN':''))+'</div>'+(g.quarters.some(q=>q.label==='Final')?'<small>Q4: regulation · Final: including overtime</small>':'');scheduleWinnerFit()}else status.textContent=gameCheck?'Team or date changed — Check Game again.':'Choose a matchup or tap Check Game. With no date, games for this week on your phone are shown.'}
 
 }
-function scoreDateRange(value){if(value)return value.replaceAll('-','');const end=new Date(),start=new Date(end);start.setUTCDate(start.getUTCDate()-14);const ymd=d=>d.toISOString().slice(0,10).replaceAll('-','');return ymd(start)+'-'+ymd(end)}
+function scoreDateRange(value){return scoreApiDates(gameDateWindow(value,value?'day':'week'))}
 function eventMatchesMatchup(event,state){const teams=event.competitions?.[0]?.competitors||[];return teams.length===2&&teams.some(a=>teamMatches(state.teamA,a.team||{}))&&teams.some(b=>teamMatches(state.teamB,b.team||{}))&&!teams.some(c=>teamMatches(state.teamA,c.team||{})&&teamMatches(state.teamB,c.team||{}))}
 function scoresFromEvent(event,state,requestedDate){
   const comp=event.competitions?.[0],cs=comp?.competitors||[],a=cs.find(c=>teamMatches(state.teamA,c.team||{})),b=cs.find(c=>teamMatches(state.teamB,c.team||{}));if(!a||!b||a===b)throw Error('The game does not match both board teams.');
   const status=event.status||comp.status||{},type=status.type||{},period=Number(status.period)||0,ended=type.completed===true,stopped=/postpon|suspend|cancel|delay/i.test(type.name||'');
-  const quarters=[];const points=(c,n)=>{const line=c.linescores?.find((q,i)=>(Number(q.period)||i+1)===n);return line&&line.value!==null&&line.value!==undefined&&line.value!==''&&Number.isInteger(Number(line.value))&&Number(line.value)>=0?Number(line.value):null};
-  for(let q=1;q<=4;q++){const boundary=Number(status.clock)===0&&/halftime|end of|end period/i.test([type.description,type.detail,type.shortDetail].join(' '));if(stopped||!(ended||period>q||period===q&&boundary))continue;const aa=Array.from({length:q},(_,i)=>points(a,i+1)),bb=Array.from({length:q},(_,i)=>points(b,i+1));if(aa.includes(null)||bb.includes(null))continue;quarters.push({label:'Q'+q,a:aa.reduce((x,y)=>x+y,0),b:bb.reduce((x,y)=>x+y,0)})}
-  if(ended&&period>4&&/^\d+$/.test(String(a.score))&&/^\d+$/.test(String(b.score)))quarters.push({label:'Final',a:Number(a.score),b:Number(b.score)});
-  return sanitizeGameCheck({eventId:event.id,teamA:state.teamA,teamB:state.teamB,name:event.name,date:event.date,requestedDate,checkedAt:new Date().toISOString(),status:type.detail||type.description||'Score available',quarters});
+  const gameSport=normalizeSport(state.sport),count=({football:4,basketball:4,hockey:3,soccer:2,baseball:9})[gameSport]||4,prefix=({hockey:'P',soccer:'H',baseball:'I'})[gameSport]||'Q';
+  const quarters=[],score=c=>c.score&&typeof c.score==='object'?Number(c.score.value):Number(c.score);
+  const points=(c,n)=>{const line=c.linescores?.find((q,i)=>(Number(q.period)||i+1)===n),value=line?.value??line?.displayValue;return value!==null&&value!==undefined&&value!==''&&Number.isInteger(Number(value))&&Number(value)>=0?Number(value):null};
+  for(let q=1;q<=count;q++){const boundary=Number(status.clock)===0&&/halftime|end of|end period/i.test([type.description,type.detail,type.shortDetail].join(' '));if(stopped||!(ended||period>q||period===q&&boundary))continue;const aa=Array.from({length:q},(_,i)=>points(a,i+1)),bb=Array.from({length:q},(_,i)=>points(b,i+1));if(aa.includes(null)||bb.includes(null))continue;quarters.push({label:prefix+q,a:aa.reduce((x,y)=>x+y,0),b:bb.reduce((x,y)=>x+y,0)})}
+  if(ended&&(period>count||(!quarters.length&&gameSport!=='football'))&&Number.isInteger(score(a))&&Number.isInteger(score(b)))quarters.push({label:'Final',a:score(a),b:score(b)});
+  return sanitizeGameCheck({eventId:event.id,teamA:state.teamA,teamB:state.teamB,sport:gameSport,league:state.gameLeague||event._league||defaultGameLeague(gameSport),name:event.name,date:event.date,requestedDate,checkedAt:new Date().toISOString(),status:type.detail||type.description||'Score available',quarters});
 }
+
 let gamePickerContext='';
 function hideGamePicker(){gamePickerContext='';$('gamePlacement').hidden=true;$('gameChoices').hidden=true}
 function eventTeams(event,compact=false){
@@ -1828,18 +1853,18 @@ async function confirmGamePlacement(){
   const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;
   if(!event||teams.length!==2||!['0','1'].includes(choice)){$('gameCheckStatus').textContent='Choose which team goes across the top of your original board.';return false}
   gameCheckBusy=true;$('checkGameBtn').disabled=true;$('useGameBtn').disabled=true;
-  try{setMatchupState({teamA:teams[Number(choice)],teamB:teams[1-Number(choice)],teamAEdge:'top',matchupUpdated:new Date().toISOString()});hideGamePicker();const result=await applyGameEvent(event);return result}
+  try{setMatchupState({teamA:teams[Number(choice)],teamB:teams[1-Number(choice)],teamAEdge:'top',gameLeague:event._league||gameLeague,matchupUpdated:new Date().toISOString()});hideGamePicker();const result=await applyGameEvent(event);return result}
   catch(err){$('gameCheckStatus').textContent='Could not check this game: '+err.message;return false}
   finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;$('useGameBtn').disabled=false;renderGameCheck()}
 }
 
 function scoreLookupDate(){return $('scoreGameDate').value||$('gameDate').value}
-function gameContext(){return sport+'|'+ [publicToken||activeBoardId,teamKey($('teamA').value),teamKey($('teamB').value),scoreLookupDate()].join('|')}
+function gameContext(){return sport+'|'+ [publicToken||activeBoardId,gameLeague||defaultGameLeague(),lookupRevision,teamKey($('teamA').value),teamKey($('teamB').value),$('gameName').value,scoreLookupDate()].join('|')}
 async function applyGameEvent(event,context=gameContext()){
-  if(context!==gameContext())return false;const state=matchupState(),result=scoresFromEvent(event,state,scoreLookupDate());if(!result)throw Error('The score provider returned an incomplete game.');
+  if(context!==gameContext())return false;const state={...matchupState(),sport},result=scoresFromEvent(event,state,scoreLookupDate()||localGameDate(event.date));if(!result)throw Error('The score provider returned an incomplete game.');
   const previous=checkedForBoard(getState());
   try{
-    const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+encodeURIComponent(event.id),{cache:'no-store',signal:AbortSignal.timeout(18000)});
+    const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+sport+'/'+(gameLeague||defaultGameLeague(sport))+'/summary?event='+encodeURIComponent(event.id),{cache:'no-store',signal:AbortSignal.timeout(18000)});
     if(response.ok===false)throw Error('Scoring history service unavailable');
     result.scoreChanges=scoreChangesFromSummary(await response.json(),event,state);
     result.scoreHistoryStatus=result.scoreChanges.length+' score changes · ESPN';result.scoreHistoryCheckedAt=new Date().toISOString();
@@ -1847,112 +1872,135 @@ async function applyGameEvent(event,context=gameContext()){
     if(previous?.eventId===String(event.id)){result.scoreChanges=previous.scoreChanges;result.scoreHistoryCheckedAt=previous.scoreHistoryCheckedAt}
     result.scoreHistoryStatus='History not refreshed: '+err.message;
   }
-  if(context!==gameContext())return false;gameCheck=sanitizeGameCheck(result);renderGameCheck();autoSaveCurrent();
-  if(!publicToken&&activeSaved()){const saved={...activeSaved(),...getState(),updated:new Date().toISOString()};replaceSavedRecord(saved);const online=await cloudSave(saved);if(context===gameContext()&&!online)$('gameCheckStatus').textContent+=' · Saved here; online sync needs retry.'}
+  if(context!==gameContext())return false;if(!$('gameDate').value&&!publicToken){$('gameDate').value=localGameDate(event.date);$('scoreGameDate').value=$('gameDate').value;matchupUpdated=new Date().toISOString()}gameCheck=sanitizeGameCheck(result);renderGameCheck();autoSaveCurrent();
+  if(!publicToken&&activeSaved()){const saved={...activeSaved(),...getState(),updated:new Date().toISOString()};replaceSavedRecord(saved);const uploadContext=gameContext(),online=await cloudSave(saved);if(uploadContext===gameContext()&&!online&&!EDITION.localOnly)$('gameCheckStatus').textContent+=' · Saved here; online sync needs retry.'}
   return true;
 }
 async function checkGame(){
-  if(gameCheckBusy||sport!=='football')return false;const state=matchupState();
+  if(gameCheckBusy||sport==='other')return false;const state=getState();
   gameCheckBusy=true;$('checkGameBtn').disabled=true;$('gameCheckStatus').textContent='Checking ESPN for this matchup…';const context=gameContext();gameCandidates=[];hideGamePicker();
   try{
-    const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+scoreDateRange(scoreLookupDate())+'&limit=1000',{cache:'no-store',signal:AbortSignal.timeout(18000)});if(response.ok===false)throw Error('Score service unavailable');const data=await response.json();if(context!==gameContext())return false;
-    const events=(Array.isArray(data.events)?data.events:[]).filter(e=>eventTeams(e).length===2);if(!events.length)throw Error('No NFL games found for that date. Choose the date the game was played.');gameCandidates=events.filter(e=>eventMatchesMatchup(e,state));if(!gameCandidates.length){showGamePicker(events,context);return true}
-    if(gameCandidates.length>1){showGamePicker(gameCandidates,context);return true}
-    await applyGameEvent(gameCandidates[0],context);return true;
+    const league=gameLeague||defaultGameLeague(sport),window=gameDateWindow(scoreLookupDate(),scoreLookupDate()?'day':'week');
+    const events=await fetchScoreEvents(sport,league,window,{refresh:true});if(context!==gameContext())return false;
+    if(!events.length)throw Error('No games found for '+window.start+(window.end!==window.start?' to '+window.end:'')+'. Try another date or league.');
+    const matches=events.filter(e=>eventFitsBoard(e,state));gameCandidates=matches.length?matches:events;
+    if(matches.length===1&&eventMatchesMatchup(matches[0],state)){await applyGameEvent(matches[0],context);return true}
+    showGamePicker(gameCandidates,context);return true;
   }catch(err){if(context===gameContext())$('gameCheckStatus').textContent='Could not refresh: '+err.message+(checkedForBoard(getState())?' Previous results remain visible with their last-checked time.':'');return false}
-  finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
+  finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(checkedForBoard(getState())&&!$('gameCheckStatus').textContent.startsWith('Could not refresh'))renderGameCheck()}
 }
-const SCHEDULE_LEAGUES=EDITION.scheduleLeagues;
-const scheduleDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
-function scheduledGames(events){
-  return (Array.isArray(events)?events:[]).filter(event=>{
-    const start=new Date(event.date);
-    return Number.isFinite(start.getTime())&&eventTeams(event).length===2;
-  }).sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+function scheduledGames(events){return(Array.isArray(events)?events:[]).filter(e=>Number.isFinite(Date.parse(e.date))&&eventTeams(e).length===2).sort((a,b)=>new Date(a.date)-new Date(b.date))}
+function defaultGameLeague(value='football'){return Object.keys(EDITION.scheduleLeagues[normalizeSport(value)]||{})[0]||''}
+function localGameDate(value=new Date()){
+  const date=value instanceof Date?value:new Date(value);if(!Number.isFinite(date.getTime()))return'';
+  return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 }
+function gameDateWindow(value='',scope='week'){
+  const date=value?new Date(value+'T12:00:00'):new Date();if(!Number.isFinite(date.getTime()))throw Error('Choose a valid game date.');
+  if(scope==='day')return{start:localGameDate(date),end:localGameDate(date)};
+  const start=new Date(date);start.setDate(start.getDate()-(start.getDay()+6)%7);
+  const end=new Date(start);end.setDate(end.getDate()+6);return{start:localGameDate(start),end:localGameDate(end)};
+}
+function scoreApiDates(window){return window.start.replaceAll('-','')+(window.end===window.start?'':'-'+window.end.replaceAll('-',''))}
+function boardNameMatchesEvent(event,state={}){
+  const words=value=>' '+String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+  const title=words(state.eventName||state.gameName||'');
+  const teams=event.competitions?.[0]?.competitors||[];
+  if(teams.length!==2)return false;
+  return teams.every(({team={}})=>[team.displayName,team.shortDisplayName,team.name,team.abbreviation].some(alias=>String(alias||'').length>=3&&title.includes(words(alias))));
+}
+function eventFitsBoard(event,state){return eventMatchesMatchup(event,state)||(!state.teamA&&!state.teamB&&boardNameMatchesEvent(event,state))}
+function renderGameLeague(){
+  const select=$('gameLeague'),available=EDITION.scheduleLeagues[sport]||{};
+  if(!available[gameLeague])gameLeague=defaultGameLeague(sport);
+  if(select.dataset.sport!==sport){select.replaceChildren(...Object.entries(available).map(([id,label])=>new Option(label,id)));select.dataset.sport=sport}
+  select.value=gameLeague;select.disabled=!!publicToken;select.parentElement.hidden=!gameLeague;
+  $('clearMatchupBtn').hidden=!!publicToken;
+  $('checkGameBtn').textContent=({football:'🏈',basketball:'🏀',hockey:'🏒',soccer:'⚽',baseball:'⚾'}[sport]||'')+' Check Game';
+}
+const scheduleCache=new Map();
+async function fetchScoreEvents(gameSport,league,window,{signal,refresh=false}={}){
+  if(!EDITION.scheduleLeagues[gameSport]?.[league])throw Error('Choose a supported league.');
+  // ESPN expects individual provider dates. Convert phone-local bounds to provider
+  // dates, then filter the returned events back to the phone-local window.
+  const providerDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+  const first=providerDay.format(new Date(window.start+'T00:00:00')),last=providerDay.format(new Date(window.end+'T23:59:59'));
+  const dates=[];for(let d=new Date(first+'T12:00:00Z');d.toISOString().slice(0,10)<=last;d.setUTCDate(d.getUTCDate()+1))dates.push(d.toISOString().slice(0,10));
+  const results=[];let cursor=0;
+  async function worker(){
+    while(cursor<dates.length){
+      const day=dates[cursor++],url='https://site.api.espn.com/apis/site/v2/sports/'+gameSport+'/'+league+'/scoreboard?dates='+day.replaceAll('-','')+'&limit=1000';
+      const cached=scheduleCache.get(url);if(!refresh&&cached&&Date.now()-cached.at<45000){results.push(...cached.events);continue}
+      const response=await fetch(url,{cache:'no-store',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
+      if(response.ok===false)throw Error('Score service returned HTTP '+response.status+'. Try again');
+      const data=await response.json();if(!Array.isArray(data.events))throw Error('The score provider returned an incomplete schedule');
+      const events=scheduledGames(data.events).map(e=>({...e,_league:league}));
+      scheduleCache.set(url,{at:Date.now(),events});if(scheduleCache.size>40)scheduleCache.delete(scheduleCache.keys().next().value);results.push(...events);
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(3,dates.length)},worker));
+  return [...new Map(results.map(e=>[String(e.id),e])).values()].filter(e=>{const day=localGameDate(e.date);return day>=window.start&&day<=window.end}).sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+
 function wireSchedulePicker(){
-  const dialog=$('scheduleDialog'),date=$('scheduleDate'),league=$('scheduleLeague'),
-    games=$('scheduleGame'),top=$('scheduleTopTeam'),statusLine=$('scheduleStatus'),apply=$('scheduleApplyBtn');
+  const dialog=$('scheduleDialog'),date=$('scheduleDate'),league=$('scheduleLeague'),games=$('scheduleGame'),top=$('scheduleTopTeam'),statusLine=$('scheduleStatus'),apply=$('scheduleApplyBtn');
   let controller,events=[],context;
-  const gameDay=new Intl.DateTimeFormat('en-US',{month:'numeric',day:'numeric',timeZone:'America/New_York'});
-  const time=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'});
+  const time=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'});
   function selectMatchup(){
-    const teams=eventTeams(events[Number(games.value)]);
-    top.replaceChildren(...teams.map((team,i)=>new Option(team,String(i))));
-    top.disabled=teams.length!==2;apply.disabled=top.disabled;
+    const event=events[Number(games.value)],teams=eventTeams(event);
+    top.replaceChildren(new Option('Choose the team on top…',''),...teams.map((team,i)=>new Option(team,String(i))));
+    const state=matchupState(),axes=matchupAxes(state),known=teams.findIndex(name=>teamKey(name)===teamKey(axes.top));
+    if(known>=0)top.value=String(known);
+    top.disabled=teams.length!==2;apply.disabled=top.disabled||top.value==='';
   }
   async function findGames(){
-    controller?.abort();
-    controller=new AbortController();
-    const request=controller;
+    controller?.abort();controller=new AbortController();const request=controller;
     events=[];games.replaceChildren();games.disabled=true;selectMatchup();
-    const selectedDate=date.value;
-    if(!selectedDate){statusLine.textContent='Choose a game date.';return}
-    statusLine.textContent='Finding matchups…';
-    const scheduleDate=selectedDate.replaceAll('-','');
-    const leagues=Object.entries(SCHEDULE_LEAGUES[context.sport]).filter(([id])=>!league.value||id===league.value);
-    const results=await Promise.allSettled(leagues.map(async ([id,label])=>{
-      const url='https://site.api.espn.com/apis/site/v2/sports/'+context.sport+'/'+id+'/scoreboard?dates='+scheduleDate+'&limit=1000';
-      const leagueRequest=new AbortController(),abort=()=>leagueRequest.abort();
-      request.signal.addEventListener('abort',abort,{once:true});
-      const timeout=setTimeout(abort,15000);
-      let data;
-      try{
-        const response=await fetch(url,{cache:'no-store',signal:leagueRequest.signal});
-        if(!response.ok)throw Error('Schedule request failed');
-        data=await response.json();
-      }finally{
-        clearTimeout(timeout);
-        request.signal.removeEventListener('abort',abort);
-      }
-      if(!Array.isArray(data.events))throw Error('Invalid schedule');
-      return scheduledGames(data.events)
-        .filter(event=>scheduleDay.format(new Date(event.date))===selectedDate)
-        .map(event=>({event,label}));
-    }));
-    if(controller!==request||request.signal.aborted)return;
-    const available=results.filter(result=>result.status==='fulfilled');
-    const matchups=available.flatMap(result=>result.value).sort((a,b)=>new Date(a.event.date)-new Date(b.event.date));
+    if(!date.value){statusLine.textContent='Choose a game date.';return}
+    const window=gameDateWindow(date.value,$('scheduleScope').value);statusLine.textContent='Finding matchups…';
+    const leagues=Object.entries(EDITION.scheduleLeagues[context.sport]).filter(([id])=>!league.value||id===league.value);
+    const results=await Promise.allSettled(leagues.map(async([id,label])=>(await fetchScoreEvents(context.sport,id,window,{signal:request.signal})).map(event=>({event,label}))));
+    if(controller!==request||request.signal.aborted||context.revision!==lookupRevision)return;
+    const available=results.filter(r=>r.status==='fulfilled'),all=available.flatMap(r=>r.value).sort((a,b)=>new Date(a.event.date)-new Date(b.event.date));
+    const matches=all.filter(({event})=>eventFitsBoard(event,getState()));
+    const matchups=$('scheduleMatching').checked&&matches.length?matches:all;
     events=matchups.map(({event})=>event);
-    games.replaceChildren(...matchups.map(({event,label},i)=>{
-      const start=new Date(event.date);
-      const kickoff=event.timeValid===false?'TBD':time.format(start)+' ET';
-      const option=new Option(eventTeams(event,true).join(' vs ')+' · '+gameDay.format(start)+' · '+kickoff,String(i));
-      option.title=eventTeams(event).join(' vs ')+' · '+label;
-      return option;
+    games.replaceChildren(new Option('Choose a matchup…',''),...matchups.map(({event,label},i)=>{
+      const option=new Option(eventTeams(event,true).join(' vs ')+' · '+(event.timeValid===false?localGameDate(event.date)+' TBD':time.format(new Date(event.date))),String(i));option.title=eventTeams(event).join(' vs ')+' · '+label;return option;
     }));
-    games.disabled=!events.length;
-    const missing=available.length<leagues.length;
-    statusLine.textContent=events.length
-      ? (missing?'Some league schedules are unavailable. ':'')+'Select a matchup and the team on top.'
-      : missing?'Schedule results are incomplete. You can enter the teams and date manually.':'No games found for this date'+(league.value?' and league':'')+'.';
+    if(events.length===1)games.value='0';games.disabled=!events.length;
+    const missing=available.length<leagues.length,reason=results.find(r=>r.status==='rejected')?.reason?.message;
+    statusLine.textContent=(missing?'Schedule unavailable'+(reason?': '+reason:'')+'. ':'')+(events.length?(matches.length&&$('scheduleMatching').checked?'Matched your board. ':'')+events.length+' game'+(events.length===1?'':'s')+' · '+window.start+' to '+window.end+' · phone time. Choose the game and team on top.':'No games found. Try another date or league; manual team entry is available.')+($('scheduleMatching').checked&&!matches.length&&all.length?' No title match found; showing all games.':'');
     selectMatchup();
   }
   $('findMatchupsBtn').onclick=()=>{
-    if(publicToken||activeBoardLocked||!SCHEDULE_LEAGUES[sport]||dialog.open)return;
-    context={sport,board};
-    league.replaceChildren(new Option('All Leagues',''),...Object.entries(SCHEDULE_LEAGUES[sport]).map(([id,label])=>new Option(label,id)));
-    date.value=$('gameDate').value||scheduleDay.format(new Date());
-    dialog.showModal();findGames();
+    if(publicToken||!EDITION.scheduleLeagues[sport]||dialog.open)return;
+    context={sport,board,revision:lookupRevision};
+    league.replaceChildren(new Option('All Leagues',''),...Object.entries(EDITION.scheduleLeagues[sport]).map(([id,label])=>new Option(label,id)));
+    league.value=gameLeague||defaultGameLeague(sport);date.value=$('gameDate').value||localGameDate();
+    $('scheduleScope').value=$('gameDate').value?'day':'week';$('scheduleMatching').checked=!!($('teamA').value||$('teamB').value||$('gameName').value!==sportLabel());
+    dialog.showModal();void findGames();
   };
-  date.onchange=league.onchange=findGames;
-  games.onchange=selectMatchup;
-  $('scheduleCloseBtn').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>controller?.abort());
+  date.onchange=league.onchange=$('scheduleScope').onchange=$('scheduleMatching').onchange=findGames;
+  $('scheduleThisWeek').onclick=()=>{date.value=localGameDate();$('scheduleScope').value='week';void findGames()};
+  games.onchange=selectMatchup;top.onchange=()=>{apply.disabled=top.disabled||top.value===''};
+  $('scheduleCloseBtn').onclick=()=>dialog.close();dialog.addEventListener('close',()=>controller?.abort());
   apply.onclick=()=>{
-    const teams=eventTeams(events[Number(games.value)]),first=Number(top.value);
-    if(!context||context.board!==board||context.sport!==sport||activeBoardLocked||teams.length!==2||![0,1].includes(first))return;
-    $('teamA').value=teams[first];$('teamB').value=teams[1-first];$('teamAEdge').value='top';
-    $('gameDate').value=date.value;$('scoreGameDate').value=date.value;
-    gameCheck=null;gameCandidates=[];hideGamePicker();saveMatchupEdit();
-    dialog.close();
+    const event=events[Number(games.value)],teams=eventTeams(event),first=Number(top.value);
+    if(!context||context.board!==board||context.sport!==sport||context.revision!==lookupRevision||games.value===''||top.value===''||teams.length!==2||![0,1].includes(first))return;
+    gameLeague=event._league;setMatchupState({teamA:teams[first],teamB:teams[1-first],teamAEdge:'top',gameLeague,matchupUpdated:new Date().toISOString()});
+    $('gameDate').value=localGameDate(event.date);$('scoreGameDate').value=$('gameDate').value;saveMatchupEdit();renderSport();dialog.close();
+    toast('Matchup and game date selected. Your squares and numbers are unchanged.');
   };
+  $('gameLeague').onchange=()=>{gameLeague=$('gameLeague').value;saveMatchupEdit()};
+  $('clearMatchupBtn').onclick=()=>{setMatchupState({});$('gameDate').value='';$('scoreGameDate').value='';saveMatchupEdit();renderGameLeague();toast('Matchup cleared. Choose another game, or use New for a blank board.')};
 }
 
 function wireV4Controls(){
   $('gameTopTeam').onchange=renderGamePlacementLeft;$('shareWinnersBtn').onclick=()=>exportPNG('share');$('saveWinnersBtn').onclick=()=>exportPNG('download');
-  $('checkGameBtn').onclick=checkGame;
-  const handleDateEdit=()=>{gameCandidates=[];hideGamePicker();renderGameCheck();autoSaveCurrent()};
+  $('checkGameBtn').onclick=checkGame;$('toastClose').onclick=()=>$('toast').classList.remove('show');
+  const handleDateEdit=event=>{if(publicToken&&event.target.id==='gameDate')return;const other=event.target.id==='gameDate'?'scoreGameDate':'gameDate';if(!publicToken)$(other).value=event.target.value;invalidateGameLookup();if(!publicToken){matchupUpdated=new Date().toISOString();saveMatchupEdit()}else renderGameCheck()};
   $('scoreGameDate').onchange=handleDateEdit;
   $('gameDate').onchange=handleDateEdit;
   $('gameChoices').onchange=()=>chooseCheckedGame().catch(err=>{$('gameCheckStatus').textContent='Could not check this game: '+err.message});$('useGameBtn').onclick=confirmGamePlacement;
@@ -1973,7 +2021,7 @@ function setState(s,opts={}){
   if(String(s.boardId||s.id||'')!==activeBoardId){hideUsualPicks();gameCandidates=[];hideGamePicker()}
   setMatchupState(s);
   ({sport,sportUpdated}=latestSport(s));
-  gameCheck=sport==='football'?sanitizeGameCheck(s.gameCheck):null;$('scoreGameDate').value=s.scoreGameDate||gameCheck?.requestedDate||'';
+  gameCheck=sport!=='other'?sanitizeGameCheck(s.gameCheck):null;$('scoreGameDate').value=s.scoreGameDate||gameCheck?.requestedDate||'';
   if(validBoardCells(s.board))board=s.board.map(sanitizeCell);
   topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);preserveNumbers=!!s.preserveNumbers||(topNums.length===10&&leftNums.length===10&&!boardFull());
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
@@ -1983,7 +2031,7 @@ function setState(s,opts={}){
     selectionOn=false;dragging=false;
   }else if(activeBoardLocked){selectionOn=false;dragging=false}
   render();hydrateBoardImages();
-  if(activeBoardLocked&&!opts.quiet){status('Board locked — saved picks cannot be changed.');toast('Locked board loaded. View/share only.')}
+  if(activeBoardLocked&&!opts.quiet){status('Squares and numbers locked. Sport, teams and date can still be corrected.');toast('Squares and numbers are locked. You can still choose the sport, matchup and date.')}
 }
 let autoSaveTimer=0;
 function writeAutoSave(){clearTimeout(autoSaveTimer);autoSaveTimer=0;if(publicToken)return;try{localStorage.setItem(AUTO_KEY,JSON.stringify(getState()))}catch(e){try{localStorage.removeItem(AUTO_KEY)}catch(_){}}}
@@ -2271,7 +2319,7 @@ async function verifiedManualSave(){
   try{
     const gameName=effectiveBoardName();
     if(!gameName){saveNamed();return false}
-    try{await checkOnlineBoardName(gameName,activeBoardId,activeShareToken)}
+    try{if(!EDITION.localOnly)await checkOnlineBoardName(gameName,activeBoardId,activeShareToken)}
     catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){status(err.message);toast('Choose a different board name before saving.');return false}}
     if(board!==savingBoard||activeBoardId!==savingId)return false;
     const saved=saveNamed(boardFull());
@@ -2279,7 +2327,7 @@ async function verifiedManualSave(){
     if(!await verifySavedBoard(saved))throw new Error('Saved board could not be read back.');
     const cloudOk=await lastCloudPromise;
     selectionOn=false;dragging=false;render();showShareFor(saved);flashSaveButton();
-    status(cloudOk?'Saved and verified — live board ready.':'Saved and verified on this device. Online sync needs retry.');
+    status(EDITION.localOnly?'Saved and verified on this device.':cloudOk?'Saved and verified — live board ready.':'Saved and verified on this device. Online sync needs retry.');
     toast(cloudOk?'Saved ✓ Verified locally and online.':'Saved ✓ Verified on this device.');
     return true;
   }catch(err){
@@ -2293,6 +2341,7 @@ async function verifiedManualSave(){
 function backendBase(){return DEFAULT_BACKEND}
 function apiUrl(params){const u=new URL(backendBase());Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,String(v)));return u.toString()}
 async function requestBackend(params,body){
+  if(EDITION.localOnly)throw Error('This copy saves on your device. Use the hosted app for shared online boards.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
   try{
     const options={cache:'no-store',redirect:'error',signal:controller.signal};
@@ -2348,8 +2397,8 @@ const cloudUploads=new Map(),verifiedUploadStates=new Map();
 function restoreVerifiedUploadStates(){try{const entries=JSON.parse(localStorage.getItem(EDITION.slug+':verified-uploads-v1')||'[]');for(const pair of entries.slice(-20))if(Array.isArray(pair)&&typeof pair[0]==='string'&&typeof pair[1]==='string'){verifiedUploadStates.set(pair[0],pair[1]);const cells=JSON.parse(pair[1]).at(-1);if(Array.isArray(cells))for(const cell of cells)if(Array.isArray(cell)&&typeof cell[2]==='string'&&cell[2])uploadedPhotoRefs.add(pair[0]+':'+cell[2])}}catch(_){}}
 function rememberVerifiedUpload(token,fingerprint){verifiedUploadStates.delete(token);verifiedUploadStates.set(token,fingerprint);try{localStorage.setItem(EDITION.slug+':verified-uploads-v1',JSON.stringify([...verifiedUploadStates].slice(-20)))}catch(_){}}
 restoreVerifiedUploadStates();
-function uploadFingerprint(s){return JSON.stringify([s.boardId||s.id,s.gameName||'Football',s.eventName||'Football',s.sport||'football',s.sportUpdated||'',Number(s.cost)||0,s.teamA||'',s.teamB||'',s.teamAEdge||'top',s.matchupUpdated||'',s.gameCheck||null,s.scoreGameDate||'',s.gameDate||'',s.topNums||[],s.leftNums||[],!!(s.locked||s.final),s.shareCode||'',(s.board||[]).map(c=>[c.player||'',c.color||'',c.imgRef||'',c.time?tms(c.time):0,!!c.cleared,c.clearedPlayer||''])])}
-function cloudSave(saved){if(!saved)return Promise.resolve(false);const fingerprint=uploadFingerprint(saved),key=saved.shareToken+'|'+fingerprint;if(verifiedUploadStates.get(saved.shareToken)===fingerprint){onlineReadyTokens.add(saved.shareToken);return Promise.resolve(true);}if(cloudUploads.has(key))return cloudUploads.get(key);const run=async()=>{if(onlineReadyTokens.has(saved.shareToken)&&verifiedUploadStates.get(saved.shareToken)===fingerprint)return true;return await cloudSaveNow(saved)};const task=uploadChain.then(run,run);uploadChain=task;cloudUploads.set(key,task);const cleanup=()=>{if(cloudUploads.get(key)===task)cloudUploads.delete(key)};task.then(cleanup,cleanup);return task}
+function uploadFingerprint(s){return JSON.stringify([s.boardId||s.id,s.gameName||'Football',s.eventName||'Football',s.sport||'football',s.sportUpdated||'',Number(s.cost)||0,s.teamA||'',s.teamB||'',s.teamAEdge||'top',s.gameLeague||'',s.matchupUpdated||'',s.gameCheck||null,s.scoreGameDate||'',s.gameDate||'',s.topNums||[],s.leftNums||[],!!(s.locked||s.final),s.shareCode||'',(s.board||[]).map(c=>[c.player||'',c.color||'',c.imgRef||'',c.time?tms(c.time):0,!!c.cleared,c.clearedPlayer||''])])}
+function cloudSave(saved){if(!saved||EDITION.localOnly)return Promise.resolve(false);const fingerprint=uploadFingerprint(saved),key=saved.shareToken+'|'+fingerprint;if(verifiedUploadStates.get(saved.shareToken)===fingerprint){onlineReadyTokens.add(saved.shareToken);return Promise.resolve(true);}if(cloudUploads.has(key))return cloudUploads.get(key);const run=async()=>{if(onlineReadyTokens.has(saved.shareToken)&&verifiedUploadStates.get(saved.shareToken)===fingerprint)return true;return await cloudSaveNow(saved)};const task=uploadChain.then(run,run);uploadChain=task;cloudUploads.set(key,task);const cleanup=()=>{if(cloudUploads.get(key)===task)cloudUploads.delete(key)};task.then(cleanup,cleanup);return task}
 
 async function cloudSaveNow(saved){
   if(!saved)return false;
@@ -2400,6 +2449,7 @@ async function shareHosted(saved){
 }
 // Shows the share card. Never copies or uploads by itself.
 function showShareFor(saved){
+  if(EDITION.localOnly){$('shareCard').style.display='none';return}
   if(!saved)return;const card=$('shareCard');
   $('shareBoardId').textContent=EDITION.creatorAccess?'Share this link with your players':'Share Code: '+(saved.shareCode||'—')+' • Board ID: '+(saved.boardId||saved.id||'—');
   card.dataset.token=saved.shareToken||'';
@@ -2544,7 +2594,7 @@ function persistSavedRecord(saved){const list=getSaved().slice();const idx=list.
 function replaceSavedRecord(saved){const list=getSaved().slice();const idx=list.findIndex(x=>String(x.id||x.boardId)===String(saved.id||saved.boardId));if(idx<0)return false;list[idx]={...list[idx],...saved,updated:new Date().toISOString()};safeStoreSaved(list);return true}
 // Put online changes on the screen without touching what the owner is typing or selecting.
 function applyRemoteToScreen(remote){
-  if(sport==='football'&&normalizeSport(remote.sport)==='football'&&remote.gameCheck&&tms(remote.gameCheck.checkedAt)>tms(gameCheck?.checkedAt)){gameCheck=sanitizeGameCheck(remote.gameCheck);renderGameCheck();autoSaveCurrent()}
+  if(sport!=='other'&&normalizeSport(remote.sport)===sport&&remote.gameCheck&&tms(remote.gameCheck.checkedAt)>tms(gameCheck?.checkedAt)){gameCheck=sanitizeGameCheck(remote.gameCheck);renderGameCheck();autoSaveCurrent()}
   if(activeBoardLocked)return false;
   const cur=getState();const merged=mergeLinkedRemote(cur,remote);
   if(JSON.stringify(merged.board)===JSON.stringify(cur.board)&&!merged.locked&&merged.sport===cur.sport&&merged.sportUpdated===cur.sportUpdated)return false;
@@ -2635,7 +2685,7 @@ async function pollTick(){
   }
   schedulePoll();
 }
-function schedulePoll(){clearTimeout(pollTimer);pollTimer=setTimeout(pollTick,pollDelay)}
+function schedulePoll(){clearTimeout(pollTimer);if(EDITION.localOnly)return;pollTimer=setTimeout(pollTick,pollDelay)}
 function resetPolling(){pollDelay=POLL_MIN;schedulePoll()}
 
 
@@ -2887,7 +2937,7 @@ function drawExportTeam(ctx,team,x,y,width,sport){
   ctx.restore();
 }
 function drawWinnerSummary(ctx,winners,state,x,y,width){
-  if(!winners.length)return;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText('QUARTER WINNERS',x+width/2,y+28);if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}const gap=18,cardWidth=(width-gap)/2;
+  if(!winners.length)return;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}const gap=18,cardWidth=(width-gap)/2;
   winners.forEach((w,i)=>{const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*140;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,122,14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,122,14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';fit(ctx,w.name,cx+cardWidth/2+13,cy+34,cardWidth-72,36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+23,8,0,Math.PI*2);ctx.fill();drawResultMatchup(ctx,state,cx+cardWidth/2,cy+62,cardWidth-32);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+87,cardWidth-32,24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+111,cardWidth-32,19)});ctx.restore();
 }
 function renderGamePlacementLeft(){const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;$('gameLeftTeam').textContent=['0','1'].includes(choice)?teams[1-Number(choice)]||'':'—'}
@@ -2898,7 +2948,7 @@ function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x
 /* ---------- 14. New board ---------- */
 function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has(c.imgRef)){try{URL.revokeObjectURL(blobUrlCache.get(c.imgRef))}catch(e){}blobUrlCache.delete(c.imgRef)}})}
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
-  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';hideGamePicker();hideUsualPicks();usualAsked.clear();
+  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;lookupRevision++;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';hideGamePicker();hideUsualPicks();usualAsked.clear();
   releaseBoardImageUrls();
   reusedLayoutDraft=false;reuseOriginalNumbers=null;
   $('gameDate').value='';
@@ -3439,7 +3489,7 @@ function completePhotoNumberRows(values,glyphs){
 let handwrittenDigitModel=null,handwrittenDigitLoad=null;
 async function loadHandwrittenDigitModel(){
   if(handwrittenDigitModel)return handwrittenDigitModel;if(handwrittenDigitLoad)return handwrittenDigitLoad;
-  handwrittenDigitLoad=(async()=>{const response=await fetch(new URL('handwritten-digits-v1.json',location.protocol==='file:'?LIVE_ROOT+'/':location.href));if(response.ok===false)throw Error('Handwritten number reader could not load.');const model=await response.json();if(model.version!==1||model.hiddenSize!==96)throw Error('Unsupported handwritten number reader.');for(const key of ['w1','b1','w2','b2'])model[key]=new Float32Array(Uint8Array.from(atob(model[key]),c=>c.charCodeAt(0)).buffer);if(model.w1.length!==784*96||model.w2.length!==96*10||model.b1.length!==96||model.b2.length!==10)throw Error('Incomplete handwritten number reader.');return handwrittenDigitModel=model})().catch(err=>{handwrittenDigitLoad=null;throw err});return handwrittenDigitLoad;
+  handwrittenDigitLoad=(async()=>{const response=await fetch(new URL('handwritten-digits-v1.json',location.href));if(response.ok===false)throw Error('Handwritten number reader could not load.');const model=await response.json();if(model.version!==1||model.hiddenSize!==96)throw Error('Unsupported handwritten number reader.');for(const key of ['w1','b1','w2','b2'])model[key]=new Float32Array(Uint8Array.from(atob(model[key]),c=>c.charCodeAt(0)).buffer);if(model.w1.length!==784*96||model.w2.length!==96*10||model.b1.length!==96||model.b2.length!==10)throw Error('Incomplete handwritten number reader.');return handwrittenDigitModel=model})().catch(err=>{handwrittenDigitLoad=null;throw err});return handwrittenDigitLoad;
 }
 function handwrittenDigitProbabilities(glyph,model){
   if(!glyph)return null;const canvas=document.createElement('canvas');canvas.width=canvas.height=28;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,28,28);ctx.drawImage(glyph.canvas,0,0,28,28);const pixels=ctx.getImageData(0,0,28,28).data,input=new Float32Array(784);for(let i=0;i<784;i++)input[i]=1-(pixels[i*4]+pixels[i*4+1]+pixels[i*4+2])/765;
@@ -3581,7 +3631,7 @@ function wirePhotoCalendar(){
     }
   }
   function openCalendar(event,dateField){
-    if(typeof dialog.showModal!=='function'||dialog.open)return;
+    if(dateField.disabled||typeof dialog.showModal!=='function'||dialog.open)return;
     event.preventDefault();input=dateField;
     returnFocus=event.currentTarget;
     const today=new Date(),parts=input.value.split('-');
@@ -3594,7 +3644,7 @@ function wirePhotoCalendar(){
     const nextYear=next.getUTCFullYear();if(nextYear<100||nextYear>9999)return;
     year=nextYear;month=next.getUTCMonth();renderMonth();
   }
-  for(const [id,button] of [['photoGameDate','photoCalendarOpen'],['scheduleDate','scheduleCalendarOpen']]){
+  for(const [id,button] of [['photoGameDate','photoCalendarOpen'],['scheduleDate','scheduleCalendarOpen'],['gameDate','gameCalendarOpen'],['scoreGameDate','scoreCalendarOpen']]){
     const dateField=$(id),open=event=>openCalendar(event,dateField);
     dateField.addEventListener('click',open);$(button).onclick=open;
   }
@@ -3983,8 +4033,8 @@ function wireOwnerControls(){
   guardNumberBox($('cost'),'money');guardNumberBox($('randomQty'),'count');
   $('linkBoardBtn').onclick=linkBoardFromInput;$('linkBoardInput').addEventListener('keydown',e=>{if(e.key==='Enter')linkBoardFromInput()});$('modalSaved').addEventListener('click',onSavedAction);
   ['teamA','teamB'].forEach(id=>$(id).addEventListener('input',saveMatchupEdit));$('teamAEdge').addEventListener('change',saveMatchupEdit);
-  ['gameName','gameDate','cost','playerName','playerColor'].forEach(id=>$(id).addEventListener('input',()=>{
-    if(activeBoardLocked)return;const priorColor=$('playerColor').value;
+  ['gameName','cost','playerName','playerColor'].forEach(id=>$(id).addEventListener('input',()=>{
+    if(activeBoardLocked)return;if(id==='gameName'){invalidateGameLookup();renderGameCheck()}const priorColor=$('playerColor').value;
     if(id==='playerName'){const ex=playerAssignedColor($('playerName').value);if(ex)$('playerColor').value=ex}
     else if(id==='playerColor'){const chosen=$('playerColor').value,name=$('playerName').value.trim(),ex=playerAssignedColor(name),owner=colorAssignedTo(chosen,name);if(ex&&normColor(chosen)!==ex){$('playerColor').value=ex;toast(name+' already has a color. Each player keeps one color.')}else if(owner)toast('That color is already used by '+owner+'. Pick a different color.')}
     updateActiveBadge();if(id==='playerName')renderPlayers();if(id==='playerColor'||priorColor!==$('playerColor').value)renderColorWheel();autoSaveCurrent();if(id==='cost'){const claimed=board.filter(isClaimedCell).length;$('pot').textContent='$'+(claimed*cleanMoney($('cost').value)).toLocaleString()}
@@ -3993,7 +4043,7 @@ function wireOwnerControls(){
 }
 async function boot(){
   const v=$('appVersion');if(v)v.textContent=APP_VERSION;
-  fetch(apiUrl({action:'health',_:Date.now()}),{cache:'no-store',redirect:'error'}).then(r=>r.json()).then(j=>{
+  if(!EDITION.localOnly)fetch(apiUrl({action:'health',_:Date.now()}),{cache:'no-store',redirect:'error'}).then(r=>r.json()).then(j=>{
     const name=j&&j.ok&&j.version?j.version:(j&&(j.appVersion||j.version)?'old backend '+(j.appVersion||j.version):'backend ?');
     if(v){v.textContent=APP_VERSION;v.title='Online service: '+name;}
   }).catch(()=>{if(v)v.title='Online service could not be reached'});
@@ -4019,7 +4069,7 @@ async function boot(){
   schedulePoll();
 }
 boot();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+if(!EDITION.localOnly&&'serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 
 </script>
 </body>
