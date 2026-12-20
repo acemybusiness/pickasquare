@@ -1,0 +1,30 @@
+# Pick A Square v1.9.0 — matchup and phone corrections
+
+The previous portable preview deliberately loaded a locked sample board and intercepted score requests with invented events. It was unsuitable as a working copy. The replacement starts blank, supports normal board editing and local saves, and uses the actual score provider. It contains no synthetic startup board, Next Score button or fake score fetch override.
+
+## Behavior
+
+- Creator-owned boards keep sport, league, team labels and game date editable after squares/numbers lock. Guest setup remains read-only. Changing these details does not alter the board cells or axes. The matching Worker metadata update preserves these edits on completed boards.
+- Clear Matchup removes the teams, dates, game selection and old winner history. A more recent explicit clear cannot be replaced by older remote labels. Late score responses are ignored after the lookup context changes.
+- Calendar buttons work through an in-app calendar on the main date and score-check date as well as photo import and schedule search. Editing either main/check date synchronizes the other for the owner.
+- Find Matchup defaults to the phone-local Monday–Sunday week when no date is entered, or the selected date when one is present. This Week resets the search to the current phone week. The search offers day/week scope, league selection, and an optional filter for the typed team names or both team names present in the board title. Ambiguous games and top/side orientation require an explicit choice.
+- Selecting a schedule result supplies both full team names, the correct league and its actual game date in the phone timezone. Explicit dates support past games. Results use phone-local times; provider-day requests are converted to Eastern time only for ESPN's query boundary.
+- ESPN rejects the tested range query with HTTP 400. The replacement fetches individual provider dates with at most three concurrent requests, caches successful schedule days for 45 seconds, deduplicates game IDs, and refreshes current scores explicitly through Check Game. Defaulting to one league avoids unnecessary all-league requests.
+- Football, basketball, hockey, soccer and baseball have schedule/score adapters. Basketball/other play feeds are sorted by sequence. Football bundles split using explicit conversion details. Unsupported or inconsistent play histories retain prior results with a visible warning; they are never filled by guessing. Soccer own-goal histories lacking cumulative provider scores and inconsistent corrected play snapshots remain examples requiring further provider detail.
+- Toasts appear at the top above the footer, wrap to fit the screen, remain visible for 6.5 seconds and have a dismiss button. An AMB Featured back link is included.
+
+## Working copy and packaging
+
+The standalone working copy is a separate local-only profile with its own storage namespace. Boards save in the browser used to open it. Public online sharing remains a function of the hosted app. No existing live deployment, DNS, creator keys or live boards were changed.
+
+Run `npm ci`, `npm run package:release`, `node scripts/build.mjs editions/pick-a-square-local.json dist/local`, `node scripts/package-release.mjs dist/local/web dist/local-release`, and `node scripts/portable-copy.mjs dist/local-release <output.html>` with Node 24 to reproduce the minified and portable builds.
+
+Editable source and normal builds are retained. The separate release script minifies browser JavaScript/CSS without source maps. This reduces delivery size and readability; browser code remains inspectable. This is a web build; a native Android APK, native compilation and code signing are not included. Existing board ownership checks remain in the server Worker.
+
+## Verification
+
+`TZ=America/New_York npm test` passed, including the newly added finder tests, scoring-history tests, existing feature/board tests, photo alignment/modes/number handling, matchups, player picking, sharing, and two-edition database isolation. Fixture corrections preserve the production behavior: creator editions open foreign boards in guest mode, read operations use the Worker's POST adapter, storage keys use the edition namespace, and a requested single date excludes matches on other dates. Creator-isolation assertions now exercise missing credentials and a second creator being denied save/delete access.
+
+Chrome verified the portable minified copy: calendar selection, schedule selection and automatic date, real archived Seahawks/Rams scoring history (21 changes, including two-point conversions), clearing the labels and score history, and a top-positioned dismissible message. A 390 × 844 iframe rendered the app with no horizontal overflow and a usable calendar. A physical Android content-URL launch has not been independently tested here.
+
+Production remains unchanged. The files are saved on GitHub review PR #1 and in a versioned complete backup.
