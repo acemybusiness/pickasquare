@@ -10,12 +10,14 @@ const {default:bob} = await import(pathToFileURL(resolve(bobDirectory, 'server/i
 const pickOrigin = 'https://pick-a-square.test';
 const bobOrigin = 'https://bobs-square-app.test';
 const pickDb = database(), bobDb = database();
-const slug = 'pick-a-square', bobSlug = 'bobs-square-app';
+const config=JSON.parse(await readFile('editions/pick-a-square.json','utf8'));
+const slug=config.slug,bobSlug='bobs-square-app';
+const ownerKey='a'.repeat(64),foreignKey='c'.repeat(64);
 const pickToken = slug+'_'+'b'.repeat(32);
 const bobToken = bobSlug+'_'+'b'.repeat(32);
 const pickFetch = request => pick.fetch(request, {DB:pickDb});
 const bobFetch = request => bob.fetch(request, {DB:bobDb});
-const p = (path, data, headers) => call(pickFetch, pickOrigin, path, data, headers);
+const p = (path, data, headers) => call(pickFetch,pickOrigin,path,data,{'X-Board-Creator':ownerKey,...headers});
 const b = (path, data, headers) => call(bobFetch, bobOrigin, path, data, headers);
 
 async function call(run, origin, path, data, headers) {
@@ -36,20 +38,23 @@ const newBoard = token => ({
 });
 assert.equal((await p('/api/boards?action=health')).edition, slug);
 assert.equal((await b('/api/boards?action=health')).edition, bobSlug);
+assert.equal((await call(pickFetch,pickOrigin,post,newBoard(pickToken))).error,'CREATOR_ACCESS_REQUIRED');
 const created = await p(post,newBoard(pickToken)); assert.equal(created.ok,true,JSON.stringify(created));
 assert.equal((await b(boardPath('ISOA23'))).error, 'BOARD_NOT_FOUND');
 assert.equal((await b(boardPath(pickToken))).error, 'BOARD_NOT_FOUND');
 assert.equal((await b(post,newBoard(pickToken))).error, 'BOARD_TOKEN_OUTSIDE_EDITION');
 assert.equal((await p(post,newBoard(bobToken))).error, 'BOARD_TOKEN_OUTSIDE_EDITION');
 assert.equal((await b(post,newBoard(bobToken))).ok, true);
+assert.equal((await p(post,newBoard(pickToken),{'X-Board-Creator':foreignKey})).error,'CREATOR_ACCESS_REQUIRED');
+assert.equal((await p(post,{action:'deleteBoard',token:pickToken},{'X-Board-Creator':foreignKey})).error,'CREATOR_ACCESS_REQUIRED');
 const hockey = newBoard(pickToken);
 hockey.board.sport = 'hockey';
 hockey.board.sportUpdated = '2026-12-07T22:00:00.000Z';
 assert.equal((await p(post,hockey)).board.sport,'hockey');
 assert.equal((await p(post,newBoard(pickToken))).board.sport,'hockey');
 assert.equal((await p(post,{...hockey,board:{...hockey.board,sport:'soccer',sportUpdated:'2026-12-07T21:00:00.000Z'}})).board.sport,'hockey');
-assert.equal((await p(boardPath('ISOA23'))).board.shareToken, pickToken);
-assert.equal((await p(boardPath('ISOA23'))).board.sport,'hockey');
+assert.equal((await p(boardPath(config.creatorAccess?pickToken:'ISOA23'))).board.shareToken, pickToken);
+assert.equal((await p(boardPath(config.creatorAccess?pickToken:'ISOA23'))).board.sport,'hockey');
 assert.equal((await b(boardPath('ISOA23'))).board.sport,'football');
 assert.equal((await b(boardPath('ISOA23'))).board.shareToken, bobToken);
 assert.equal((await p(post,newBoard(pickToken),{Origin:bobOrigin})).error,'ORIGIN_NOT_ALLOWED');
@@ -93,7 +98,7 @@ for (const [run, origin, name] of [[pickFetch,pickOrigin,slug],[bobFetch,bobOrig
   assert(sw.includes("url.pathname.startsWith('/api/')"));
 }
 const readConfig = async directory => JSON.parse(await readFile(directory+'/capacitor.config.json','utf8'));
-assert.equal((await readConfig('dist')).appId,'com.samanthasapps.pickasquare');
+assert.equal((await readConfig('dist')).appId,config.androidId);
 assert.equal((await readConfig(bobDirectory)).appId,'com.samanthasapps.bobssquare');
 assert.equal((await p(post,{action:'deleteBoard',token:pickToken})).deleted,true);
 assert.equal((await b(boardPath(bobToken))).ok,true);
