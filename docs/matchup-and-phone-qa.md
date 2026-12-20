@@ -28,3 +28,8 @@ Editable source and normal builds are retained. The separate release script mini
 Chrome verified the portable minified copy: calendar selection, schedule selection and automatic date, real archived Seahawks/Rams scoring history (21 changes, including two-point conversions), clearing the labels and score history, and a top-positioned dismissible message. A 390 × 844 iframe rendered the app with no horizontal overflow and a usable calendar. A physical Android content-URL launch has not been independently tested here.
 
 Production remains unchanged. The files are saved on GitHub review PR #1 and in a versioned complete backup.
+
+
+## v1.9.1
+
+One icon-driven calendar replaces the native/custom duplicates; Check Game uses the main game date. The finder reuses the selected league, date, team aliases and placement instead of requesting them again. Scope uses direct day/week buttons. Phone name entry is aligned beside the sport artwork. Portable packaging embeds unquoted CSS URLs and dynamic artwork/model resources, and its actual downloaded HTML is now included in regression testing. The portable regression verifies all sports art, bundled handwriting data, save/load, image sharing, 25-square completion, locked metadata editing and local deletion without board-server requests; UUID creation also works when randomUUID is unavailable. Prior read-only production deployments remain unchanged.
