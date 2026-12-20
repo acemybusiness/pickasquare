@@ -20,3 +20,8 @@ Preserve scoreChanges, scoreHistoryStatus and scoreHistoryCheckedAt when persona
 - The broader existing features.cjs suite has eighteen failures on both the unchanged main snapshot 9d5b889 and this branch, with identical failure headings. They concern existing guest/Undo/version expectations. The full suite is not green; no production rollout is represented as approved.
 
 The portable preview uses invented players and scores, an isolated local-storage namespace and a synthetic score provider. It is a demonstration of the actual app UI, not a live game or production connection.
+
+
+## Current review build
+
+v1.9.0 supersedes the locked sample preview and adds editable game metadata, phone-local date/week lookup, multi-sport adapters and release packaging. See matchup-and-phone-qa.md for current verification; its full regression run passed after updating obsolete edition and guest-navigation fixtures.
