@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const server=backendHarness('worker/rules.js');
 const board={boardId:'scoring-history-test',shareToken:'TESTTOKEN',gameName:'Scoring history test',sport:'football',teamA:'Rams',teamB:'Chiefs',teamAEdge:'top',board:Array.from({length:100},(_,i)=>({slot:i+1,player:'Player '+i,color:'#123456'})),topNums:[0,1,2,3,4,5,6,7,8,9],leftNums:[0,1,2,3,4,5,6,7,8,9],locked:true,final:true};
 const teams=[{homeAway:'home',team:{name:'Rams'},score:'7',linescores:[]},{homeAway:'away',team:{name:'Chiefs'},score:'3',linescores:[]}];
-const event={id:'1234',name:'Rams vs Chiefs',status:{period:2,type:{detail:'Q2'}},competitions:[{competitors:teams}]};
+const event={date:new Date().toISOString(),id:'1234',name:'Rams vs Chiefs',status:{period:2,type:{detail:'Q2'}},competitions:[{competitors:teams}]};
 let summary={header:{id:'1234',competitions:event.competitions},scoringPlays:[{id:'td',homeScore:6,awayScore:0,period:{number:1},text:'Touchdown'},{id:'xp',homeScore:7,awayScore:0,period:{number:1},text:'Extra point'},{id:'fg',homeScore:7,awayScore:3,period:{number:2},text:'Field goal'}]};
 let fail=false;
 const route=async(url,opts={})=>{
