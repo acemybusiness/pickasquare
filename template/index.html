@@ -3108,6 +3108,17 @@ function cellLooksBlank(ctx){
     }
     return bright<8;
   }
+  // Orange digital squares can resemble yellow highlighter. Names may be
+  // lighter than the background, so preserve bright lettering before the
+  // paper/highlighter test that only measures dark handwriting.
+  let markerPixels=0;for(const value of marker)markerPixels+=value;
+  if(markerPixels/pixels>.65&&median<225){
+    let lightInk=0,centerPixels=0;
+    for(let y=22;y<58;y++)for(let x=10;x<size-10;x++){
+      centerPixels++;if(levels[y*size+x]>Math.max(170,median+40))lightInk++;
+    }
+    if(lightInk>=8&&lightInk<centerPixels*.35)return false;
+  }
   if(saturation/pixels>.28||median<105)return false;
   // A printed border can land slightly inside the crop. Ignore continuous
   // dark edge rules on light paper while still testing the interior for ink.
