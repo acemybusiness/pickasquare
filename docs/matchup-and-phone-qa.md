@@ -33,3 +33,8 @@ Production remains unchanged. The files are saved on GitHub review PR #1 and in 
 ## v1.9.1
 
 One icon-driven calendar replaces the native/custom duplicates; Check Game uses the main game date. The finder reuses the selected league, date, team aliases and placement instead of requesting them again. Scope uses direct day/week buttons. Phone name entry is aligned beside the sport artwork. Portable packaging embeds unquoted CSS URLs and dynamic artwork/model resources, and its actual downloaded HTML is now included in regression testing. The portable regression verifies all sports art, bundled handwriting data, save/load, image sharing, 25-square completion, locked metadata editing and local deletion without board-server requests; UUID creation also works when randomUUID is unavailable. Prior read-only production deployments remain unchanged.
+
+
+## v1.9.2 printed matchup
+
+PNG exports place the top team above its numbered columns and the side team beside its numbered rows. If a sports board has missing teams, PNG and Share PNG ask for the missing labels once, preserve top/side orientation, and remember them with the saved board. Exporting the active saved card uses visible edits even before the autosave timer completes. Existing picks, colors, and original drawn numbers stay intact. Verified the actual portable HTML, PNG layout, saved metadata, and full regression suite using synthetic boards.
