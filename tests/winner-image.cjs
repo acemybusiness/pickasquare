@@ -17,10 +17,11 @@ element.getContext=(...args)=>new Proxy(getExportContext(...args),{
   }
 });
 assert(await e('exportPNG("download",{...getState(),board:emptyBoard()})'));
-for(const label of ['PICK A SQUARE','Winners and Board','RAMS']){
+for(const label of ['PICK A SQUARE','Winners and Board']){
   assert.equal(exportTexts.find(entry=>entry.text===label)?.x,element.width/2);
 }
 assert.equal(exportTexts.find(entry=>entry.text.startsWith('Cost Per Square:'))?.x,element.width/2);
+assert.equal(exportTexts.find(entry=>entry.text==='RAMS')?.x,750+1290/22);
 assert(!exportTexts.some(entry=>entry.text.includes("MATT'S")));
 assert(exportTexts.some(entry=>entry.text==='CHIEFS'));
 assert.equal(exportTexts.filter(entry=>entry.text==='🏈').length,4);
