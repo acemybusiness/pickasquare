@@ -530,6 +530,7 @@ html body #ocrPanel:not(.collapsed){
 #ocrAlignStep[hidden],#ocrReview[hidden]{display:none!important}
 #findMatchupsBtn{display:block;margin:8px auto 0}
 body.playerShareMode #findMatchupsBtn,#findMatchupsBtn[hidden]{display:none}
+#exportMatchupDialog{width:min(450px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}#exportMatchupDialog::backdrop{background:#0009}#exportMatchupDialog label{display:block;margin:14px 0 6px}#exportMatchupDialog input{width:100%;min-width:0;box-sizing:border-box;font-size:18px}.exportMatchupActions{display:flex;gap:10px;margin-top:18px}.exportMatchupActions button{flex:1;min-width:0}
 #scheduleDialog{width:min(450px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}
 #scheduleDialog::backdrop{background:#0009}
 #scheduleDialog h3{margin:0 0 10px}
@@ -1053,6 +1054,11 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
     <button value="100">100 Squares (10×10)</button>
     <button value="cancel" class="secondary">Cancel</button>
   </form>
+</dialog>
+<dialog id="exportMatchupDialog" aria-labelledby="exportMatchupTitle">
+<h3 id="exportMatchupTitle">Teams on the printed board</h3>
+<p>Add the missing teams so the image shows which numbers belong to each team.</p>
+<form id="exportMatchupForm"><label for="exportTopTeam">Above the top numbers</label><input id="exportTopTeam" maxlength="48" required autocomplete="off"><label for="exportSideTeam">Beside the side numbers</label><input id="exportSideTeam" maxlength="48" required autocomplete="off"><div class="exportMatchupActions"><button id="exportMatchupCancel" type="button" class="secondary">Cancel</button><button type="submit" class="gold">Save PNG</button></div></form>
 </dialog>
 <dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
   <h3 id="scheduleTitle" tabindex="-1">Find Matchups</h3><div id="scheduleScopeControls"><input id="scheduleScope" type="hidden" value="week"><button id="scheduleThisWeek" type="button" class="secondary" aria-pressed="true">This Week</button><button id="scheduleDayScope" type="button" class="secondary" aria-pressed="false">Selected Day</button></div>
@@ -2014,7 +2020,7 @@ function wireSchedulePicker(){
 }
 
 function wireV4Controls(){
-  $('gameTopTeam').onchange=renderGamePlacementLeft;$('shareWinnersBtn').onclick=()=>exportPNG('share');$('saveWinnersBtn').onclick=()=>exportPNG('download');
+  $('gameTopTeam').onchange=renderGamePlacementLeft;$('shareWinnersBtn').onclick=()=>requestBoardPNG('share');$('saveWinnersBtn').onclick=()=>requestBoardPNG('download');
   $('checkGameBtn').onclick=checkGame;$('toastClose').onclick=()=>$('toast').classList.remove('show');
   const handleDateEdit=event=>{if(publicToken&&event.target.id==='gameDate')return;const other=event.target.id==='gameDate'?'scoreGameDate':'gameDate';if(!publicToken)$(other).value=event.target.value;invalidateGameLookup();if(!publicToken){matchupUpdated=new Date().toISOString();saveMatchupEdit()}else renderGameCheck();renderDateButtons()};
   $('scoreGameDate').onchange=handleDateEdit;
@@ -2540,7 +2546,7 @@ function deleteBoardImages(rec){
   openSavedDB().then(db=>{const tx=db.transaction(IDB_IMAGE_STORE,'readwrite');const st=tx.objectStore(IDB_IMAGE_STORE);refs.forEach(r=>{if(!stillUsed.has(r))st.delete(r)});tx.oncomplete=tx.onerror=()=>db.close()}).catch(()=>{});
 }
 let exporting=false;
-function exportSaved(id,action='download'){const saved=findSaved(id);return saved?exportPNG(action,saved):Promise.resolve(false)}
+function exportSaved(id,action='download'){const saved=findSaved(id);return saved?requestBoardPNG(action,saved):Promise.resolve(false)}
 
 /* ---------- 12. Linked-board sync (owner side) ---------- */
 function liveStatus(t){const el=$('liveStatus');if(el)el.textContent=t}
@@ -2711,6 +2717,26 @@ function resetPolling(){pollDelay=POLL_MIN;schedulePoll()}
 
 
 /* ---------- 13. PNG export ---------- */
+function requestBoardPNG(action='download',saved=null){
+  const snapshot=structuredClone(saved&&isActiveRecord(saved)?{...saved,...getState()}:saved||getState()),axes=matchupAxes(snapshot);
+  if(normalizeSport(snapshot.sport)==='other'||(axes.top&&axes.left))return exportPNG(action,snapshot);
+  const dialog=$('exportMatchupDialog'),close=()=>{if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open')};
+  $('exportTopTeam').value=axes.top;$('exportSideTeam').value=axes.left;
+  $('exportMatchupCancel').onclick=close;
+  $('exportMatchupForm').onsubmit=async event=>{
+    event.preventDefault();const top=cleanTeamName($('exportTopTeam').value),left=cleanTeamName($('exportSideTeam').value);
+    if(!top||!left)return;
+    const details={teamA:snapshot.teamAEdge==='left'?left:top,teamB:snapshot.teamAEdge==='left'?top:left,teamAEdge:snapshot.teamAEdge==='left'?'left':'top',matchupUpdated:new Date().toISOString()};
+    Object.assign(snapshot,details);close();
+    if(!publicToken){
+      if(!saved||isActiveRecord(snapshot)){setMatchupState(details);saveMatchupEdit();}
+      if(saved){const record=findSaved(saved.id||saved.boardId);if(record){Object.assign(record,details);replaceSavedRecord(record);if(!EDITION.localOnly)cloudSave(record).catch(()=>{});}}
+    }
+    await exportPNG(action,snapshot);
+  };
+  if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');(axes.top?$('exportSideTeam'):$('exportTopTeam')).focus();
+  return Promise.resolve(false);
+}
 async function exportPNG(action='download',saved=null){
   if(document.fonts?.load)await document.fonts.load('700 24px "Square Handwriting"');
   if(exporting){toast('The board image is still being prepared.');return false}
@@ -2799,11 +2825,11 @@ async function exportPNG(action='download',saved=null){
     ctx.save();ctx.textBaseline='middle';ctx.textAlign='center';
     if(axes.top){
       ctx.fillStyle=resultTeamColor(axes.top);
-      drawExportTeam(ctx,axes.top,centerX,y0-teamBand/2,grid-20,exportSport);
+      drawExportTeam(ctx,axes.top,x0+headerUnit+(grid-headerUnit)/2,y0-teamBand/2,grid-headerUnit-20,exportSport);
     }
     if(axes.left){
       ctx.save();ctx.fillStyle=resultTeamColor(axes.left);
-      ctx.translate(x0-teamBand/2,y0+grid/2);ctx.rotate(-Math.PI/2);
+      ctx.translate(x0-teamBand/2,y0+headerUnit+(grid-headerUnit)/2);ctx.rotate(-Math.PI/2);
       drawExportTeam(ctx,axes.left,0,0,grid-20,exportSport);
       ctx.restore();
     }
@@ -4064,7 +4090,7 @@ function wireOwnerControls(){
     if(size===25||size===100)startNewBoard(size);
   });
   $('loadBtn').onclick=()=>{renderModal();$('loadModal').classList.add('show')};$('closeModal').onclick=()=>$('loadModal').classList.remove('show');
-  $('pngBtn').onclick=()=>exportPNG('download');
+  $('pngBtn').onclick=()=>requestBoardPNG('download');
   $('replaceBoardNameBtn').onclick=resolveReplaceSavedName;$('startNewFromNameBtn').onclick=resolveStartNewBoardFromRenamedName;$('cancelRenameBoardBtn').onclick=hideRenameBoardPrompt;
   $('savedList').addEventListener('click',onSavedAction);
   guardNumberBox($('cost'),'money');guardNumberBox($('randomQty'),'count');
