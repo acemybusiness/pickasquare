@@ -38,3 +38,8 @@ One icon-driven calendar replaces the native/custom duplicates; Check Game uses 
 ## v1.9.2 printed matchup
 
 PNG exports place the top team above its numbered columns and the side team beside its numbered rows. If a sports board has missing teams, PNG and Share PNG ask for the missing labels once, preserve top/side orientation, and remember them with the saved board. Exporting the active saved card uses visible edits even before the autosave timer completes. Existing picks, colors, and original drawn numbers stay intact. Verified the actual portable HTML, PNG layout, saved metadata, and full regression suite using synthetic boards.
+
+
+## v1.9.3 photo import occupancy
+
+Orange digital tiles with pale names were being mistaken for empty highlighted paper. Recognize bright center lettering on a mostly highlighted-color background before applying the dark handwriting test. Keep actual empty dark tiles and yellow paper highlighter handling. Synthetic coverage includes short/long names on seven digital colors in PNG and JPEG; private local validation of the supplied original checks all 100 cells through rectification/review, including the formerly omitted cell. No user images or board data are committed.
