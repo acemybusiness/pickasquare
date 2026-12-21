@@ -26,6 +26,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await e('shareSaved(__id)');assert.equal(h.downloads.length,before+3);assert(!w.document.getElementById('exportMatchupDialog').open);
  e("startNewBoard(25);$('gameName').value='Portable Full 25';$('boardSport').value='hockey';switchSport();$('playerName').value='Full QA';$('randomQty').value='25';selectionOn=true;randomFill()");await sleep(100);assert(e('activeBoardLocked'));assert.equal(e('board.length'),25);assert.equal(e('new Set(topNums).size'),10);assert.equal(e('new Set(leftNums).size'),10);assert.equal(w.document.getElementById('boardSport').disabled,false);assert.equal(w.document.getElementById('gameCalendarOpen').disabled,false);assert(await e('verifiedManualSave()'));const completed=e('activeSaved()');assert(completed.locked);assert.equal(requests,0);
  w.confirm=()=>true;w.__completed=completed.id;await e('deleteSaved(__completed)');assert.equal(e('findSaved(__completed)'),undefined);assert.equal(requests,0);
+ // Update an existing local photo board through the shipped minified UI.
+ w.__firstId=saved.id;e("ocrState.review=Array(100).fill(true);$('ocrWorkCanvas').width=1000;$('ocrWorkCanvas').height=1000;$('ocrWorkCanvas').getContext('2d').fillRect(0,0,1000,1000);renderPhotoSaveTargets();choosePhotoSaveTarget(__firstId);$('photoNumberMode').value='generate'");
+ await e('importGridAsImages()');assert.equal(e('getSaved().length'),1);assert.equal(e('activeSaved().id'),saved.id);assert.equal(e('activeSaved().board.filter(c=>c.imgRef).length'),100);assert.equal(requests,0);
  console.log('PASS actual portable HTML: all sports artwork/fonts bundled, one date surface, offline picks/save/load, image sharing and zero board-server requests');
  contexts.forEach(d=>d.window.close());
 })().catch(err=>{console.error(err);contexts.forEach(d=>d.window.close());process.exitCode=1});
