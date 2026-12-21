@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.9.3</title>
-<meta name="app-version" content="v1.9.3">
+<title>Pick A Square — v1.9.4</title>
+<meta name="app-version" content="v1.9.4">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.9.3 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.9.4 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -566,6 +566,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #photoFullBoardNotice:not([hidden]){display:grid;gap:8px;padding:12px;border:1px solid #caa555;border-radius:12px;background:#302617;color:#fff0be}
 #photoMatchupStatus,#photoReviewSummary{color:#f2e8ff}
 
+#photoNumberReadStatus{color:#e7e2ef;font-size:15px;line-height:1.4}#photoNumberPanel label{font-size:16px!important;margin:10px 0 5px!important}#photoNumberPanel canvas{display:block;max-height:44px}#photoNumberPanel details,#photoNumberOptions,#photoGridSettings{margin:10px 0;padding:8px;border:1px solid #87629f;border-radius:10px}#ocrImportImagesBtn{position:sticky;bottom:0;z-index:3;min-height:48px;padding:12px;font-size:18px}#photoGameDetails h4{margin:6px 0}#photoGameDetails label{font-size:16px;margin:6px 0}#photoGameDetails input{font-size:18px;padding:8px;min-height:44px}#photoReadGameBtn{min-height:36px;padding:6px;font-size:14px}#photoSaveDestination{margin-bottom:10px}#photoSaveTarget{width:100%;min-height:44px;font-size:16px}#photoSaveDestination p{margin:4px 0;font-size:13px}#photoSaveDestination:has(select:has(option:checked[value=""])) p{display:none}#photoNumberOptions select{font-size:16px}.photoConfirm{display:flex!important;align-items:center;gap:8px}#ocrImportOptions>p.tiny{display:none}#photoUseExisting{width:100%;min-height:44px;margin:8px 0}#photoNumberCorrections input{font-size:17px;min-height:44px}#photoImportMessage{scroll-margin-bottom:70px}
 #photoImportMessage{color:#ffe5a6;font-size:.9rem;line-height:1.4;margin:8px 0}
 #photoImportMessage:empty{display:none}
 #matchupSetup{display:grid;grid-template-columns:var(--setup-columns);align-items:end;column-gap:var(--setup-gap);row-gap:8px;margin-top:10px}
@@ -1264,22 +1265,25 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 <p class="tiny">Photo picker not opening? <a id="ocrBrowserLink" href="./" target="_blank" rel="noopener">Open Pick A Square in your browser</a>, or paste a copied image here.</p></div>
 <div id="ocrProgress" class="progressText" role="status">Choose a photo, then align the four dots with the corners of the playing squares.</div>
 <div id="ocrReview" hidden>
-  <label for="photoBoardSize">Photo Board Size</label><select id="photoBoardSize"><option value="auto">Auto-detect</option><option value="5">25 Squares (5×5)</option><option value="10">100 Squares (10×10)</option></select>
-  <div id="ocrNumberChoice"><label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select></div>
+  <details id="photoGridSettings"><summary id="photoGridSettingsSummary">Grid settings</summary>  <label for="photoBoardSize">Photo Board Size</label><select id="photoBoardSize"><option value="auto">Auto-detect</option><option value="5">25 Squares (5×5)</option><option value="10">100 Squares (10×10)</option></select>
+</details>
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
   <div id="ocrGridReviewSlot"><div id="ocrReviewGrid" role="group" aria-label="Review the photo squares"></div></div>
-  <div id="ocrReviewActions"><button id="ocrAdjustBtn" type="button" class="secondary">Adjust Grid</button><button id="ocrDetailsBtn" type="button">Board Details</button></div>
+  <div id="ocrReviewActions"><button id="ocrAdjustBtn" type="button" class="secondary">Adjust Grid</button><button id="ocrDetailsBtn" type="button">Continue to Save</button></div>
 </div>
   <div id="ocrImportOptions" role="group" tabindex="-1" aria-label="Save imported board" hidden>
-    <button id="ocrBackToReview" type="button" class="secondary">Back to Square Review</button>
+    <button id="ocrBackToReview" type="button" class="secondary">← Review Squares</button>
     <p id="photoReviewSummary"></p>
     <p class="tiny">Imports keep the original handwriting, names and colors. Open squares stay available for new picks in a handwriting-style font.</p>
-<div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
-<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<div id="photoDateControls"><input id="photoGameDate" type="hidden"><button id="photoCalendarOpen" type="button" class="secondary datePickerButton" aria-haspopup="dialog"><span id="photoDateDisplay">Choose date</span><span aria-hidden="true">📅</span></button></div></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
+<div id="photoSaveDestination"><label for="photoSaveTarget">Save as</label><select id="photoSaveTarget"><option value="">New board</option></select><p class="tiny">Updating replaces the selected board’s squares with this reviewed photo.</p></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
     </div>
+<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<div id="photoDateControls"><input id="photoGameDate" type="hidden"><button id="photoCalendarOpen" type="button" class="secondary datePickerButton" aria-haspopup="dialog"><span id="photoDateDisplay">Choose date</span><span aria-hidden="true">📅</span></button></div></label><button id="photoReadGameBtn" type="button" class="secondary">Read from Photo</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
+<div id="photoNumberPanel" hidden><label>Top numbers · left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label>Side numbers · top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><details id="photoNumberCorrections"><summary>Edit numbers</summary><label for="photoTopNumbers">Top numbers</label><input id="photoTopNumbers" inputmode="numeric"><label for="photoLeftNumbers">Side numbers</label><input id="photoLeftNumbers" inputmode="numeric"><button id="photoReadNumbersBtn" type="button">Read Numbers Again</button></details><label class="photoConfirm"><input id="photoNumbersConfirmed" type="checkbox"> Keep these exact numbers and team positions.</label></div>
+<p id="photoNumberReadStatus" role="status"></p><details id="photoNumberOptions"><summary>Number options</summary>  <div id="ocrNumberChoice"><label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select></div>
+</details>
     <p id="photoFullBoardNotice" hidden>All squares are marked filled. Saving will complete and lock the board. Use Edit Squares if any are open.</p>
     <details id="photoEditSquares">
       <summary id="photoEditSummary">Edit Filled and Open Squares</summary>
@@ -1287,7 +1291,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
       <button id="photoMarkAllOpen" type="button" class="secondary">Mark All Open</button>
       <div id="ocrGridDetailsSlot"></div>
     </details>
-    <div id="photoImportMessage" role="status"></div>
+    <div id="photoImportMessage" role="status"></div><button id="photoUseExisting" type="button" class="secondary" hidden></button>
     <button id="ocrImportImagesBtn" class="good full" type="button">Import &amp; Save Board</button>
   </div>
 </div></dialog>
@@ -1365,7 +1369,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.9.3
+   Pick A Square — v1.9.4
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1374,7 +1378,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.9.3","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.9.4","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -3363,7 +3367,7 @@ function clearOcrState(clearFiles=true){
   photoPixelImage=null;photoPixelCache=null;
   $('photoBoardSize').value='auto';
   ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null,width:10};
-  clearOcrReview();
+  clearOcrReview();$('photoSaveTarget').value='';delete $('photoBoardName').dataset.edited;
   $('ocrScanBtn').disabled=true;
   $('ocrProgress').textContent='Choose a photo, then align the four dots with the corners of the playing squares.';
   const st=$('ocrStageCanvas');st.getContext('2d').clearRect(0,0,st.width,st.height);st.style.display='none';st.classList.remove('hasPhoto');st.classList.remove('dragging');
@@ -3456,8 +3460,8 @@ function showPhotoSquareCounts(){
   $('photoImportMessage').textContent='';
   const summary=ocrState.width+'×'+ocrState.width+' board · '+filled+' filled · '+(total-filled)+' open.';
   $('photoReviewSummary').textContent=summary;
-  $('photoEditSummary').textContent='Edit Squares · '+filled+' filled · '+(total-filled)+' open';
-  $('ocrImportImagesBtn').textContent=full?'Import & Lock Board':'Import & Save Open Board';
+  $('photoEditSummary').textContent='Edit Squares · '+filled+' filled · '+(total-filled)+' open';$('photoGridSettingsSummary').textContent=total+' squares · Grid settings';
+  renderPhotoSaveAction();
   setOcrProgress(summary+(full
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
@@ -3503,7 +3507,7 @@ function scanPhotoSquares(){
     $('ocrAlignStep').hidden=true;
     $('ocrReview').hidden=false;
     if(!$('photoBoardPrice').dataset.edited)$('photoBoardPrice').value=$('cost').value||'5';
-    showPhotoSquareCounts();renderPhotoNumbers();
+    showPhotoSquareCounts();renderPhotoNumbers();renderPhotoSaveTargets();autoReadPhotoNumbers();
     drawOcrStage();
     showPhotoSquareCounts();
     $('ocrPanel').scrollTop=0;
@@ -3795,7 +3799,7 @@ function photoTextLibrary(){
 let numberReadGeneration=0;
 function parseNumberRow(value){const raw=String(value||'').trim(),parts=/^[0-9]{10}$/.test(raw)?raw.split(''):raw.split(/[\s,;|]+/).filter(Boolean);return parts.length===10&&parts.every(x=>/^\d$/.test(x))?safeNums(parts):[]}
 function importedNumberRows(){if($('photoNumberMode').value!=='keep')return null;const top=parseNumberRow($('photoTopNumbers').value),left=parseNumberRow($('photoLeftNumbers').value);return top.length===10&&left.length===10?{top,left}:null}
-function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberMode').value='';$('photoTopNumbers').value='';$('photoLeftNumbers').value='';delete $('photoTopNumbers').dataset.numberSuggestion;delete $('photoLeftNumbers').dataset.numberSuggestion;$('photoNumbersConfirmed').checked=false;$('photoNumberPanel').hidden=true;$('photoNumberReadStatus').textContent='Read the original digits, then check both rows against the photo.';$('photoReadNumbersBtn').disabled=false}
+function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberOptions').open=true;$('photoNumberCorrections').open=false;$('photoNumberMode').value='';$('photoTopNumbers').value='';$('photoLeftNumbers').value='';delete $('photoTopNumbers').dataset.numberSuggestion;delete $('photoLeftNumbers').dataset.numberSuggestion;$('photoNumbersConfirmed').checked=false;$('photoNumberPanel').hidden=true;$('photoNumberReadStatus').textContent='Read the original digits, then check both rows against the photo.';$('photoReadNumbersBtn').disabled=false}
 function projectPhotoPoint(p,u,v){const z=p.g*u+p.h*v+1;return{x:(p.a*u+p.b*v+p.c)/z,y:(p.d*u+p.e*v+p.f)/z}}
 function photoNumberTiles(expanded=false){
   if(!ocrState.img||!ocrState.quad)throw Error('Review the photo grid first.');const projection=photoGridProjection(ocrState.quad);if(!projection)throw Error('Align the playing-area corners first.');
@@ -3804,7 +3808,7 @@ function photoNumberTiles(expanded=false){
     for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+(expanded?.003:.012)+(expanded?.094:.076)*(axis==='top'?x:y)/99,across=(expanded?-.11:-.095)+(expanded?.105:.09)*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x*scaleX),sy=Math.round(p.y*scaleY),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
 }
 function paintPhotoNumberPreviews(rows,wholeTile=false){for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r||wholeTile?0:32,100,r||wholeTile?100:68,i*100,0,100,100))}}
-function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
+function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoNumberPanel').hidden=!keep;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
 
 function photoDigitGlyph(tile,mode){
   const handwritten=mode==='handwriting';
@@ -3852,10 +3856,10 @@ async function readHandwrittenNumberRows(glyphs){
   for(let digit=0;digit<10;digit++){const a=rows[0].indexOf(String(digit)),b=rows[1].indexOf(String(digit)),distance=photoDigitDistance(glyphs[0][a],glyphs[1][b]),pa=probabilities[0][a][digit],pb=probabilities[1][b][digit];if(distance>.48&&Math.min(pa,pb)<.95)return null;if(Math.min(pa,pb)<.15&&(Math.max(pa,pb)<.95||distance>.30))return null}return rows;
 }
 
-async function readPhotoNumbers(){
-  const generation=++numberReadGeneration,button=$('photoReadNumbersBtn');button.disabled=true;$('photoNumbersConfirmed').checked=false;$('photoNumberReadStatus').textContent='Reading both original number rows…';
+async function readPhotoNumbers(automatic=false){
+  const generation=++numberReadGeneration,button=$('photoReadNumbersBtn');button.disabled=true;$('photoNumberReadStatus').textContent='Reading both original number rows…';const previous=$('photoTopNumbers').value+'|'+$('photoLeftNumbers').value;
   try{const rows=photoNumberTiles(),glyphs=rows.map(row=>row.map(photoDigitGlyph));let values=glyphs.map(row=>row.map(photoDigitFontRead)),completed=completePhotoNumberRows(values,glyphs);
-    const valid=row=>parseNumberRow(row.join(' ')).length===10;
+    const valid=row=>parseNumberRow(row.join(' ')).length===10;if(automatic&&glyphs.flat().filter(Boolean).length<18)return;
     if(!completed.every(valid)){try{$('photoNumberReadStatus').textContent='Checking handwritten number shapes…';const handwrittenTiles=photoNumberTiles(true),handwriting=await readHandwrittenNumberRows(handwrittenTiles.map(row=>row.map(tile=>photoDigitGlyph(tile,'handwriting'))));if(generation!==numberReadGeneration)return;if(handwriting){values=handwriting;completed=handwriting;paintPhotoNumberPreviews(handwrittenTiles,true)}}catch(_){/* existing OCR/manual review remains available if the model cannot load */}}
     if(!completed.every(valid)){
       const lib=await photoTextLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'10',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
@@ -3863,8 +3867,8 @@ async function readPhotoNumbers(){
       completed=completePhotoNumberRows(values,glyphs);
       }finally{await worker.terminate()}
     }
-    if(generation!==numberReadGeneration)return;for(let r=0;r<2;r++){const input=$(r?'photoLeftNumbers':'photoTopNumbers');if(!input.value.trim()||input.value===input.dataset.numberSuggestion){input.value=completed[r].join(' ');input.dataset.numberSuggestion=input.value}}const ready=!!importedNumberRows();$('photoNumberReadStatus').textContent=ready?'Both number rows are ready. Compare them with the photo, then confirm once below.':'A few digits need review. Correct the marked ? below; the app will not guess ambiguous numbers.';
-  }catch(err){if(generation===numberReadGeneration)$('photoNumberReadStatus').textContent='Number reading could not finish. You can enter the two original rows. '+err.message}finally{if(generation===numberReadGeneration)button.disabled=false}
+    if(generation!==numberReadGeneration)return;if(automatic&&!completed.every(valid))return;for(let r=0;r<2;r++){const input=$(r?'photoLeftNumbers':'photoTopNumbers');if(!input.value.trim()||input.value===input.dataset.numberSuggestion){input.value=completed[r].join(' ');input.dataset.numberSuggestion=input.value}}if(automatic&&completed.every(valid)&&!$('photoNumberMode').value){$('photoNumberMode').value='keep';renderPhotoNumbers();$('photoNumberOptions').open=false}if(previous!==$('photoTopNumbers').value+'|'+$('photoLeftNumbers').value)$('photoNumbersConfirmed').checked=false;const ready=!!importedNumberRows();$('photoNumberCorrections').open=!ready;$('photoNumberReadStatus').textContent=ready?($('photoNumbersConfirmed').checked?'Original numbers unchanged.':'Original numbers found. Check the two strips and confirm once.'):'A few digits need review. Correct the marked ? below; the app will not guess ambiguous numbers.';
+  }catch(err){if(generation===numberReadGeneration)$('photoNumberReadStatus').textContent='Number reading could not finish. You can enter the two original rows. '+err.message}finally{if(generation===numberReadGeneration){button.disabled=false;if(automatic&&!$('photoNumberMode').value)$('photoNumberReadStatus').textContent='Could not read both number rows automatically. Choose Number options below.'}}
 }
 function detectDigitalPhotoGrid(img){
   const scale=Math.min(1,640/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
@@ -3919,7 +3923,7 @@ function detectStandardDigitalPhotoGrid(img){
   const rows=family(true),cols=family(false);if(!rows||!cols)return null;const x=cols[0]/scale,y=rows[0]/scale,right=cols[10]/scale,bottom=rows[10]/scale,ratio=(right-x)/(bottom-y);if(ratio<.6||ratio>1.65)return null;return[{x,y},{x:right,y},{x:right,y:bottom},{x,y:bottom}];
 }
 function wirePhotoNumbers(){
-  $('photoNumberMode').onchange=()=>{numberReadGeneration++;$('photoReadNumbersBtn').disabled=false;renderPhotoNumbers();if($('photoNumberMode').value==='keep')return readPhotoNumbers()};$('photoReadNumbersBtn').onclick=readPhotoNumbers;
+  $('photoNumberMode').onchange=()=>{numberReadGeneration++;$('photoReadNumbersBtn').disabled=false;renderPhotoNumbers();if($('photoNumberMode').value==='keep')return readPhotoNumbers()};$('photoReadNumbersBtn').onclick=()=>readPhotoNumbers();
   ['photoTopNumbers','photoLeftNumbers'].forEach(id=>$(id).addEventListener('input',()=>{$('photoNumbersConfirmed').checked=false;numberReadGeneration++;$('photoReadNumbersBtn').disabled=false}));
 }
 
@@ -3933,21 +3937,21 @@ function parsePhotoMatchup(topText,leftText,bottomText=''){
   const top=photoTeamsInText(topText),left=photoTeamsInText(leftText),all=[...new Set([...top,...left,...photoTeamsInText(bottomText)])];let topTeam=top.length===1?top[0]:'',leftTeam=left.length===1?left[0]:'';
   if(all.length===2&&topTeam&&!leftTeam)leftTeam=all.find(x=>x!==topTeam)||'';if(all.length===2&&leftTeam&&!topTeam)topTeam=all.find(x=>x!==leftTeam)||'';if(topTeam===leftTeam){topTeam='';leftTeam=''}return{top:topTeam,left:leftTeam,date:photoGameDateInText([topText,leftText,bottomText].join('\n')),candidates:all};
 }
-function resetPhotoMatchup(){photoMatchupGeneration++;photoGameReadBusy=false;const axes=matchupAxes();for(const [id,value]of [['photoTopTeam',axes.top],['photoLeftTeam',axes.left],['photoGameDate',$('scoreGameDate').value||'']]){const el=$(id);el.value=value;el.dataset.photoSource='initial'}$('photoMatchupStatus').textContent='Team labels and a written game date will be read when you review the image.';$('photoReadGameBtn').disabled=false}
+function resetPhotoMatchup(){photoMatchupGeneration++;photoGameReadBusy=false;const axes=matchupAxes();for(const [id,value]of [['photoTopTeam',axes.top],['photoLeftTeam',axes.left],['photoGameDate',$('scoreGameDate').value||'']]){const el=$(id);el.value=value;el.dataset.photoSource=value?'manual':'initial'}$('photoMatchupStatus').textContent='Team labels and a written game date will be read when you review the image.';$('photoReadGameBtn').disabled=false}
 function photoImportMatchup(){const top=cleanTeamName($('photoTopTeam').value),left=cleanTeamName($('photoLeftTeam').value);if(!top&&!left)return matchupState();return{teamA:top,teamB:left,teamAEdge:'top',matchupUpdated:top||left?new Date().toISOString():''}}
 function photoGameLabelCrops(){
   if(!ocrState.img||!ocrState.quad)throw Error('Review the image grid first.');const p=photoGridProjection(ocrState.quad);if(!p)throw Error('Align the playing grid first.');const img=ocrState.img,source=document.createElement('canvas');source.width=img.width;source.height=img.height;const sc=source.getContext('2d');sc.drawImage(img,0,0);const pixels=sc.getImageData(0,0,source.width,source.height).data;
   function crop(u0,v0,u1,v1,width,height,rotate=false){const out=document.createElement('canvas');out.width=width;out.height=height;const ctx=out.getContext('2d'),image=ctx.createImageData(width,height),hist=new Uint32Array(256);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const pos=projectPhotoPoint(p,u0+(u1-u0)*(x+.5)/width,v0+(v1-v0)*(y+.5)/height),sx=Math.round(pos.x),sy=Math.round(pos.y),to=(y*width+x)*4;let lum=255;if(sx>=0&&sy>=0&&sx<source.width&&sy<source.height){const from=(sy*source.width+sx)*4;lum=Math.round(.299*pixels[from]+.587*pixels[from+1]+.114*pixels[from+2])}image.data[to]=image.data[to+1]=image.data[to+2]=lum;image.data[to+3]=255;hist[lum]++}let median=0,n=0;while((n+=hist[median])<width*height/2)median++;if(median<128)for(let i=0;i<image.data.length;i+=4)image.data[i]=image.data[i+1]=image.data[i+2]=255-image.data[i];ctx.putImageData(image,0,0);if(!rotate)return out;const turned=document.createElement('canvas');turned.width=height;turned.height=width;const tc=turned.getContext('2d');tc.translate(height,0);tc.rotate(Math.PI/2);tc.drawImage(out,0,0);return turned}
   return[crop(0,-.32,1,-.075,1200,300),crop(-.22,0,-.10,1,170,1200,true),crop(0,1,1,1.16,1200,190)];
 }
-async function readPhotoGameDetails(){
-  if(!ocrState.review)return false;const generation=++photoMatchupGeneration,button=$('photoReadGameBtn');photoGameReadBusy=true;button.disabled=true;$('photoMatchupStatus').textContent='Reading team labels and game date from the image…';let worker;
+async function readPhotoGameDetails(force=false){
+  if(!ocrState.review)return false;if(!force&&$('photoTopTeam').value.trim()&&$('photoLeftTeam').value.trim()){photoMatchupMessage();return{top:$('photoTopTeam').value,left:$('photoLeftTeam').value,date:$('photoGameDate').value}}const generation=++photoMatchupGeneration,button=$('photoReadGameBtn');photoGameReadBusy=true;button.disabled=true;$('photoMatchupStatus').textContent='Reading team labels and game date from the image…';let worker;
   try{const crops=photoGameLabelCrops(),lib=await photoTextLibrary();if(generation!==photoMatchupGeneration)return false;worker=await lib.createWorker('eng',1);const text=[];for(let i=0;i<crops.length;i++){await worker.setParameters({tessedit_pageseg_mode:i===1?'7':'6',user_defined_dpi:'300'});const result=await worker.recognize(crops[i]);if(generation!==photoMatchupGeneration)return false;text.push(String(result.data?.text||''))}const details=parsePhotoMatchup(...text);
     for(const [id,value]of [['photoTopTeam',details.top],['photoLeftTeam',details.left],['photoGameDate',details.date]]){const el=$(id);if(value&&el.dataset.photoSource!=='manual'){if(el.value!==value)$('photoNumbersConfirmed').checked=false;el.value=value;el.dataset.photoSource='detected'}}
-    $('photoTeamSuggestions').innerHTML=details.candidates.map(t=>'<option value="'+esc(t)+'"></option>').join('');$('photoMatchupStatus').textContent=details.top&&details.left?'Detected Top: '+details.top+' · Left: '+details.left+(details.date?' · '+details.date:'')+'. Check these before importing.':details.candidates.length?'Found '+details.candidates.join(' and ')+'. Choose Top and Left below.':'No clear team labels found. Enter Top and Left below, or choose the game later with Check Game.';renderDateButtons();return details;
-  }catch(err){if(generation===photoMatchupGeneration)$('photoMatchupStatus').textContent='Could not read the team labels. Enter Top and Left below, or use Check Game after importing.';return false}finally{if(worker)await worker.terminate();if(generation===photoMatchupGeneration){button.disabled=false;photoGameReadBusy=false}}
+    $('photoTeamSuggestions').innerHTML=details.candidates.map(t=>'<option value="'+esc(t)+'"></option>').join('');$('photoMatchupStatus').textContent=details.top&&details.left?'Detected Top: '+details.top+' · Left: '+details.left+(details.date?' · '+details.date:'')+'. Check these before importing.':details.candidates.length?'Found '+details.candidates.join(' and ')+'. Choose Top and Left below.':'No clear team labels found. Enter Top and Left below, or choose the game later with Check Game.';photoMatchupMessage();renderDateButtons();return details;
+  }catch(err){if(generation===photoMatchupGeneration)$('photoMatchupStatus').textContent='Could not read the team labels. Enter Top and Left below, or use Check Game after importing.';if(generation===photoMatchupGeneration)photoMatchupMessage();return false}finally{if(worker)await worker.terminate();if(generation===photoMatchupGeneration){button.disabled=false;photoGameReadBusy=false}}
 }
-function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=readPhotoGameDetails}
+function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=()=>readPhotoGameDetails(true)}
 function renderDateButtons(){
   for(const [inputId,displayId,buttonId]of [['gameDate','gameDateDisplay','gameCalendarOpen'],['scheduleDate','scheduleDateDisplay','scheduleCalendarOpen'],['photoGameDate','photoDateDisplay','photoCalendarOpen']]){
     const value=$(inputId)?.value,display=$(displayId),button=$(buttonId);if(!display||!button)continue;
@@ -4016,7 +4020,27 @@ function wirePhotoCalendar(){
 }
 
 
+function autoReadPhotoNumbers(){if(!$('photoNumberMode').value)return readPhotoNumbers(true)}
+function photoMatchupMessage(){const top=cleanTeamName($('photoTopTeam').value),left=cleanTeamName($('photoLeftTeam').value);if(top&&left)$('photoMatchupStatus').textContent='Top: '+top+' · Side: '+left+'. Edit either team here if needed.'}
+function photoSaveTarget(){const id=$('photoSaveTarget').value;return EDITION.localOnly&&id?findSaved(id):null}
+function renderPhotoSaveTargets(){
+ const select=$('photoSaveTarget'),previous=select.value;if(!$('photoBoardName').value&&!$('photoBoardName').dataset.edited&&$('gameName').value.trim()!==sportLabel())$('photoBoardName').value=$('gameName').value.trim();select.replaceChildren(new Option('New board',''));
+ if(EDITION.localOnly)for(const saved of getSaved())select.add(new Option('Update '+(saved.gameName||saved.title),String(saved.id||saved.boardId)));
+ select.value=previous;if(select.selectedIndex<0)select.value='';$('photoSaveDestination').hidden=!EDITION.localOnly;renderPhotoSaveAction();
+}
+function choosePhotoSaveTarget(id){
+ $('photoSaveTarget').value=id||'';const target=photoSaveTarget();$('photoImportMessage').textContent='';
+ if(target){$('photoBoardName').value=target.eventName||target.gameName||'';$('photoBoardPrice').value=target.cost||'0';const axes=matchupAxes(target);if(!$('photoTopTeam').value)$('photoTopTeam').value=axes.top;if(!$('photoLeftTeam').value)$('photoLeftTeam').value=axes.left;if(!$('photoGameDate').value)$('photoGameDate').value=target.gameDate||'';renderDateButtons();photoMatchupMessage()}
+ renderPhotoSaveAction();
+}
+function renderPhotoSaveAction(){
+ const target=photoSaveTarget(),full=ocrState.review?.every(Boolean),name=effectiveBoardName($('photoBoardName').value.trim(),photoImportMatchup());
+ $('ocrImportImagesBtn').textContent=target?'Update '+(target.gameName||target.title):full?'Save Completed Board':'Save Open Board';
+ const duplicate=EDITION.localOnly&&!target&&getSaved().find(s=>boardNameKey(s.gameName||s.title)===boardNameKey(name));
+ $('photoUseExisting').hidden=!duplicate;if(duplicate){$('photoUseExisting').textContent='Update saved “'+(duplicate.gameName||duplicate.title)+'”';$('photoUseExisting').dataset.target=duplicate.id||duplicate.boardId}
+}
 function photoImportError(message,field){
+  if(field==='photoNumberMode')$('photoNumberOptions').open=true;if(field==='photoTopNumbers'||field==='photoLeftNumbers')$('photoNumberCorrections').open=true;
   $('photoImportMessage').textContent=message;
   if(field)$(field).focus();
 }
@@ -4024,6 +4048,8 @@ async function importGridAsImages(){
   const app=$('ocrPanel').closest('.app');
   if(!ocrState.review||app.inert)return;
   if(photoGameReadBusy){photoMatchupGeneration++;photoGameReadBusy=false;$('photoReadGameBtn').disabled=false}
+  const updateTarget=photoSaveTarget();if($('photoSaveTarget').value&&!updateTarget){photoImportError('That board is no longer available. Choose New board.','photoSaveTarget');return}
+  if(updateTarget&&updateTarget.board.length!==ocrState.review.length){photoImportError('The photo and saved board have different sizes. Choose New board.','photoSaveTarget');return}
   const photoEventName=$('photoBoardName').value.trim(),photoMatchup=photoImportMatchup(),photoGameDate=$('photoGameDate').value;
   const name=effectiveBoardName(photoEventName,photoMatchup),cost=$('photoBoardPrice').value.trim();
   if(!name){photoImportError('Enter an Event Name or both teams to import the photo.','photoBoardName');return}
@@ -4041,10 +4067,11 @@ async function importGridAsImages(){
       return;
     }
   }
-  if(getSaved().some(s=>boardNameKey(s.gameName||s.title)===boardNameKey(name))){photoImportError('That board name is already saved. Use a different name.','photoBoardName');return}
+  if(getSaved().some(s=>String(s.boardId||s.id)!==String(updateTarget?.boardId||updateTarget?.id||'')&&boardNameKey(s.gameName||s.title)===boardNameKey(name))){photoImportError('That board name is already saved. Choose Update saved board below, or enter a new name.','photoBoardName');renderPhotoSaveAction();return}
   const photoReview=ocrState.review;
-  try{await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
+  try{if(!updateTarget)await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
   if(ocrState.review!==photoReview||app.inert)return;
+  if(updateTarget&&!findSaved(updateTarget.id||updateTarget.boardId)){photoImportError('That board was removed. Choose New board.','photoSaveTarget');return}
   const finalName=name;
   const reviewed=photoReview.slice(),next=emptyBoard(reviewed.length),width=boardWidth(next);
   const tiles=[];
@@ -4081,12 +4108,14 @@ async function importGridAsImages(){
   }
   try{
     resetCurrentBoard(true,false);
+    if(updateTarget){activeBoardId=updateTarget.boardId||updateTarget.id;activeShareToken=updateTarget.shareToken||''}
     board=next;if(originalNumbers){topNums=originalNumbers.top.slice();leftNums=originalNumbers.left.slice();preserveNumbers=true}
     setMatchupState(photoMatchup);$('gameDate').value=photoGameDate;$('scoreGameDate').value=photoGameDate;$('gameName').value=photoEventName;$('cost').value=String(cleanMoney(cost));
     render();
-    const saved=saveNamed(boardFull());
+    const wasRenameBypass=renameChoiceBypass;let saved;try{renameChoiceBypass=!!updateTarget;saved=saveNamed(boardFull())}finally{renameChoiceBypass=wasRenameBypass}
     writeAutoSave();
     if(!saved||!await verifySavedBoard(saved))throw new Error('Save verification failed');
+    if(updateTarget)deleteBoardImages(updateTarget);
     const online=await cloudSave(saved);
     const filled=reviewed.filter(Boolean).length,open=reviewed.length-filled;
     clearOcrState(true);
@@ -4305,12 +4334,11 @@ function wirePhotoImport(){
     $('ocrPanel').scrollTop=0;
   };
   $('ocrDetailsBtn').onclick=()=>{
-    if(!$('photoNumberMode').value){$('photoNumberMode').focus();return}
     $('ocrReview').hidden=true;
     $('ocrProgress').hidden=true;
     $('ocrImportOptions').hidden=false;
     $('ocrGridDetailsSlot').append($('ocrReviewGrid'));
-    $('photoEditSquares').open=ocrState.review.every(Boolean);
+    $('photoEditSquares').open=false;renderPhotoSaveTargets();
     $('ocrImportOptions').focus({preventScroll:true});
     $('ocrPanel').scrollTop=0;
   };
@@ -4336,6 +4364,10 @@ function wirePhotoImport(){
     }
   });
   $('photoBoardPrice').addEventListener('input',()=>{$('photoBoardPrice').dataset.edited='true'});
+  ['photoBoardName','photoBoardPrice','photoTopTeam','photoLeftTeam','photoGameDate','photoTopNumbers','photoLeftNumbers','photoNumbersConfirmed'].forEach(id=>$(id).addEventListener('input',()=>{$('photoImportMessage').textContent='';if(id==='photoBoardName')$('photoBoardName').dataset.edited='true';renderPhotoSaveAction();if(id==='photoTopTeam'||id==='photoLeftTeam')photoMatchupMessage()}));
+  $('photoSaveTarget').onchange=()=>choosePhotoSaveTarget($('photoSaveTarget').value);
+  $('photoUseExisting').onclick=()=>choosePhotoSaveTarget($('photoUseExisting').dataset.target);
+
   $('photoBoardSize').onchange=()=>{clearOcrReview();scanPhotoSquares()};
   $('ocrReviewGrid').addEventListener('click',e=>{
     const button=e.target.closest('button[data-square]');
