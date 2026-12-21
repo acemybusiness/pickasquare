@@ -43,3 +43,12 @@ PNG exports place the top team above its numbered columns and the side team besi
 ## v1.9.3 photo import occupancy
 
 Orange digital tiles with pale names were being mistaken for empty highlighted paper. Recognize bright center lettering on a mostly highlighted-color background before applying the dark handwriting test. Keep actual empty dark tiles and yellow paper highlighter handling. Synthetic coverage includes short/long names on seven digital colors in PNG and JPEG; private local validation of the supplied original checks all 100 cells through rectification/review, including the formerly omitted cell. No user images or board data are committed.
+
+
+## v1.9.4 shorter photo import and local update
+
+Review squares, then Save/Update: detected grid settings are folded away, original numbers are read automatically when supported, and corrections stay available without showing duplicate number-entry rows. Teams, date, price and event name entered on the board carry into import; a failed label scan does not ask for names already entered. Unchanged re-reads retain the final confirmation; edits to axes or teams invalidate it. Validation clears immediately while editing.
+
+The local edition offers an explicit Update saved board destination and a shortcut for a matching name. Updating preserves the selected record identity instead of creating a duplicate, rejects a photo with a different board size, and saves/verifies the reviewed cells and original axes. The save action remains reachable while scrolling. Hosted/shared records are not eligible for this local replacement flow.
+
+Verification: full existing regressions, dedicated import/update DOM regression, actual portable HTML update/save tests, and a local original-image check of all 100 cells and both axes with ambiguous-digit OCR responses simulated. Browser preview could not reach the execution workspace; no real-phone or live-site verification is claimed. User images and data stay outside the repository and backup source.
