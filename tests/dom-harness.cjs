@@ -9,6 +9,7 @@ const results=[],contexts=[];let current;
 async function test(name,fn){try{await fn();results.push({name,status:'PASS'})}catch(e){results.push({name,status:'FAIL',detail:e.message});console.log('FAIL',name,e.message)}}
 async function setup(publicMode=false){
  const dom=new JSDOM(source,{url:'https://pick-a-square-test.invalid/index.html'+(publicMode?'?board=TESTTOKEN':''),runScripts:'outside-only',pretendToBeVisual:true});contexts.push(dom);const w=dom.window;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
  w.Blob=Blob;w.File=File;w.structuredClone=structuredClone;w.indexedDB=new IDBFactory();w.IDBKeyRange=IDBKeyRange;w.URL.createObjectURL=URL.createObjectURL;w.URL.revokeObjectURL=URL.revokeObjectURL;w.HTMLElement.prototype.scrollIntoView=function(){};w.document.execCommand=()=>false;
  const canvases=new WeakMap();function real(c){let b=canvases.get(c);if(!b){b=createCanvas(c.width||300,c.height||150);canvases.set(c,b)}if(b.width!==c.width)b.width=c.width;if(b.height!==c.height)b.height=c.height;return b}
  w.HTMLCanvasElement.prototype.getContext=function(){const ctx=real(this).getContext('2d');return new Proxy(ctx,{get(t,k){if(k==='drawImage')return (img,...args)=>{if(img instanceof w.HTMLCanvasElement)img=real(img);return t.drawImage(img,...args)};const v=t[k];return typeof v==='function'?v.bind(t):v},set(t,k,v){t[k]=v;return true}})};
