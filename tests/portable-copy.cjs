@@ -16,7 +16,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  e("resetCurrentBoard(false);$('gameName').value='Portable QA';$('playerName').value='QA Player';$('randomQty').value='3';selectionOn=true;randomFill()");
  assert.equal(e('board.filter(isClaimedCell).length'),3);assert(await e('verifiedManualSave()'));const saved=e('activeSaved()');assert(saved);assert.match(w.document.getElementById('savedList').textContent,/Share PNG/);assert.equal(requests,0);
  w.__id=saved.id;e('resetCurrentBoard(false)');assert(await e('loadState(__id)'));assert.equal(e('board.filter(isClaimedCell).length'),3);assert.equal(requests,0);
- const before=h.downloads.length;await e('shareSaved(__id)');assert.equal(h.downloads.length,before+1);assert.equal(requests,0);
+ const before=h.downloads.length;await e('shareSaved(__id)');assert.equal(h.downloads.length,before);assert(w.document.getElementById('exportMatchupDialog').open);
+ e("$('exportTopTeam').value='Rams';$('exportSideTeam').value='Chiefs'");await e("$('exportMatchupForm').onsubmit({preventDefault(){}})");assert.equal(h.downloads.length,before+1);assert.equal(requests,0);
+ assert.equal(e('matchupAxes(findSaved(__id)).top'),'Rams');assert.equal(e('matchupAxes(findSaved(__id)).left'),'Chiefs');
+ await e('shareSaved(__id)');assert.equal(h.downloads.length,before+2);assert(!w.document.getElementById('exportMatchupDialog').open);
+ // Exporting the active saved card must use edits already visible on screen,
+ // including edits still waiting for the autosave timer.
+ e("const stored=findSaved(__id);stored.teamA='';stored.teamB='';replaceSavedRecord(stored);$('teamA').value='Seahawks';$('teamB').value='Rams'");
+ await e('shareSaved(__id)');assert.equal(h.downloads.length,before+3);assert(!w.document.getElementById('exportMatchupDialog').open);
  e("startNewBoard(25);$('gameName').value='Portable Full 25';$('boardSport').value='hockey';switchSport();$('playerName').value='Full QA';$('randomQty').value='25';selectionOn=true;randomFill()");await sleep(100);assert(e('activeBoardLocked'));assert.equal(e('board.length'),25);assert.equal(e('new Set(topNums).size'),10);assert.equal(e('new Set(leftNums).size'),10);assert.equal(w.document.getElementById('boardSport').disabled,false);assert.equal(w.document.getElementById('gameCalendarOpen').disabled,false);assert(await e('verifiedManualSave()'));const completed=e('activeSaved()');assert(completed.locked);assert.equal(requests,0);
  w.confirm=()=>true;w.__completed=completed.id;await e('deleteSaved(__completed)');assert.equal(e('findSaved(__completed)'),undefined);assert.equal(requests,0);
  console.log('PASS actual portable HTML: all sports artwork/fonts bundled, one date surface, offline picks/save/load, image sharing and zero board-server requests');
