@@ -29,6 +29,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  // Update an existing local photo board through the shipped minified UI.
  w.__firstId=saved.id;e("ocrState.review=Array(100).fill(true);$('ocrWorkCanvas').width=1000;$('ocrWorkCanvas').height=1000;$('ocrWorkCanvas').getContext('2d').fillRect(0,0,1000,1000);renderPhotoSaveTargets();choosePhotoSaveTarget(__firstId);$('photoNumberMode').value='generate'");
  await e('importGridAsImages()');assert.equal(e('getSaved().length'),1);assert.equal(e('activeSaved().id'),saved.id);assert.equal(e('activeSaved().board.filter(c=>c.imgRef).length'),100);assert.equal(requests,0);
+ e("startNewBoard(100);$('gameType').value='five-sq';chooseGameType()");assert.equal(e('sport'),'football');assert.match(e("$('gameName').value"),/^5 SQ/);for(let i=0;i<5;i++)w.document.getElementById('fiveSqName'+i).value='Preset QA '+i;
+ assert(await e('fillFiveSq()'));assert.deepEqual(Array.from(e('players().map(p=>p.count)')),[20,20,20,20,20]);assert.equal(w.document.getElementById('pot').textContent,'$100');assert.equal(e('activeSaved().gameType'),'five-sq');assert(w.document.getElementById('scoreChangeHistory').hidden);assert.equal(w.document.querySelectorAll('.quarterResult').length,2);assert.equal(requests,0);
  console.log('PASS actual portable HTML: all sports artwork/fonts bundled, one date surface, offline picks/save/load, image sharing and zero board-server requests');
  contexts.forEach(d=>d.window.close());
 })().catch(err=>{console.error(err);contexts.forEach(d=>d.window.close());process.exitCode=1});
