@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node scripts/regression.mjs && node scripts/build.mjs editions/bobs-square-app.example.json .test-work/bob && node tests/isolation.mjs && npm run test:portable",
+    "test": "npm run build && node scripts/regression.mjs && node scripts/build.mjs editions/bobs-square-app.example.json .test-work/bob && node tests/isolation.mjs && node tests/hardening.mjs && npm run test:portable",
     "package:release": "npm run build && node scripts/package-release.mjs",
     "test:portable": "node scripts/build.mjs editions/pick-a-square-local.json dist/local && node scripts/package-release.mjs dist/local/web dist/local-release && node scripts/portable-copy.mjs dist/local-release dist/portable-test.html && node tests/portable-copy.cjs"
   },
