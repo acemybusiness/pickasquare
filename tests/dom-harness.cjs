@@ -4,11 +4,12 @@ const {IDBFactory,IDBKeyRange}=require('fake-indexeddb');
 const {createCanvas,Image,GlobalFonts}=require('@napi-rs/canvas');
 GlobalFonts.registerFromPath('fonts/Handwriting-Regular.ttf','Square Handwriting');GlobalFonts.registerFromPath('fonts/Handwriting-Bold.ttf','Square Handwriting');
 const fs=require('fs'),assert=require('assert'),vm=require('vm');
-const source=fs.readFileSync('index.html','utf8');
+const source=fs.readFileSync(process.env.PAS_TEST_HTML||'index.html','utf8');
 const results=[],contexts=[];let current;
 async function test(name,fn){try{await fn();results.push({name,status:'PASS'})}catch(e){results.push({name,status:'FAIL',detail:e.message});console.log('FAIL',name,e.message)}}
 async function setup(publicMode=false){
  const dom=new JSDOM(source,{url:'https://pick-a-square-test.invalid/index.html'+(publicMode?'?board=TESTTOKEN':''),runScripts:'outside-only',pretendToBeVisual:true});contexts.push(dom);const w=dom.window;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
  w.Blob=Blob;w.File=File;w.structuredClone=structuredClone;w.indexedDB=new IDBFactory();w.IDBKeyRange=IDBKeyRange;w.URL.createObjectURL=URL.createObjectURL;w.URL.revokeObjectURL=URL.revokeObjectURL;w.HTMLElement.prototype.scrollIntoView=function(){};w.document.execCommand=()=>false;
  const canvases=new WeakMap();function real(c){let b=canvases.get(c);if(!b){b=createCanvas(c.width||300,c.height||150);canvases.set(c,b)}if(b.width!==c.width)b.width=c.width;if(b.height!==c.height)b.height=c.height;return b}
  w.HTMLCanvasElement.prototype.getContext=function(){const ctx=real(this).getContext('2d');return new Proxy(ctx,{get(t,k){if(k==='drawImage')return (img,...args)=>{if(img instanceof w.HTMLCanvasElement)img=real(img);return t.drawImage(img,...args)};const v=t[k];return typeof v==='function'?v.bind(t):v},set(t,k,v){t[k]=v;return true}})};
@@ -25,7 +26,7 @@ async function setup(publicMode=false){
  else if(data.action==='claimSquare'){const r=remote.get(data.token),c=r?.board[data.squareIndex];if(!r)out={ok:false,error:'BOARD_NOT_FOUND'};else if(r.locked||r.final)out={ok:false,error:'board_locked'};else if(c.player||c.imgRef)out={ok:false,error:'SQUARE_TAKEN'};else{r.board[data.squareIndex]={slot:data.squareIndex+1,player:data.playerName,color:data.playerColor,time:Date.now()};out={ok:true}}}
  else out={ok:false,error:'unknown_action'};return {json:async()=>out};};
  const logs=[];w.console={...console,error:(...a)=>logs.push(a.map(String).join(' ')),warn:(...a)=>logs.push(a.map(String).join(' '))};
- let script=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n').replace(/\nboot\(\);/,'\n');vm.runInContext(script,dom.getInternalVMContext());if(!publicMode)await vm.runInContext('boot()',dom.getInternalVMContext());current={w,e:s=>vm.runInContext(s,dom.getInternalVMContext()),remote,requests,downloads,real,logs,dom};return current;
+ let script=[...source.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n').replace(/\bboot\(\);/,'');vm.runInContext(script,dom.getInternalVMContext());if(!publicMode)await vm.runInContext('boot()',dom.getInternalVMContext());current={w,e:s=>vm.runInContext(s,dom.getInternalVMContext()),remote,requests,downloads,real,logs,dom};return current;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 

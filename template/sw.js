@@ -18,6 +18,8 @@ const APP_SHELL = [
   "./fonts/Handwriting-Bold.ttf"
 ];
 
+const SHELL_PATHS=new Set(APP_SHELL.map(path=>new URL(path,self.location.href).pathname));
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -48,7 +50,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   // Board requests stay network-only.
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || !SHELL_PATHS.has(url.pathname)) return;
 
   // Pages (index.html, shared.html, with or without ?board=…): network first, so the newest
   // build always loads when online; fall back to the cached copy of THAT page when offline.
@@ -73,11 +75,12 @@ self.addEventListener("fetch", event => {
   }
 
   // Logo, manifest, sw-cached files: cache first, then network (and keep a copy).
+  const assetKey=new URL(url.pathname,self.location.origin).href;
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache => cache.match(request)).then(cached => cached || fetch(request).then(response => {
+    caches.open(CACHE_NAME).then(cache => cache.match(assetKey)).then(cached => cached || fetch(request).then(response => {
       if (response.ok && response.type === "basic") {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+        caches.open(CACHE_NAME).then(cache => cache.put(assetKey, copy));
       }
       return response;
     }))

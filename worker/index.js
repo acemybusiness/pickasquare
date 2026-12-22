@@ -2,7 +2,7 @@ const rowQuery = `SELECT version, sheet, position, row_data
 FROM board_revision LEFT JOIN board_rows ON 1 = 1
 ORDER BY sheet, position`;
 
-const json = payload => Response.json(payload, { headers: {'Cache-Control':'no-store'} });
+const json = payload => Response.json(payload, { headers: {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'} });
 
 function app(request, sheets, body, claimHash) {
   const {origin, searchParams} = new URL(request.url);
@@ -68,10 +68,16 @@ function tokenInEdition(token) {
 
 async function readRequest(request, origin) {
   if (request.method === 'GET') return null;
-  const text = await request.text();
-  if (text.length > 5_000_000) throw Error('REQUEST_TOO_LARGE');
-  const body = JSON.parse(text);
-  if (!body || typeof body.action !== 'string') throw Error('INVALID_REQUEST');
+  const limit=5_000_000,declared=request.headers.get('Content-Length');
+  if(declared&&(!/^\d+$/.test(declared)||Number(declared)>limit))throw Error('REQUEST_TOO_LARGE');
+  let text='',total=0;
+  const reader=request.body?.getReader(),decoder=new TextDecoder();
+  if(reader)try{
+    while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>limit){void reader.cancel().catch(()=>{});throw Error('REQUEST_TOO_LARGE')}text+=decoder.decode(value,{stream:true})}
+    text+=decoder.decode();
+  }finally{reader.releaseLock()}
+  let body;try{body=JSON.parse(text)}catch{throw Error('INVALID_REQUEST')}
+  if (!body || Array.isArray(body) || typeof body.action !== 'string') throw Error('INVALID_REQUEST');
   if (body.action === 'saveBoard') {
     const board = body.board;
     if (!tokenInEdition(board?.shareToken) || !board.shareToken.startsWith(edition.slug+'_')) {
@@ -143,7 +149,7 @@ function isPagesOrigin(request) {
 }
 
 function pagesHeaders(request) {
-  const headers = new Headers({'Cache-Control':'no-store',Vary:'Origin'});
+  const headers = new Headers({'Cache-Control':'no-store',Vary:'Origin','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
   if (isPagesOrigin(request)) headers.set('Access-Control-Allow-Origin',edition.pagesOrigin);
   return headers;
 }
@@ -174,6 +180,7 @@ async function boardApi(request, env, url) {
   try { body = await readRequest(request, isPagesOrigin(request)?edition.pagesOrigin:url.origin); }
   catch (error) { return json({ok:false,error:error.message}); }
   const action = body?.action ?? url.searchParams.get('action') ?? 'health';
+  if(!['health','ping','board','photoTiles','playerPicks','saveBoard','savePhotoTiles','listBoards','deleteBoard','claimSquare','claimSquares','releaseSquares'].includes(action))return json({ok:false,error:'UNKNOWN_ACTION'});
   const token = body?.token ?? url.searchParams.get('token');
   if (token && !tokenInEdition(token)) return json({ok:false,error:'BOARD_NOT_FOUND'});
   const creator = edition.creatorAccess ? await creatorIdentity(request) : '';
@@ -230,7 +237,7 @@ export default {
     if (!Object.hasOwn(files, file)) return new Response('Page not found', {status:404});
     const {bytes,type} = files[file];
     return new Response(request.method === 'HEAD' ? null : Uint8Array.from(atob(bytes), c=>c.charCodeAt(0)), {
-      headers:{'Content-Type':type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'}
+      headers:{'Content-Type':type,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"object-src 'none'; base-uri 'self'"}
     });
   }
 };

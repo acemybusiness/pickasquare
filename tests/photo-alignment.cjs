@@ -18,6 +18,17 @@ const assert=require('node:assert/strict');
  const detected=[];for(let i=0;i<100;i++){cc.drawImage(canvas,i%10*100,Math.floor(i/10)*100,100,100,0,0,100,100);if(h.e('cellLooksBlank(__cell)'))detected.push(i+1)}
  assert.deepEqual(detected,open);console.log('PASS curved grid preserves all 89 names and 11 open squares');
  cc.fillStyle='#ddd';cc.fillRect(0,0,100,100);cc.strokeStyle='#e6c400';cc.lineWidth=12;cc.beginPath();cc.moveTo(15,0);cc.lineTo(45,100);cc.stroke();assert(h.e('cellLooksBlank(__cell)'));cc.fillStyle='#222';cc.font='22px Arial';cc.fillText('Sam',20,55);assert(!h.e('cellLooksBlank(__cell)'));console.log('PASS yellow marker is ignored while overlaid names remain occupied');
+ // Bright names on orange squares must not be discarded as highlighter.
+ for(const color of ['#ff5c33','#ff6033','#e6a72e','#b15aff','#5555ff','#ff2085','#31ff32']){
+  for(const name of ['Ava','M','Alexandra']){
+   cc.fillStyle=color;cc.fillRect(0,0,100,100);cc.fillStyle='#fff';cc.font='bold 22px Arial';cc.textAlign='center';cc.fillText(name,50,53);
+   for(const format of ['image/png','image/jpeg']){
+    const encoded=await loadImage(cell.toBuffer(format));const sample=createCanvas(100,100),sampleCtx=sample.getContext('2d');sampleCtx.drawImage(encoded,0,0);h.w.__sampleCtx=sampleCtx;
+    assert.equal(h.e('cellLooksBlank(__sampleCtx)'),false,color+' '+name+' '+format);
+   }
+  }
+ }
+ console.log('PASS short and long light names survive orange, gold and other digital fills in PNG and JPEG');
  const standard=createCanvas(800,900),sc=standard.getContext('2d');sc.fillStyle='#888';sc.fillRect(0,0,800,900);sc.fillStyle='#eee';sc.fillRect(60,120,660,700);sc.fillStyle='#b0df83';sc.fillRect(80,160,605,55);sc.fillRect(80,160,55,605);sc.strokeStyle='#222';sc.lineWidth=3;
  for(let i=0;i<=11;i++){sc.beginPath();sc.moveTo(80+i*55,160);sc.lineTo(80+i*55,765);sc.stroke();sc.beginPath();sc.moveTo(80,160+i*55);sc.lineTo(685,160+i*55);sc.stroke()}
  h.w.__standard=standard;const found=Array.from(h.e('detectPrintedPhotoGrid(__standard)'));

@@ -4,7 +4,7 @@ const route=async(url,opts={})=>({json:async()=>opts.body?server.post(JSON.parse
 (async()=>{
  const h=await setup();h.w.fetch=route;
  h.e('$("teamA").value="Rams";$("teamB").value="Chiefs";renderMatchup()');assert.equal(h.w.document.getElementById('boardTopTeam').textContent,'RAMS');assert.equal(h.w.document.getElementById('boardLeftTeam').textContent,'CHIEFS');
- assert.equal(h.w.document.querySelector('#gameDate').type,'date');
+ assert.equal(h.w.document.querySelector('#gameDate').type,'hidden');assert.equal(h.w.document.querySelector('#gameCalendarOpen').getAttribute('aria-haspopup'),'dialog');
  h.e("setMatchupState({teamA:'Cowboys',teamB:'Seahawks',teamAEdge:'left'});$('gameDate').value='2026-12-14'");
  assert.equal(h.e("$('teamALabel').textContent"),'Side Numbers');
  assert.equal(h.e("$('teamBLabel').textContent"),'Top Numbers');
