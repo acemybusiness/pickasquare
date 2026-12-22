@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.11.0</title>
-<meta name="app-version" content="v1.11.0">
+<title>Pick A Square — v1.11.1</title>
+<meta name="app-version" content="v1.11.1">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.11.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.11.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -1374,7 +1374,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.11.0
+   Pick A Square — v1.11.1
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1383,7 +1383,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.11.0","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.11.1","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -2165,7 +2165,7 @@ function scheduleWinnerFit(){requestAnimationFrame(()=>{fitWinnerMatchups();fitB
 window.addEventListener('resize',scheduleWinnerFit);
 if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',scheduleWinnerFit);
 if(document.fonts?.ready)document.fonts.ready.then(scheduleWinnerFit);
-function drawResultMatchup(ctx,state,x,y,width){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=23;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
+function drawResultMatchup(ctx,state,x,y,width,startSize=23){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=startSize;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
 function winnerNameMarkup(w,state){
  const cell=state.board[w.index];if(!cell?.player&&cell?.imgRef){const source=safeImg(board[w.index]?.img||blobUrlCache.get(cell.imgRef));return source?'<img class="winnerPhotoName" src="'+esc(source)+'" alt="Name in the '+esc(w.label)+' winning square">':'<span class="winnerPhotoLoading">Loading winner name from the photo…</span>'}
  return '<i style="background:'+w.color+'"></i>'+esc(w.name);
@@ -3119,8 +3119,11 @@ async function exportPNG(action='download',saved=null){
     if(cell.imgRef&&!cell.img)throw new Error('A photo square is missing on this device. Open this board on the device where the photo was imported.');
     if(cell.img)exportImages.set(cell.img,await loadImage(cell.img));
   }));
+  // Use the same hydrated photo cells for the winner cards and the grid.
+  // Saved records contain refs only; hydration belongs to this export snapshot.
+  snapshot.board=exportBoard;
   const axes=matchupAxes(snapshot),hasTeams=!!(axes.top||axes.left),teamBand=hasTeams?70:0;
-  const winners=quarterResults(snapshot).filter(w=>w.index>=0),winnerHeight=winners.length?Math.ceil(winners.length/2)*140+40:0;
+  const winners=quarterResults(snapshot).filter(w=>w.index>=0),winnerLayout=winnerSummaryLayout(winners,snapshot),winnerHeight=winners.length?Math.ceil(winners.length/2)*winnerLayout.rowHeight+40:0;
   const c=$('exportCanvas'),size=1500,margin=70,header=230+winnerHeight,footer=110,grid=size-margin*2-teamBand;
   const width=boardWidth(exportBoard),digitsPerCell=10/width,headerRatio=width===5?.52:1;
   const unit=grid/(width+headerRatio),headerUnit=unit*headerRatio;
@@ -3337,9 +3340,18 @@ function drawExportTeam(ctx,team,x,y,width,sport){
   }
   ctx.restore();
 }
+function winnerSummaryLayout(winners,state){const photo=winners.some(w=>{const cell=state.board[w.index];return cell?.imgRef&&!cell.player});return{photo,height:photo?512:122,rowHeight:photo?530:140}}
 function drawWinnerSummary(ctx,winners,state,x,y,width,images=new Map()){
-  if(!winners.length)return;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(winnerRuleFor(state)==='every-score'?'SCORE CHANGE WINNERS':winnerRuleFor(state)==='half-final'?'HALFTIME & FINAL':({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}const gap=18,cardWidth=(width-gap)/2;
-  winners.forEach((w,i)=>{const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*140;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,122,14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,122,14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';const winner=state.board[w.index],photo=!winner?.player&&winner?.img?images.get(winner.img):null;if(photo){const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height,display=Math.min(cardWidth-40,180),sourceHeight=Math.min(ph,40*pw/display);ctx.drawImage(photo,0,(ph-sourceHeight)/2,pw,sourceHeight,cx+(cardWidth-display)/2,cy+4,display,40)}else{fit(ctx,winner?.imgRef&&!winner?.player?'Winner photo unavailable':w.name,cx+cardWidth/2+13,cy+34,cardWidth-72,36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+23,8,0,Math.PI*2);ctx.fill()}drawResultMatchup(ctx,state,cx+cardWidth/2,cy+(photo?68:62),cardWidth-32);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+(photo?92:87),cardWidth-32,24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+(photo?114:111),cardWidth-32,19)});ctx.restore();
+ if(!winners.length)return;const layout=winnerSummaryLayout(winners,state),large=layout.photo;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(winnerRuleFor(state)==='every-score'?'SCORE CHANGE WINNERS':winnerRuleFor(state)==='half-final'?'HALFTIME & FINAL':({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);
+ if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}
+ const gap=18,cardWidth=(width-gap)/2;
+ winners.forEach((w,i)=>{
+  const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*layout.rowHeight;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,layout.height,large?32:14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,layout.height,large?32:14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';
+  const winner=state.board[w.index],photo=!winner?.player&&winner?.img?images.get(winner.img):null;
+  if(photo){const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height,display=cardWidth-32,height=240,sourceHeight=Math.min(ph,height*pw/display);ctx.save();round(ctx,cx+16,cy+24,display,height,24,false);ctx.clip();ctx.drawImage(photo,0,(ph-sourceHeight)/2,pw,sourceHeight,cx+16,cy+24,display,height);ctx.restore();ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx+16,cy+24,display,height,24,false);ctx.stroke()}
+  else{fit(ctx,winner?.imgRef&&!winner?.player?'Winner photo unavailable':w.name,cx+cardWidth/2+13,cy+(large?180:34),cardWidth-72,large?104:36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+(large?146:23),8,0,Math.PI*2);ctx.fill()}
+  drawResultMatchup(ctx,state,cx+cardWidth/2,cy+(large?336:62),cardWidth-32,large?48:23);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+(large?426:87),cardWidth-32,large?60:24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+(large?486:111),cardWidth-32,large?42:19);
+ });ctx.restore();
 }
 function renderGamePlacementLeft(){const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;$('gameLeftTeam').textContent=['0','1'].includes(choice)?teams[1-Number(choice)]||'':'—'}
 
