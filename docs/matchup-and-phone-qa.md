@@ -52,3 +52,12 @@ Review squares, then Save/Update: detected grid settings are folded away, origin
 The local edition offers an explicit Update saved board destination and a shortcut for a matching name. Updating preserves the selected record identity instead of creating a duplicate, rejects a photo with a different board size, and saves/verifies the reviewed cells and original axes. The save action remains reachable while scrolling. Hosted/shared records are not eligible for this local replacement flow.
 
 Verification: full existing regressions, dedicated import/update DOM regression, actual portable HTML update/save tests, and a local original-image check of all 100 cells and both axes with ambiguous-digit OCR responses simulated. Browser preview could not reach the execution workspace; no real-phone or live-site verification is claimed. User images and data stay outside the repository and backup source.
+
+
+## v1.10.0 5 SQ preset
+
+New → 5 SQ (or Game Type → 5 SQ) accepts five distinct names, assigns exactly 20 squares each on a 100-square board, spreads each person across every row and column, sets $1 per square for a $100 total, draws the axes once, and verifies the completed save. The game type is remembered with the board; legacy boards named 5 Square are recognized when loaded. Other boards retain standard scoring.
+
+Check Game displays only Halftime (cumulative Q2) and Final (completed game total including overtime). Unfinished games and missing linescores do not produce invented winners. The every-score history is hidden and its extra summary fetch is skipped for 5 SQ. PNG summaries use the same two milestones. Mode metadata is carried through local storage, sharing and backend merges, with stale changes rejected.
+
+Validation: full regression/edition isolation suite, dedicated 5 SQ allocation, saved reload, boundary/OT, pending/missing score, backend metadata and PNG tests, plus the actual bundled portable HTML flow. Tests use synthetic names and events. No live boards or hosting changed.
