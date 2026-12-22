@@ -68,3 +68,12 @@ Validation: full regression/edition isolation suite, dedicated 5 SQ allocation, 
 Result cards show the original winning name image for imported photo squares instead of the row/column placeholder. This uses the saved photo without guessing or OCR and preserves typed-name result cards. Photo winner ribbons sit at the top edge so they do not cover the name. Stronger gold light-up frames identify the winning square, with reduced-motion support. Winner PNGs show the same name image and keep the ribbon above the name on the original grid; name strips retain their aspect ratio.
 
 Validation: full regression suite, dedicated photo winner DOM/native PNG test, synthetic visual PNG inspection, changed-result highlight cleanup, and actual bundled portable HTML tests. Original claims, image references, saved numbers and ownership were not changed.
+
+
+## v1.11.0 configurable winner rules and completed football scoring
+
+Each board offers How are winners chosen?: end of each quarter, halftime plus final, or every score change. 5 SQ defaults to halftime/final but can use another choice. The selected rule persists through saves, imports, layout copies, backend metadata and sharing. Rule changes do not move names or numbers. Only every-score games request and show scoring history; their current winner card shows the latest confirmed change.
+
+Football history combines a touchdown and successful extra point into one 7-point award, confirms a 6-point award after a missed/failed try or a completed game, and keeps successful two-point conversions separate (6 then 8). Field goals and safeties remain distinct. A touchdown awaiting its conversion outcome is provisional and gets no award yet. Missed tries found in non-scoring details resolve the pending touchdown. A blocked-punt touchdown is not confused with a blocked extra point. Duplicate refreshes replace a normalized history rather than creating extra awards. Old split TD/PAT histories require a fresh Check Game before use.
+
+Validation: full regressions, per-board rule and backend/guest persistence, every-score history roundtrips, pending/missed/successful/bundled try fixtures, two-point conversions, field goals, safeties, stale metadata/history guards, and the actual portable HTML flow. Tests use synthetic game data; no live customer boards or hosting changed.
