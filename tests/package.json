@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node batch-games.cjs && node photo-games.cjs && node winner-rules.cjs && node five-sq.cjs && node game-finder.cjs && node score-changes.cjs && node score-change-history.cjs && node features.cjs && node regression.cjs && node photo-alignment.cjs && node photo-modes.cjs && node photo-flow.cjs && node matchup.cjs && node event-name.cjs && node v4.cjs && node numbered-import.cjs && node legacy-game-check.cjs && node number-reader.cjs && node winner-image.cjs && node photo-winners.cjs && node photo-winner-cached-export.cjs && node imported-matchup.cjs && node fast-picks.cjs && node ocr-start.cjs && node handwritten-numbers.cjs && node share-performance.cjs"
+    "test": "node display-safety.cjs && node batch-games.cjs && node photo-games.cjs && node winner-rules.cjs && node five-sq.cjs && node game-finder.cjs && node score-changes.cjs && node score-change-history.cjs && node features.cjs && node regression.cjs && node photo-alignment.cjs && node photo-modes.cjs && node photo-flow.cjs && node matchup.cjs && node event-name.cjs && node v4.cjs && node numbered-import.cjs && node legacy-game-check.cjs && node number-reader.cjs && node winner-image.cjs && node photo-winners.cjs && node photo-winner-cached-export.cjs && node imported-matchup.cjs && node fast-picks.cjs && node ocr-start.cjs && node handwritten-numbers.cjs && node share-performance.cjs"
   },
   "dependencies": {
     "jsdom": "31.0.1",
