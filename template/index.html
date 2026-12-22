@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>@@NAME_HTML@@ — @@VERSION@@</title>
 <meta name="app-version" content="@@VERSION@@">
@@ -1894,7 +1895,7 @@ function renderGameCheck(){
   $('scoreChangeWinners').innerHTML=quarterResults(state,true).map(w=>'<li><strong class="scoreChangeLabel">'+esc(w.label)+'</strong><strong class="scoreChangeScore">'+w.a+' – '+w.b+'</strong>'+(w.index>=0?'<div class="scoreChangeName">'+winnerNameMarkup(w,state)+'</div>':'')+'<small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small><details><summary>Play details</summary><p>'+esc(w.text)+'</p></details></li>').join('');
   scheduleWinnerFit();$('winnerImageActions').hidden=!wins.some(w=>w.index>=0);
   document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
-  for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML='<b>'+tags.map(w=>rule==='every-score'?(w.label.match(/^#\d+/)?.[0]||w.label):w.label).join('/')+'</b>';cell.classList.add('quarterWinner');cell.style.setProperty('--winner-glow',tags[0].color);cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
+  for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');const badgeText=document.createElement('b');badgeText.textContent=tags.map(w=>rule==='every-score'?(w.label.match(/^#\d+/)?.[0]||w.label):w.label).join('/');badge.appendChild(badgeText);cell.classList.add('quarterWinner');cell.style.setProperty('--winner-glow',tags[0].color);cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
   if(!gameCheckBusy){const status=$('gameCheckStatus');if(g){status.innerHTML='<div class="winnerMatchup">'+resultMatchupHtml(state,g.status+(/final/i.test(g.status)?' · Verified through ESPN':''))+'</div>'+(rule==='quarters'&&g.quarters.some(q=>q.label==='Final')?'<small>Q4: regulation · Final: including overtime</small>':'');scheduleWinnerFit()}else status.textContent=gameCheck?'Team or date changed — Check Game again.':'Choose a matchup or tap Check Game. With no date, games for this week on your phone are shown.'}
 
 }
@@ -2341,6 +2342,12 @@ async function migrateOrphanCopies(){
   try{const db=await openSavedDB();await new Promise(res=>{const tx=db.transaction(IDB_STORE,'readwrite');tx.objectStore(IDB_STORE).delete(ORPHAN_KEY);tx.oncomplete=tx.onerror=()=>{db.close();res()}})}catch(e){}
 }
 async function verifySavedBoard(saved){if(!saved)return false;await idbSet(STORE_KEY,getSaved());const verify=await idbGet(STORE_KEY);const hit=Array.isArray(verify)&&verify.find(x=>String(x.boardId||x.id)===String(saved.boardId||saved.id));return !!(hit&&validBoardCells(hit.board)&&hit.board.length===saved.board.length)}
+
+// Verify a multi-game save with one read/write of the full saved-board list.
+async function verifySavedBoards(records){
+ if(!records.length)return false;await idbSet(STORE_KEY,getSaved());const stored=await idbGet(STORE_KEY);if(!Array.isArray(stored))return false;
+ const byId=new Map(stored.map(rec=>[String(rec.boardId||rec.id),rec]));return records.every(rec=>{const hit=byId.get(String(rec.boardId||rec.id));return hit&&validBoardCells(hit.board)&&JSON.stringify(hit)===JSON.stringify(rec)});
+}
 
 /* ---------- 8. Saving ---------- */
 // saveNamed: the single local save. It also starts ONE online sync (kept in lastCloudPromise).
@@ -3194,7 +3201,7 @@ async function createBatchGames(){
   }
   if(!source.transientLayout&&!findSaved(source.id))throw Error('The original board was removed. No new boards were saved.');
   if(!records.length){$('batchStatus').textContent='These games already have boards from this layout.';return false}
-  safeStoreSaved([...records,...getSaved()]);for(const rec of records)if(!await verifySavedBoard(rec))throw Error('Boards were saved locally, but verification did not finish. Check Saved Boards before retrying.');
+  safeStoreSaved([...records,...getSaved()]);if(!await verifySavedBoards(records))throw Error('Boards were saved locally, but verification did not finish. Check Saved Boards before retrying.');
   let online=true;if(!EDITION.localOnly)for(const rec of records)if(!await cloudSave(rec))online=false;
   renderSavedList();renderModal();$('batchGamesDialog').close();$('loadModal').classList.remove('show');toast(records.length+' game boards saved'+(!EDITION.localOnly&&!online?' on this device; online sync needs retry.':'. Find them in Saved Boards.'));return true;
  }catch(err){$('batchStatus').textContent=err.message;return false}finally{batchCreating=false;for(const el of $('batchGamesDialog').querySelectorAll('button,input,select'))el.disabled=false;updateBatchCount()}
