@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.10.0</title>
-<meta name="app-version" content="v1.10.0">
+<title>Pick A Square — v1.10.1</title>
+<meta name="app-version" content="v1.10.1">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.10.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.10.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -1192,6 +1192,8 @@ input[type="hidden"],[hidden]{display:none!important}
 .gameCheckRow{justify-content:space-between;align-items:center}.checkedMatchupSummary{font-size:14px;line-height:1.4}#checkGameBtn{flex:0 0 auto}
 @media(max-width:759px){body:not(.playerShareMode) .combinedTopRow{--player-picker-size:88px!important;display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-height:88px}body:not(.playerShareMode) .combinedTopRow .wheelMiniWrap{width:88px;height:88px;display:flex;align-items:center;justify-content:center}body:not(.playerShareMode) .combinedTopRow .sportPicker{width:88px;height:88px}body:not(.playerShareMode) .combinedTopRow .nameBlock{width:100%;margin:0!important;align-self:center}.combinedTopRow .nameBlock label{display:block;font-size:14px!important;margin:0 0 5px!important}.combinedTopRow #playerName{width:100%;height:46px!important;min-height:46px!important;font-size:18px!important;box-sizing:border-box}.playerEntryRow{display:grid;gap:8px}.combinedPlayerPanel .combinedActionRow{margin-top:0!important}}
 .workingCopyNote{padding:8px 10px;text-align:center;background:#1b102b;color:#fff2bd;font:13px Arial;border-bottom:1px solid #9871bb}@media(max-width:620px){.boardControlPanel #selectToggle{padding-inline:4px!important;font-size:14px!important;letter-spacing:0!important}}
+ .winnerPhotoName{display:block;width:100%;max-width:180px;height:72px;object-fit:cover;object-position:center;margin:0 auto;border:1px solid #d4a64a;border-radius:8px}.winnerPhotoLoading{font-size:16px;line-height:1.3}.cell.hasImage.quarterWinner .quarterBadges{position:absolute;top:2px;left:50%;transform:translateX(-50%);max-width:90%;z-index:5}.cell.hasImage.quarterWinner .quarterBadges b{font-size:clamp(6px,1.6vw,12px)}.cell.quarterWinner{outline:2px solid #fff3a7;outline-offset:-2px;box-shadow:0 0 12px #ffe17a,inset 0 0 10px #fff2ad!important;animation:pasWinnerLights 1.6s ease-in-out infinite alternate}@keyframes pasWinnerLights{from{outline-color:#fff4aa}to{outline-color:#c995ff}}@media(prefers-reduced-motion:reduce){.cell.quarterWinner{animation:none;box-shadow:inset 0 0 12px #fff2ad!important}}
+
 </style>
 <style id="pas-edges">
 /* A single outer width for the header, actions, controls and game. */
@@ -1371,7 +1373,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.10.0
+   Pick A Square — v1.10.1
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1380,7 +1382,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.10.0","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.10.1","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -2137,9 +2139,13 @@ window.addEventListener('resize',scheduleWinnerFit);
 if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',scheduleWinnerFit);
 if(document.fonts?.ready)document.fonts.ready.then(scheduleWinnerFit);
 function drawResultMatchup(ctx,state,x,y,width){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=23;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
+function winnerNameMarkup(w,state){
+ const cell=state.board[w.index];if(!cell?.player&&cell?.imgRef){const source=safeImg(board[w.index]?.img||blobUrlCache.get(cell.imgRef));return source?'<img class="winnerPhotoName" src="'+esc(source)+'" alt="Name in the '+esc(w.label)+' winning square">':'<span class="winnerPhotoLoading">Loading winner name from the photo…</span>'}
+ return '<i style="background:'+w.color+'"></i>'+esc(w.name);
+}
 function renderGameCheck(){
   renderDateButtons();
-  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('scoreChangeHistory').hidden=isFiveSq(state);$('gameCheckStatus').title=g?'ESPN · checked '+new Date(g.checkedAt).toLocaleString():'';$('winnerNumbersNotice').hidden=!(g&&(wins.length||g.scoreChanges.length)&&!(safeNums(state.topNums).length===10&&safeNums(state.leftNums).length===10));$('quarterWinners').innerHTML=wins.filter(w=>w.index>=0).map(w=>'<div class="quarterResult"><div class="winnerName"><i style="background:'+w.color+'"></i>'+esc(w.name)+'</div><div class="winnerMatchup">'+resultMatchupHtml(state)+'</div><div class="winnerScore"><strong>'+esc(w.label)+'</strong> · '+w.a+' – '+w.b+'</div><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
+  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('scoreChangeHistory').hidden=isFiveSq(state);$('gameCheckStatus').title=g?'ESPN · checked '+new Date(g.checkedAt).toLocaleString():'';$('winnerNumbersNotice').hidden=!(g&&(wins.length||g.scoreChanges.length)&&!(safeNums(state.topNums).length===10&&safeNums(state.leftNums).length===10));$('quarterWinners').innerHTML=wins.filter(w=>w.index>=0).map(w=>'<div class="quarterResult"><div class="winnerName">'+winnerNameMarkup(w,state)+'</div><div class="winnerMatchup">'+resultMatchupHtml(state)+'</div><div class="winnerScore"><strong>'+esc(w.label)+'</strong> · '+w.a+' – '+w.b+'</div><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
   if(isFiveSq(state))for(const label of ['Halftime','Final'])if(!wins.some(w=>w.label===label&&w.index>=0)){$('quarterWinners').insertAdjacentHTML('beforeend','<div class="quarterResult"><strong>'+label+'</strong><p>'+(!g?'Check Game to load this result.':wins.some(w=>w.label===label)?'Waiting for board numbers.':/final/i.test(g.status)?'Score unavailable.':label==='Final'?'Waiting for the game to finish.':'Waiting for halftime.')+'</p></div>')}
   if(isFiveSq(state)){const cards=$('quarterWinners');cards.replaceChildren(...Array.from(cards.children).sort((a,b)=>Number(b.textContent.includes('Halftime'))-Number(a.textContent.includes('Halftime'))))}
   $('scoreHistoryStatus').textContent=g?(g.scoreHistoryStatus+(g.scoreHistoryCheckedAt?' · Last checked '+new Date(g.scoreHistoryCheckedAt).toLocaleString():'')):'Check Game to load the scoring history.';
@@ -3137,7 +3143,7 @@ async function exportPNG(action='download',saved=null){
   ctx.strokeStyle='#d4a64a';ctx.lineWidth=7;ctx.beginPath();
   ctx.moveTo(centerX-summaryRuleWidth/2,184);ctx.lineTo(centerX+summaryRuleWidth/2,184);ctx.stroke();
 
-  drawWinnerSummary(ctx,winners,snapshot,x0,200,grid);
+  drawWinnerSummary(ctx,winners,snapshot,x0,200,grid,exportImages);
   const styled=EDITION.neon, accent=SPORTS[exportSport][1];
   const marginColor=styled?'#bd8af0':'#6f7480';
   const headingColors=styled?['#482170','#2d1647','#1c0b2e']:['#152c4b','#05070a','#020306'];
@@ -3217,7 +3223,7 @@ async function exportPNG(action='download',saved=null){
           if(s.player&&!winners.some(w=>w.index===(r-1)*width+col-1)){ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,s.player,x+unit/2,y+unit/2,unit-20,nameSize,"Square Handwriting");ctx.textBaseline='alphabetic'}ctx.shadowBlur=0;
         }
       }
-      if(r>0&&col>0){const tags=winners.filter(w=>w.index===(r-1)*width+col-1).map(w=>w.label);if(tags.length){ctx.save();const metal=ctx.createLinearGradient(x,y,x+unit,y+unit);for(const [stop,color] of [[0,'#fff'],[.12,'#bec5d1'],[.28,'#f5d875'],[.42,'#fffbe5'],[.54,'#9b7330'],[.69,'#e4e8ef'],[.78,'#fff'],[.91,'#d8ad4c'],[1,'#fff3b0']])metal.addColorStop(stop,color);ctx.strokeStyle=metal;ctx.lineWidth=6;ctx.strokeRect(x+4,y+4,unit-8,unit-8);const label=tags.join('/'),name=exportBoard[(r-1)*width+col-1].player;ctx.font='bold 15px Arial';const ribbonWidth=Math.min(unit-16,ctx.measureText(label).width+6),badgeHeight=17,gap=name?5:0,nameHeight=name?nameSize+2:0,stackTop=y+(unit-badgeHeight-gap-nameHeight)/2,rx=x+(unit-ribbonWidth)/2;ctx.fillStyle=metal;ctx.fillRect(rx,stackTop,ribbonWidth,badgeHeight);ctx.fillStyle='#241700';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,label,x+unit/2,stackTop+badgeHeight/2,ribbonWidth-4,15);if(name){ctx.fillStyle=textColor(exportBoard[(r-1)*width+col-1].color);fit(ctx,name,x+unit/2,stackTop+badgeHeight+gap+nameHeight/2,unit-20,nameSize,"Square Handwriting")}ctx.restore()}}
+      if(r>0&&col>0){const tags=winners.filter(w=>w.index===(r-1)*width+col-1).map(w=>w.label);if(tags.length){ctx.save();const metal=ctx.createLinearGradient(x,y,x+unit,y+unit);for(const [stop,color] of [[0,'#fff'],[.12,'#bec5d1'],[.28,'#f5d875'],[.42,'#fffbe5'],[.54,'#9b7330'],[.69,'#e4e8ef'],[.78,'#fff'],[.91,'#d8ad4c'],[1,'#fff3b0']])metal.addColorStop(stop,color);ctx.strokeStyle=metal;ctx.lineWidth=6;ctx.strokeRect(x+4,y+4,unit-8,unit-8);const label=tags.join('/'),name=exportBoard[(r-1)*width+col-1].img?'':exportBoard[(r-1)*width+col-1].player;ctx.font='bold 15px Arial';const ribbonWidth=Math.min(unit-16,ctx.measureText(label).width+6),badgeHeight=17,gap=name?5:0,nameHeight=name?nameSize+2:0,stackTop=exportBoard[(r-1)*width+col-1].img?y+7:y+(unit-badgeHeight-gap-nameHeight)/2,rx=x+(unit-ribbonWidth)/2;ctx.fillStyle=metal;ctx.fillRect(rx,stackTop,ribbonWidth,badgeHeight);ctx.fillStyle='#241700';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,label,x+unit/2,stackTop+badgeHeight/2,ribbonWidth-4,15);if(name){ctx.fillStyle=textColor(exportBoard[(r-1)*width+col-1].color);fit(ctx,name,x+unit/2,stackTop+badgeHeight+gap+nameHeight/2,unit-20,nameSize,"Square Handwriting")}ctx.restore()}}
       ctx.strokeRect(x,y,w,h);
     }
   }
@@ -3304,9 +3310,9 @@ function drawExportTeam(ctx,team,x,y,width,sport){
   }
   ctx.restore();
 }
-function drawWinnerSummary(ctx,winners,state,x,y,width){
+function drawWinnerSummary(ctx,winners,state,x,y,width,images=new Map()){
   if(!winners.length)return;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(isFiveSq(state)?'HALFTIME & FINAL':({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}const gap=18,cardWidth=(width-gap)/2;
-  winners.forEach((w,i)=>{const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*140;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,122,14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,122,14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';fit(ctx,w.name,cx+cardWidth/2+13,cy+34,cardWidth-72,36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+23,8,0,Math.PI*2);ctx.fill();drawResultMatchup(ctx,state,cx+cardWidth/2,cy+62,cardWidth-32);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+87,cardWidth-32,24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+111,cardWidth-32,19)});ctx.restore();
+  winners.forEach((w,i)=>{const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*140;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,122,14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,122,14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';const winner=state.board[w.index],photo=!winner?.player&&winner?.img?images.get(winner.img):null;if(photo){const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height,display=Math.min(cardWidth-40,180),sourceHeight=Math.min(ph,40*pw/display);ctx.drawImage(photo,0,(ph-sourceHeight)/2,pw,sourceHeight,cx+(cardWidth-display)/2,cy+4,display,40)}else{fit(ctx,winner?.imgRef&&!winner?.player?'Winner photo unavailable':w.name,cx+cardWidth/2+13,cy+34,cardWidth-72,36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+23,8,0,Math.PI*2);ctx.fill()}drawResultMatchup(ctx,state,cx+cardWidth/2,cy+(photo?68:62),cardWidth-32);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+(photo?92:87),cardWidth-32,24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+(photo?114:111),cardWidth-32,19)});ctx.restore();
 }
 function renderGamePlacementLeft(){const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;$('gameLeftTeam').textContent=['0','1'].includes(choice)?teams[1-Number(choice)]||'':'—'}
 
