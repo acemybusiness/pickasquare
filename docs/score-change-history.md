@@ -25,3 +25,9 @@ The portable preview uses invented players and scores, an isolated local-storage
 ## Current review build
 
 v1.9.0 supersedes the locked sample preview and adds editable game metadata, phone-local date/week lookup, multi-sport adapters and release packaging. See matchup-and-phone-qa.md for current verification; its full regression run passed after updating obsolete edition and guest-navigation fixtures.
+
+### v1.11.1 — photo winner PNG export
+
+PNG winner cards and the grid now share the same hydrated export snapshot. Saved photo boards retain image references only; export resolves those references without changing saved claims, axis numbers, or the active board. Photo winner cards use larger name images and readable scores to match the live result cards.
+
+The cached-photo regression reproduces the real download controller and an inactive saved-board export with two reference-only photo winners. It checks the rendered name colors, absence of the unavailable placeholder, and unchanged persistent records. The complete regression and portable HTML suites pass.
