@@ -35,3 +35,9 @@ The cached-photo regression reproduces the real download controller and an inact
 ### v1.11.2 — compact score-change history
 
 The score-change history uses three cards per row on phones and larger screens. Each card keeps the existing 16px winner and score type, the colored photo name, the play time, and winning digits. Play descriptions expand on demand so long scoring text does not stretch every card. Halftime/final cards and PNG layout retain their current presentation.
+
+### v1.11.3 — halftime and end-of-game overview
+
+Every-score mode shows Halftime and End of Game winner cards above the three-column scoring history, replacing the repeated last-score card. Pending results have a waiting message. The final card includes overtime and uses the completed game score; every scoring award remains in the history. Checking a completed game now explicitly retains its final total for this mode even if quarter lines are incomplete.
+
+The winner-rule regression verifies both overview scores in an overtime fixture, absence of the repeated last-score label, unchanged scoring history, and unchanged picks and drawn numbers.
