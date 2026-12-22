@@ -41,3 +41,9 @@ The score-change history uses three cards per row on phones and larger screens. 
 Every-score mode shows Halftime and End of Game winner cards above the three-column scoring history, replacing the repeated last-score card. Pending results have a waiting message. The final card includes overtime and uses the completed game score; every scoring award remains in the history. Checking a completed game now explicitly retains its final total for this mode even if quarter lines are incomplete.
 
 The winner-rule regression verifies both overview scores in an overtime fixture, absence of the repeated last-score label, unchanged scoring history, and unchanged picks and drawn numbers.
+
+### v1.11.4 — phone-friendly score-change PNG
+
+Every-score PNG exports use three compact winner cards per row, with one shared team heading and separate readable play, score, and winning-digit lines. Nine scoring results now need three rows instead of five oversized rows. Photo names remain visible and the full board retains its original numbers and claims. Halftime/final exports keep their two-card presentation.
+
+The cached-photo export regression checks all nine scoring cards, name hydration, and the compact 1500 × 2694 image dimensions.
