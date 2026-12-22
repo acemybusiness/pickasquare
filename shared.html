@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Pick A Square — v1.11.4</title>
-<meta name="app-version" content="v1.11.4">
+<title>Pick A Square — v1.11.5</title>
+<meta name="app-version" content="v1.11.5">
 <link rel="icon" type="image/png" href="./app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Square Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* v1.11.4 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* v1.11.5 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -1374,7 +1374,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Pick A Square — v1.11.4
+   Pick A Square — v1.11.5
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1383,7 +1383,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.11.4","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
+const EDITION={"localOnly":false,"scheduleLeagues":{"football":{"nfl":"NFL","college-football":"College Football"},"basketball":{"nba":"NBA","wnba":"WNBA","mens-college-basketball":"Men’s College Basketball","womens-college-basketball":"Women’s College Basketball"},"hockey":{"nhl":"NHL"},"soccer":{"usa.1":"MLS","eng.1":"Premier League","uefa.champions":"UEFA Champions League","esp.1":"La Liga","ger.1":"Bundesliga","ita.1":"Serie A","fra.1":"Ligue 1"},"baseball":{"mlb":"MLB"}},"creatorAccess":true,"slug":"pick-a-square-play","name":"Pick A Square","version":"v1.11.5","origin":"","pagesOrigin":"https://pickasquare.acemybusiness.app","backendOrigin":"https://pick-a-square-play.blaisenangel.chatgpt.site","neon":true,"backdrop":true,"venues":["football","hockey","soccer","basketball","baseball"],"pickers":["football","hockey","soccer","basketball","baseball"]};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY=EDITION.slug+':saved-v1';
@@ -3343,7 +3343,7 @@ function drawExportTeam(ctx,team,x,y,width,sport){
 function winnerSummaryLayout(winners,state){const photo=winners.some(w=>{const cell=state.board[w.index];return cell?.imgRef&&!cell.player});const compact=winnerRuleFor(state)==='every-score';return{photo,compact,columns:compact?3:2,height:compact?300:photo?512:122,rowHeight:compact?318:photo?530:140}}
 function drawWinnerSummary(ctx,winners,state,x,y,width,images=new Map()){
  if(!winners.length)return;const layout=winnerSummaryLayout(winners,state),large=layout.photo;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(winnerRuleFor(state)==='every-score'?'SCORE CHANGE WINNERS':winnerRuleFor(state)==='half-final'?'HALFTIME & FINAL':({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);
- if(layout.compact){drawResultMatchup(ctx,state,x+width/2,y+42,width,18)}else if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}
+ if(!layout.compact&&/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}
  const gap=18,cardWidth=(width-gap*(layout.columns-1))/layout.columns;
  winners.forEach((w,i)=>{
   const cx=x+(i%layout.columns)*(cardWidth+gap),cy=y+46+Math.floor(i/layout.columns)*layout.rowHeight;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,layout.height,large?32:14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,layout.height,large?32:14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';
