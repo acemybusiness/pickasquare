@@ -1878,7 +1878,7 @@ function scheduleWinnerFit(){requestAnimationFrame(()=>{fitWinnerMatchups();fitB
 window.addEventListener('resize',scheduleWinnerFit);
 if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',scheduleWinnerFit);
 if(document.fonts?.ready)document.fonts.ready.then(scheduleWinnerFit);
-function drawResultMatchup(ctx,state,x,y,width){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=23;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
+function drawResultMatchup(ctx,state,x,y,width,startSize=23){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=startSize;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
 function winnerNameMarkup(w,state){
  const cell=state.board[w.index];if(!cell?.player&&cell?.imgRef){const source=safeImg(board[w.index]?.img||blobUrlCache.get(cell.imgRef));return source?'<img class="winnerPhotoName" src="'+esc(source)+'" alt="Name in the '+esc(w.label)+' winning square">':'<span class="winnerPhotoLoading">Loading winner name from the photo…</span>'}
  return '<i style="background:'+w.color+'"></i>'+esc(w.name);
@@ -2832,8 +2832,11 @@ async function exportPNG(action='download',saved=null){
     if(cell.imgRef&&!cell.img)throw new Error('A photo square is missing on this device. Open this board on the device where the photo was imported.');
     if(cell.img)exportImages.set(cell.img,await loadImage(cell.img));
   }));
+  // Use the same hydrated photo cells for the winner cards and the grid.
+  // Saved records contain refs only; hydration belongs to this export snapshot.
+  snapshot.board=exportBoard;
   const axes=matchupAxes(snapshot),hasTeams=!!(axes.top||axes.left),teamBand=hasTeams?70:0;
-  const winners=quarterResults(snapshot).filter(w=>w.index>=0),winnerHeight=winners.length?Math.ceil(winners.length/2)*140+40:0;
+  const winners=quarterResults(snapshot).filter(w=>w.index>=0),winnerLayout=winnerSummaryLayout(winners,snapshot),winnerHeight=winners.length?Math.ceil(winners.length/2)*winnerLayout.rowHeight+40:0;
   const c=$('exportCanvas'),size=1500,margin=70,header=230+winnerHeight,footer=110,grid=size-margin*2-teamBand;
   const width=boardWidth(exportBoard),digitsPerCell=10/width,headerRatio=width===5?.52:1;
   const unit=grid/(width+headerRatio),headerUnit=unit*headerRatio;
@@ -3050,9 +3053,18 @@ function drawExportTeam(ctx,team,x,y,width,sport){
   }
   ctx.restore();
 }
+function winnerSummaryLayout(winners,state){const photo=winners.some(w=>{const cell=state.board[w.index];return cell?.imgRef&&!cell.player});return{photo,height:photo?512:122,rowHeight:photo?530:140}}
 function drawWinnerSummary(ctx,winners,state,x,y,width,images=new Map()){
-  if(!winners.length)return;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(winnerRuleFor(state)==='every-score'?'SCORE CHANGE WINNERS':winnerRuleFor(state)==='half-final'?'HALFTIME & FINAL':({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}const gap=18,cardWidth=(width-gap)/2;
-  winners.forEach((w,i)=>{const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*140;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,122,14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,122,14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';const winner=state.board[w.index],photo=!winner?.player&&winner?.img?images.get(winner.img):null;if(photo){const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height,display=Math.min(cardWidth-40,180),sourceHeight=Math.min(ph,40*pw/display);ctx.drawImage(photo,0,(ph-sourceHeight)/2,pw,sourceHeight,cx+(cardWidth-display)/2,cy+4,display,40)}else{fit(ctx,winner?.imgRef&&!winner?.player?'Winner photo unavailable':w.name,cx+cardWidth/2+13,cy+34,cardWidth-72,36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+23,8,0,Math.PI*2);ctx.fill()}drawResultMatchup(ctx,state,cx+cardWidth/2,cy+(photo?68:62),cardWidth-32);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+(photo?92:87),cardWidth-32,24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+(photo?114:111),cardWidth-32,19)});ctx.restore();
+ if(!winners.length)return;const layout=winnerSummaryLayout(winners,state),large=layout.photo;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText(winnerRuleFor(state)==='every-score'?'SCORE CHANGE WINNERS':winnerRuleFor(state)==='half-final'?'HALFTIME & FINAL':({hockey:'PERIOD WINNERS',soccer:'HALF WINNERS',baseball:'INNING WINNERS'})[state.sport]||'QUARTER WINNERS',x+width/2,y+28);
+ if(/final/i.test(checkedForBoard(state)?.status||'')){ctx.fillStyle='#d8e4f3';ctx.font='bold 12px Arial';ctx.fillText('Final · Verified through ESPN',x+width/2,y+42)}
+ const gap=18,cardWidth=(width-gap)/2;
+ winners.forEach((w,i)=>{
+  const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*layout.rowHeight;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,layout.height,large?32:14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,layout.height,large?32:14,false);ctx.stroke();ctx.textAlign='center';ctx.fillStyle='#fff';
+  const winner=state.board[w.index],photo=!winner?.player&&winner?.img?images.get(winner.img):null;
+  if(photo){const pw=photo.naturalWidth||photo.width,ph=photo.naturalHeight||photo.height,display=cardWidth-32,height=240,sourceHeight=Math.min(ph,height*pw/display);ctx.save();round(ctx,cx+16,cy+24,display,height,24,false);ctx.clip();ctx.drawImage(photo,0,(ph-sourceHeight)/2,pw,sourceHeight,cx+16,cy+24,display,height);ctx.restore();ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx+16,cy+24,display,height,24,false);ctx.stroke()}
+  else{fit(ctx,winner?.imgRef&&!winner?.player?'Winner photo unavailable':w.name,cx+cardWidth/2+13,cy+(large?180:34),cardWidth-72,large?104:36);ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+cardWidth/2-ctx.measureText(w.name).width/2-5,cy+(large?146:23),8,0,Math.PI*2);ctx.fill()}
+  drawResultMatchup(ctx,state,cx+cardWidth/2,cy+(large?336:62),cardWidth-32,large?48:23);ctx.fillStyle='#ffe08b';fit(ctx,w.label+' · '+w.a+' – '+w.b,cx+cardWidth/2,cy+(large?426:87),cardWidth-32,large?60:24);ctx.fillStyle='#d8e4f3';fit(ctx,'Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+(large?486:111),cardWidth-32,large?42:19);
+ });ctx.restore();
 }
 function renderGamePlacementLeft(){const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;$('gameLeftTeam').textContent=['0','1'].includes(choice)?teams[1-Number(choice)]||'':'—'}
 
