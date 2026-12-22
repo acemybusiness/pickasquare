@@ -908,6 +908,7 @@ input[type="hidden"],[hidden]{display:none!important}
  .winnerPhotoName{display:block;width:100%;max-width:180px;height:72px;object-fit:cover;object-position:center;margin:0 auto;border:1px solid #d4a64a;border-radius:8px}.winnerPhotoLoading{font-size:16px;line-height:1.3}.cell.hasImage.quarterWinner .quarterBadges{position:absolute;top:2px;left:50%;transform:translateX(-50%);max-width:90%;z-index:5}.cell.hasImage.quarterWinner .quarterBadges b{font-size:clamp(6px,1.6vw,12px)}.cell.quarterWinner{outline:2px solid #fff3a7;outline-offset:-2px;box-shadow:0 0 12px #ffe17a,inset 0 0 10px #fff2ad!important;animation:pasWinnerLights 1.6s ease-in-out infinite alternate}@keyframes pasWinnerLights{from{outline-color:#fff4aa}to{outline-color:#c995ff}}@media(prefers-reduced-motion:reduce){.cell.quarterWinner{animation:none;box-shadow:inset 0 0 12px #fff2ad!important}}
 
 #scoreChangeWinners .winnerPhotoName{display:block;width:100%;max-width:100px;height:38px;margin:0 auto}#scoreChangeWinners .winnerPhotoLoading{font-size:13px}
+#batchGamesDialog{width:min(450px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #a77ae0;border-radius:18px;background:#181024;color:#fff5dc}#batchGamesDialog::backdrop{background:#0009}#batchGamesDialog label{display:block;margin:10px 0 4px}#batchGamesDialog select{width:100%;min-width:0;font-size:16px;min-height:44px}.batchGame{border:1px solid #8f7945;border-radius:12px;padding:10px;margin:10px 0}.batchPick{display:flex!important;align-items:center;gap:10px}.batchPick input{width:22px;height:22px;flex-shrink:0}#savedList .savedActions .batchBoardButton{grid-column:1/-1!important;white-space:normal!important;font-size:12px!important}#batchGamesDialog .datePickerButton{margin-right:8px}#savedList .savedActions.hasBatch>button:nth-child(4),#savedList .savedActions.hasBatch>button:nth-child(5){grid-column:span 3}
 </style>
 <style id="pas-edges">
 /* A single outer width for the header, actions, controls and game. */
@@ -1069,6 +1070,7 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 <p>Add the missing teams so the image shows which numbers belong to each team.</p>
 <form id="exportMatchupForm"><label for="exportTopTeam">Above the top numbers</label><input id="exportTopTeam" maxlength="48" required autocomplete="off"><label for="exportSideTeam">Beside the side numbers</label><input id="exportSideTeam" maxlength="48" required autocomplete="off"><div class="exportMatchupActions"><button id="exportMatchupCancel" type="button" class="secondary">Cancel</button><button type="submit" class="gold">Save PNG</button></div></form>
 </dialog>
+<dialog id="batchGamesDialog" aria-labelledby="batchTitle"><h3 id="batchTitle">Create Games from This Board</h3><p id="batchSourceName"></p><p class="tiny">Same names, colors and square positions. New numbers for every game. Price and winner rules carry over.</p><label for="batchSport">Sport</label><select id="batchSport"></select><label for="batchLeague">League</label><select id="batchLeague"></select><label for="batchCalendarOpen">Game Date</label><input id="batchDate" type="hidden"><button id="batchCalendarOpen" type="button" class="secondary datePickerButton" aria-haspopup="dialog"><span id="batchDateDisplay">Choose date</span> 📅</button><button id="batchFind" type="button" class="secondary">Find Games</button><p id="batchStatus" role="status"></p><div id="batchGameList"></div><div class="exportMatchupActions"><button id="batchClose" type="button" class="secondary">Cancel</button><button id="batchCreate" type="button" class="gold" disabled>Create Boards</button></div></dialog>
 <dialog id="scheduleDialog" aria-labelledby="scheduleTitle">
   <h3 id="scheduleTitle" tabindex="-1">Find Matchups</h3><div id="scheduleScopeControls"><input id="scheduleScope" type="hidden" value="week"><button id="scheduleThisWeek" type="button" class="secondary" aria-pressed="true">This Week</button><button id="scheduleDayScope" type="button" class="secondary" aria-pressed="false">Selected Day</button></div>
   <label for="scheduleCalendarOpen">Game Date</label><div id="scheduleDateControls"><input id="scheduleDate" type="hidden"><button id="scheduleCalendarOpen" type="button" class="secondary datePickerButton" aria-haspopup="dialog"><span id="scheduleDateDisplay">Choose date</span><span aria-hidden="true">📅</span></button></div>
@@ -2255,8 +2257,8 @@ function makeSaveId(state,list){
   });
   return base+'_'+(highest+1);
 }
-function makeShareToken(){
-  if(activeShareToken)return activeShareToken;
+function makeShareToken(fresh=false){
+  if(activeShareToken&&!fresh)return activeShareToken;
   return EDITION.slug+'_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
 }
 function makeShareCode(list){
@@ -2565,13 +2567,13 @@ function savedCardHtml(s,inModal){
     ?`<button data-act="load" data-id="${id}">Load This Board</button><button class="secondary" data-act="share" data-id="${id}">${shareLabel}</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`
     :`<button data-act="load" data-id="${id}">Load</button><button class="secondary" data-act="share" data-id="${id}">${shareLabel}</button><button class="secondary" data-act="png" data-id="${id}">PNG</button><button class="danger" data-act="delete" data-id="${id}">Delete</button>`;
   const reuse=!s.viewerCopy&&validBoardCells(s.board)&&s.board.some(isClaimedCell)?`<button class="secondary" type="button" data-act="reuse" data-id="${id}">Reuse Layout</button>`: '';
-  return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions${reuse?' hasReuse':''}">${btns}${reuse}</div></div>`;
+  return `<div class="savedCard"><div class="savedTitleLine"><strong class="savedBoardName">${esc(s.title||s.gameName||'Untitled Board')}</strong>${EDITION.creatorAccess?'':`<span class="shareCodeLine">Share Code: <b>${esc(s.shareCode||'—')}</b></span>`}</div><span class="tiny">${meta}</span><div class="savedActions${reuse?' hasReuse':''}${canBatchBoard(s)?' hasBatch':''}">${btns}${reuse}${canBatchBoard(s)?`<button class="secondary batchBoardButton" type="button" data-act="batch" data-id="${id}">Create Games from This Board</button>`:""}</div></div>`;
 }
 function renderSavedList(){const list=getSaved();$('savedList').innerHTML=list.length?list.map(s=>savedCardHtml(s,false)).join(''):'<p class="tiny">No saved boards yet.</p>'}
 function renderModal(){const list=getSaved();$('modalSaved').innerHTML=list.length?list.map(s=>savedCardHtml(s,true)).join(''):'<p>No saved boards yet.</p>'}
 function onSavedAction(e){
   const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id;
-  ({load:loadState,share:shareSaved,png:exportSaved,delete:deleteSaved,reuse:reuseBoardLayout})[b.dataset.act]?.(id);
+  ({load:loadState,share:shareSaved,png:exportSaved,delete:deleteSaved,reuse:reuseBoardLayout,batch:openBatchGames})[b.dataset.act]?.(id);
 }
 // Load: refresh from the live board first (picks made by others), then open it.
 async function loadState(id){
@@ -3154,6 +3156,50 @@ async function reuseBoardLayout(id){
     console.error('Layout reuse failed',err);
     toast('Could not copy this layout. The original board is still saved.');
   }finally{layoutCopyBusy=false}
+}
+
+// Create independent games from a completed saved layout without changing the source.
+let batchSource=null,batchEvents=[],batchController=null,batchRevision=0,batchCreating=false;
+function batchLeagues(){const s=$('batchSport').value;$('batchLeague').replaceChildren(...Object.entries(EDITION.scheduleLeagues[s]||{}).map(([id,name])=>new Option(name,id)))}
+function canBatchBoard(s){return !publicToken&&s&&!s.viewerCopy&&validBoardCells(s.board)&&s.board.every(isClaimedCell)}
+async function openBatchGames(id){
+ const source=findSaved(id);if(!canBatchBoard(source))return;
+ batchSource=structuredClone(source);$('batchSport').replaceChildren(...Object.keys(EDITION.scheduleLeagues).map(s=>new Option(SPORTS[s]?.[0]||s,s)));$('batchSport').value=EDITION.scheduleLeagues[source.sport]?source.sport:'football';batchLeagues();if(EDITION.scheduleLeagues[$('batchSport').value]?.[source.gameLeague])$('batchLeague').value=source.gameLeague;
+ $('batchDate').value=localGameDate();$('batchSourceName').textContent=source.gameName||source.title||'Completed board';renderDateButtons();$('batchGamesDialog').showModal();await findBatchGames();
+}
+async function findBatchGames(){
+ if(batchCreating)return;const revision=++batchRevision;batchController?.abort();batchController=new AbortController();batchEvents=[];$('batchGameList').replaceChildren();$('batchCreate').disabled=true;$('batchStatus').textContent='Finding games…';
+ const s=$('batchSport').value,league=$('batchLeague').value,date=$('batchDate').value;
+ try{
+  if(!date)throw Error('Choose a game date.');const events=await fetchScoreEvents(s,league,{start:date,end:date},{signal:batchController.signal});if(revision!==batchRevision||!$('batchGamesDialog').open)return;batchEvents=events;
+  $('batchGameList').innerHTML=events.map((event,i)=>{const teams=eventTeams(event),time=new Date(event.date).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return '<div class="batchGame"><label class="batchPick"><input type="checkbox" data-batch="'+i+'" checked><strong>'+esc(teams.join(' vs '))+'</strong></label><small>'+esc(time)+'</small><label>Team on top<select data-top="'+i+'"><option value="0">'+esc(teams[0])+'</option><option value="1">'+esc(teams[1])+'</option></select></label></div>'}).join('');$('batchStatus').textContent=events.length?events.length+' games found. All selected; uncheck any you do not want.':'No games found on this date. Choose another date, sport, or league.';updateBatchCount();
+ }catch(err){if(revision===batchRevision&&err.name!=='AbortError')$('batchStatus').textContent='Could not load games: '+err.message}
+}
+function updateBatchCount(){const count=$('batchGameList').querySelectorAll('input:checked').length;$('batchCreate').disabled=!count||batchCreating;$('batchCreate').textContent='Create '+count+' Board'+(count===1?'':'s')}
+async function createBatchGames(){
+ if(batchCreating||!canBatchBoard(batchSource))return false;
+ const selections=Array.from($('batchGameList').querySelectorAll('input:checked')).map(el=>({event:batchEvents[Number(el.dataset.batch)],top:Number($('batchGameList').querySelector('[data-top="'+el.dataset.batch+'"]').value)}));if(!selections.length)return false;
+ batchCreating=true;for(const el of $('batchGamesDialog').querySelectorAll('button,input,select'))el.disabled=true;$('batchStatus').textContent='Creating and saving your boards…';
+ try{
+  const source=batchSource,sourceId=String(source.boardId||source.id),s=$('batchSport').value,league=$('batchLeague').value,date=$('batchDate').value,refs=[...new Set(source.board.map(c=>c.imgRef).filter(Boolean))];let blobs=await readPhotoBlobs(refs);
+  if(blobs.size<refs.length&&source.shareToken&&!EDITION.localOnly){await downloadBoardPhotoTiles(source.shareToken);blobs=await readPhotoBlobs(refs)}if(blobs.size<refs.length)throw Error('Some name photos are unavailable. Load the original board and try again.');
+  const records=[],usedTop=[safeNums(source.topNums)],usedLeft=[safeNums(source.leftNums)],names=new Set(getSaved().map(r=>boardNameKey(r.gameName||r.title))),now=new Date().toISOString();
+  function axis(used){let result=drawNewAxis(used[0]);for(let n=0;used.some(a=>a.join()===result.join())&&n<100;n++)result=drawNewAxis(result);while(used.some(a=>a.join()===result.join())){const p=result.findIndex((v,i)=>i<9&&v<result[i+1]);if(p<0)result.reverse();else{let j=9;while(result[j]<result[p])j--;[result[p],result[j]]=[result[j],result[p]];result.splice(p+1,9-p,...result.slice(p+1).reverse())}}used.push(result);return result}
+  for(const choice of selections){
+   const event=choice.event;if(!event||localGameDate(event.date)!==date)throw Error('The selected schedule changed. Find games again.');if(getSaved().some(r=>r.batchSourceId===sourceId&&r.batchEventId===String(event.id)))continue;
+   const teams=eventTeams(event),top=choice.top===1?1:0,id=newBoardUuid(),photoIds=new Map(refs.map(ref=>[ref,EDITION.slug+'-img-'+newBoardUuid()]));if(refs.length)await storePhotoTiles(refs.map(ref=>({id:photoIds.get(ref),blob:blobs.get(ref)})));
+   const base=teams.join(' vs ');let name=base,n=2;while(names.has(boardNameKey(name)))name=base+' · '+date+' ('+(n++)+')';names.add(boardNameKey(name));
+   records.push({id,boardId:id,shareToken:makeShareToken(true),title:name,gameName:name,eventName:name,gameDate:date,scoreGameDate:date,sport:s,sportUpdated:now,gameLeague:league,teamA:teams[top],teamB:teams[1-top],teamAEdge:'top',matchupUpdated:now,gameType:source.gameType||'standard',gameTypeUpdated:now,winnerRule:winnerRuleFor(source),winnerRuleUpdated:now,cost:String(cleanMoney(source.cost)),board:copyLayoutCells(source.board,photoIds,Date.now()),topNums:axis(usedTop),leftNums:axis(usedLeft),numbersPopulated:true,preserveNumbers:true,locked:true,final:true,lockedAt:Date.now(),claimed:source.board.length,gameCheck:null,playerName:'',playerColor:source.playerColor||'#219a12',updated:now,batchSourceId:sourceId,batchEventId:String(event.id)});
+  }
+  if(!findSaved(source.id))throw Error('The original board was removed. No new boards were saved.');
+  if(!records.length){$('batchStatus').textContent='These games already have boards from this layout.';return false}
+  safeStoreSaved([...records,...getSaved()]);for(const rec of records)if(!await verifySavedBoard(rec))throw Error('Boards were saved locally, but verification did not finish. Check Saved Boards before retrying.');
+  let online=true;if(!EDITION.localOnly)for(const rec of records)if(!await cloudSave(rec))online=false;
+  renderSavedList();renderModal();$('batchGamesDialog').close();$('loadModal').classList.remove('show');toast(records.length+' game boards saved'+(!EDITION.localOnly&&!online?' on this device; online sync needs retry.':'. Find them in Saved Boards.'));return true;
+ }catch(err){$('batchStatus').textContent=err.message;return false}finally{batchCreating=false;for(const el of $('batchGamesDialog').querySelectorAll('button,input,select'))el.disabled=false;updateBatchCount()}
+}
+function wireBatchGames(){
+ $('batchSport').onchange=()=>{batchLeagues();void findBatchGames()};$('batchLeague').onchange=$('batchDate').onchange=$('batchFind').onclick=findBatchGames;$('batchGameList').onchange=updateBatchCount;$('batchCreate').onclick=createBatchGames;$('batchClose').onclick=()=>$('batchGamesDialog').close();$('batchGamesDialog').addEventListener('cancel',e=>{if(batchCreating)e.preventDefault()});$('batchGamesDialog').addEventListener('close',()=>{batchRevision++;batchController?.abort()});
 }
 
 /* ---------- 15. Photo import (“OCR” panel: imports each square as an image) ---------- */
@@ -3747,7 +3793,7 @@ async function readPhotoGameDetails(force=false){
 }
 function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=()=>readPhotoGameDetails(true)}
 function renderDateButtons(){
-  for(const [inputId,displayId,buttonId]of [['gameDate','gameDateDisplay','gameCalendarOpen'],['scheduleDate','scheduleDateDisplay','scheduleCalendarOpen'],['photoGameDate','photoDateDisplay','photoCalendarOpen']]){
+  for(const [inputId,displayId,buttonId]of [['gameDate','gameDateDisplay','gameCalendarOpen'],['scheduleDate','scheduleDateDisplay','scheduleCalendarOpen'],['photoGameDate','photoDateDisplay','photoCalendarOpen'],['batchDate','batchDateDisplay','batchCalendarOpen']]){
     const value=$(inputId)?.value,display=$(displayId),button=$(buttonId);if(!display||!button)continue;
     const date=value?new Date(value+'T12:00:00Z'):null,valid=date&&Number.isFinite(date.getTime());
     display.textContent=valid?new Intl.DateTimeFormat(undefined,{month:'numeric',day:'numeric',year:inputId==='gameDate'?'2-digit':'numeric',timeZone:'UTC'}).format(date):inputId==='gameDate'?'Choose':'Choose date';
@@ -3803,7 +3849,7 @@ function wirePhotoCalendar(){
     const nextYear=next.getUTCFullYear();if(nextYear<100||nextYear>9999)return;
     year=nextYear;month=next.getUTCMonth();renderMonth();
   }
-  for(const [id,button] of [['photoGameDate','photoCalendarOpen'],['scheduleDate','scheduleCalendarOpen'],['gameDate','gameCalendarOpen'],['scoreGameDate','scoreCalendarOpen']]){
+  for(const [id,button] of [['photoGameDate','photoCalendarOpen'],['scheduleDate','scheduleCalendarOpen'],['gameDate','gameCalendarOpen'],['scoreGameDate','scoreCalendarOpen'],['batchDate','batchCalendarOpen']]){
     const dateField=$(id),open=event=>openCalendar(event,dateField);
     dateField.addEventListener('click',open);$(button).onclick=open;
   }
@@ -4245,7 +4291,7 @@ async function boot(){
     label.textContent='Open a shared board';
     label.parentElement.querySelector('.tiny').textContent='Your own boards are listed below on the browser you used to create them.';
   }
-  if(!publicToken){wirePhotoImport();wirePhotoNumbers();wirePhotoMatchup();wirePhotoCalendar();wireSchedulePicker()}
+  if(!publicToken){wirePhotoImport();wirePhotoNumbers();wirePhotoMatchup();wirePhotoCalendar();wireSchedulePicker();wireBatchGames()}
   await loadSavedCache();
   renderSavedList();
   wireV4Controls();
