@@ -31,3 +31,7 @@ v1.9.0 supersedes the locked sample preview and adds editable game metadata, pho
 PNG winner cards and the grid now share the same hydrated export snapshot. Saved photo boards retain image references only; export resolves those references without changing saved claims, axis numbers, or the active board. Photo winner cards use larger name images and readable scores to match the live result cards.
 
 The cached-photo regression reproduces the real download controller and an inactive saved-board export with two reference-only photo winners. It checks the rendered name colors, absence of the unavailable placeholder, and unchanged persistent records. The complete regression and portable HTML suites pass.
+
+### v1.11.2 — compact score-change history
+
+The score-change history uses three cards per row on phones and larger screens. Each card keeps the existing 16px winner and score type, the colored photo name, the play time, and winning digits. Play descriptions expand on demand so long scoring text does not stretch every card. Halftime/final cards and PNG layout retain their current presentation.
