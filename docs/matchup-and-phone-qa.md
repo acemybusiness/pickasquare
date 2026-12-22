@@ -61,3 +61,10 @@ New → 5 SQ (or Game Type → 5 SQ) accepts five distinct names, assigns exactl
 Check Game displays only Halftime (cumulative Q2) and Final (completed game total including overtime). Unfinished games and missing linescores do not produce invented winners. The every-score history is hidden and its extra summary fetch is skipped for 5 SQ. PNG summaries use the same two milestones. Mode metadata is carried through local storage, sharing and backend merges, with stale changes rejected.
 
 Validation: full regression/edition isolation suite, dedicated 5 SQ allocation, saved reload, boundary/OT, pending/missing score, backend metadata and PNG tests, plus the actual bundled portable HTML flow. Tests use synthetic names and events. No live boards or hosting changed.
+
+
+## v1.10.1 readable photo winner names
+
+Result cards show the original winning name image for imported photo squares instead of the row/column placeholder. This uses the saved photo without guessing or OCR and preserves typed-name result cards. Photo winner ribbons sit at the top edge so they do not cover the name. Stronger gold light-up frames identify the winning square, with reduced-motion support. Winner PNGs show the same name image and keep the ribbon above the name on the original grid; name strips retain their aspect ratio.
+
+Validation: full regression suite, dedicated photo winner DOM/native PNG test, synthetic visual PNG inspection, changed-result highlight cleanup, and actual bundled portable HTML tests. Original claims, image references, saved numbers and ownership were not changed.
