@@ -921,6 +921,17 @@ body.playerShareMode .pasOffer{display:flex;justify-content:center;align-items:c
 #pasPlans form button{width:100%;margin:4px 0 0}
 #pasPlans a{display:block;text-align:center;padding:12px;border-radius:12px;color:var(--on-trim,#151019);background:var(--trim,var(--gold));font-weight:800}
 </style>
+<style id="pas-winner-name-fix">
+#quarterWinners{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+#quarterWinners .quarterResult{min-width:0;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;justify-content:flex-start;gap:5px}
+#quarterWinners .winnerName{width:100%;min-width:0;margin:0;line-height:1.2;font-size:clamp(20px,5vw,28px)}
+#quarterWinners .winnerPhotoName{display:block;box-sizing:border-box;width:100%;max-width:none;height:116px;object-fit:contain;object-position:center;border:1px solid #d4a64a;border-radius:8px;background:#e9e5db;margin:0 auto}
+#quarterWinners .winnerPhotoLoading{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:116px;padding:10px;font-size:14px;line-height:1.3;overflow-wrap:normal}
+#quarterWinners .winnerTypedName{display:block;padding:8px 0;overflow-wrap:anywhere}
+#quarterWinners .winnerScore{margin:0;font-size:clamp(16px,4.3vw,22px);line-height:1.3}
+#quarterWinners .winnerMatchup{font-size:clamp(10px,2.8vw,14px)}
+#quarterWinners small{display:block;font-size:13px;line-height:1.3}
+</style>
 </head>
 <body class="@@THEME_CLASS@@ @@ARTWORK_CLASSES@@">
 <div class="app">
@@ -1733,8 +1744,37 @@ window.addEventListener('resize',scheduleWinnerFit);
 if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',scheduleWinnerFit);
 if(document.fonts?.ready)document.fonts.ready.then(scheduleWinnerFit);
 function drawResultMatchup(ctx,state,x,y,width){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=23;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
+function winnerNameMarkup(result,state){
+ const saved=state.board[result.index]||{}, live=board[result.index]||{};
+ const ref=saved.imgRef||live.imgRef||"";
+ const placeholder=/^photo square(?:\s|$)/i.test(saved.player||result.name||"");
+ const photo=!!(ref||saved.img||live.img)&&(!saved.player||placeholder);
+ if(photo){
+  const url=[live.img,saved.img,blobUrlCache.get(ref)].map(safeImg).find(Boolean);
+  if(url)return '<img class="winnerPhotoName" src="'+esc(url)+'" alt="Handwritten name in the '+esc(result.label)+' winning square">';
+  return '<span class="winnerPhotoLoading" data-winner-photo="'+esc(ref)+'">Loading name photo…</span>';
+ }
+ return '<span class="winnerTypedName"><i style="background:'+result.color+'"></i>'+esc(result.name)+'</span>';
+}
+async function hydrateWinnerNameCards(){
+ const nodes=Array.from(document.querySelectorAll('[data-winner-photo]'));
+ await Promise.all(nodes.map(async node=>{
+  const ref=node.getAttribute('data-winner-photo');
+  if(!ref)return;
+  try{
+   let url=safeImg(await imageUrlFor(ref));
+   if(!url){await hydrateBoardImages();url=safeImg(await imageUrlFor(ref))}
+   if(!node.isConnected)return;
+   if(!url){node.textContent="Name photo unavailable on this device";return}
+   const img=document.createElement('img');img.className='winnerPhotoName';img.src=url;
+   img.alt='Handwritten name in the winning square';node.replaceWith(img);
+  }catch(error){if(node.isConnected)node.textContent="Name photo could not be loaded"}
+ }));
+}
+
 function renderGameCheck(){
-  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('gameCheckStatus').title=g?'ESPN · checked '+new Date(g.checkedAt).toLocaleString():'';$('quarterWinners').innerHTML=wins.map(w=>'<div class="quarterResult"><div class="winnerName"><i style="background:'+w.color+'"></i>'+esc(w.name)+'</div><div class="winnerMatchup">'+resultMatchupHtml(state)+'</div><div class="winnerScore"><strong>'+esc(w.label)+'</strong> · '+w.a+' – '+w.b+'</div><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
+  queueMicrotask(hydrateWinnerNameCards);
+  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('gameCheckStatus').title=g?'ESPN · checked '+new Date(g.checkedAt).toLocaleString():'';$('quarterWinners').innerHTML=wins.map(w=>'<div class="quarterResult"><div class="winnerName">'+winnerNameMarkup(w,state)+'</div><div class="winnerMatchup">'+resultMatchupHtml(state)+'</div><div class="winnerScore"><strong>'+esc(w.label)+'</strong> · '+w.a+' – '+w.b+'</div><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
   scheduleWinnerFit();$('winnerImageActions').hidden=!wins.length;
   document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
   for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML='<b>'+tags.map(w=>w.label).join('/')+'</b>';cell.classList.add('quarterWinner');cell.style.setProperty('--winner-glow',tags[0].color);cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
@@ -3967,3 +4007,4 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 </script>
 </body>
 </html>
+
